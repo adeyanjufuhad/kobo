@@ -10,8 +10,10 @@ Built for the GDG OAU Builders Jam (7–15 December 2026) by Fuhad, David and Ha
 
 | You are | Read |
 |---|---|
-| New to the project | [`docs/PRODUCT.md`](docs/PRODUCT.md), then [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| New to the project | [`RULES.md`](RULES.md), [`docs/PRODUCT.md`](docs/PRODUCT.md), then [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 | Picking up work | Your folder in [`docs/`](docs/README.md): `fuhad/`, `david/` or `habeeb/` |
+| Building UI | [`docs/DESIGN.md`](docs/DESIGN.md), [`docs/SCREENS.md`](docs/SCREENS.md), [`docs/prompts/`](docs/prompts/README.md) |
+| Preparing the demo | [`docs/DEMO.md`](docs/DEMO.md) |
 | A coding agent | [`AGENTS.md`](AGENTS.md) first, always |
 
 ## The parts
@@ -31,5 +33,5 @@ See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). Short version once the scaffol
 pnpm install
 cp .env.example .env   # fill in values
 pnpm dev               # web on :3000, api on :8787
-pnpm test
+pnpm check             # typecheck + lint + test, before every PR
 ```

@@ -1,0 +1,94 @@
+# Deploy
+
+**Owner:** Habeeb (infra), with David for Novac and Fuhad for the issuer key and web project.
+
+Two Vercel projects from one repo, one Neon database with branches, Vercel Cron for scheduled jobs.
+
+---
+
+## 1. Projects
+
+| Vercel project | Root directory | Framework | Domain |
+|---|---|---|---|
+| `kobo-web` | `apps/web` | Next.js | `kobo-<team>.vercel.app` (or a custom domain if we get one) |
+| `kobo-api` | `apps/api` | Other (Hono, `api/[[...route]].ts` with `hono/vercel`) | `kobo-api-<team>.vercel.app` |
+
+Both: install command `pnpm install --frozen-lockfile` at the repo root, Node 22. Turn on "Include files outside the root directory" so workspace packages build.
+
+`kobo-web` rewrites `/api/:path*` to `${API_URL}/:path*` in `next.config.ts`, so the browser only ever talks to its own origin (CSP `connect-src 'self'`).
+
+## 2. Environments
+
+| | Local | Preview (every PR) | Production (`main`) |
+|---|---|---|---|
+| Database | your own Neon branch or Docker | Neon branch `preview` (shared) | Neon `main` |
+| Novac | test keys | test keys | test keys (we stay in test mode for the Jam) |
+| Groq | dev key | dev key | prod key |
+| Telegram | your own test bot (BotFather) | none (webhook not set) | `@KoboCampusBot` (name to confirm) |
+| Crons | run by hand with curl | off | on |
+
+## 3. Environment variables
+
+| Variable | kobo-api | kobo-web | Notes |
+|---|---|---|---|
+| `DATABASE_URL` | ✔ | | pooled Neon URL |
+| `JWT_SECRET` | ✔ | | 32+ random bytes |
+| `ISSUER_PRIVATE_KEY` | ✔ | | 64 hex, Production and Preview different |
+| `NEXT_PUBLIC_ISSUER_PUBLIC_KEY` | | ✔ | must match the API's private key |
+| `API_URL` | | ✔ | used by the rewrite |
+| `WEB_URL` | ✔ | | for links in bot messages |
+| `NOVAC_PUBLIC_KEY`, `NOVAC_SECRET_KEY`, `NOVAC_WEBHOOK_SECRET`, `NOVAC_BASE_URL` | ✔ | | test mode |
+| `GROQ_API_KEY`, `AI_MODEL_CHAT`, `AI_MODEL_FRAUD`, `AI_DAILY_MESSAGE_LIMIT` | ✔ | | |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | ✔ | | |
+| `CRON_SECRET` | ✔ | | Vercel sends it as `Authorization: Bearer` |
+
+The API validates its env with zod at startup (`apps/api/src/env.ts`) and refuses to boot with a missing or malformed value.
+
+## 4. Database
+
+```bash
+pnpm --filter api db:migrate        # uses DATABASE_URL
+pnpm --filter api db:seed           # system accounts, demo users (DEMO_SEED=1 only)
+```
+
+Migrations run from a GitHub Action on push to `main` (`.github/workflows/migrate.yml`) before Vercel promotes the deploy; Preview uses the `preview` branch and the same action on PRs that touch `drizzle/`.
+
+## 5. Webhooks
+
+**Novac:** in the Novac dashboard (test mode) set the webhook URL to `https://<kobo-api>/v1/webhooks/novac` and copy the secret into `NOVAC_WEBHOOK_SECRET`. David checks the exact dashboard steps and records them here.
+
+**Telegram:** after each production deploy that changes the bot URL (normally only once):
+
+```bash
+curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+  -d url="https://<kobo-api>/v1/bot/telegram" \
+  -d secret_token="$TELEGRAM_WEBHOOK_SECRET" \
+  -d allowed_updates='["message","callback_query"]'
+```
+
+Check with `getWebhookInfo`. For local work use long polling: `pnpm --filter api bot:dev`.
+
+## 6. Crons
+
+`apps/api/vercel.json`:
+
+```json
+{
+  "crons": [
+    { "path": "/v1/cron/release-allowances", "schedule": "0 2 * * *" },
+    { "path": "/v1/cron/nudges", "schedule": "0 6 * * *" },
+    { "path": "/v1/cron/cleanup", "schedule": "30 2 * * *" },
+    { "path": "/v1/cron/poll-payouts", "schedule": "*/5 * * * *" },
+    { "path": "/v1/cron/retry-fraud-reviews", "schedule": "*/15 * * * *" }
+  ]
+}
+```
+
+Times are UTC (06:00 UTC = 07:00 Lagos). The Vercel Hobby plan only allows daily crons; if we're on Hobby, poll-payouts and retry-fraud-reviews also run when someone opens the vendor screen or the admin list (the routes call the same functions), and we trigger them by hand during the demo. Vercel Cron sends `GET`; the cron routes accept both `GET` and `POST`.
+
+## 7. Release and rollback
+
+- `main` is always deployable. Merge only green PRs.
+- Feature freeze: Sunday 14 December 18:00. After that, only fixes from the demo checklist.
+- Rollback: Vercel → Deployments → previous → Promote. Database migrations are additive only during the Jam (no drops), so old code still runs on the new schema.
+- Before the demo: production deploy tagged `demo-v1` (`git tag demo-v1 && git push --tags`).

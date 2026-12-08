@@ -1,68 +1,166 @@
 # Design
 
-**Owner:** Fuhad. Code: `apps/web`.
+**Owner:** Fuhad. **Code:** `apps/web` (`app/globals.css`, `styles/`, `components/`).
+**Rules:** RULES.md UI-1 to UI-12 and TEXT-1 to TEXT-4.
 
-## 1. Feel
+Kobo's design follows the method Lumo used for its landing page and app: **a small set of tokens, strict rules, real product UI instead of illustrations, and one written brief per landing section** ([prompts/](prompts/README.md)). The look is Kobo's own (green and gold, money and campus), but the way of working is the same.
 
-Kobo should feel **calm, certain and fast**. Paying offline is new to people, so the UI has to remove doubt: big amounts, one action per screen, and an unmistakable **Paid ✓**.
+The screen-by-screen spec is in [SCREENS.md](SCREENS.md).
 
-| Token | Value |
-|---|---|
-| Primary | Deep green `#0B6E4F` (money, trust) |
-| Accent | Warm yellow `#F2C14E` (campus, energy) |
-| Ink | `#111418` on `#FAFAF7` |
-| Danger | `#C0392B` |
-| Font | Inter or "Plus Jakarta Sans", numbers in tabular figures |
-| Radius | 16px cards, full-round buttons |
-| Touch targets | 48px minimum; most users pay with one thumb while standing |
+---
 
-Offline must be visible but not scary: a small pill at the top, **Offline · ₦1,200 ready**, instead of an error banner.
+## 1. What we learned from Lumo's landing page
 
-## 2. Screens
+Studied from `Ferousco-dev/lumo` (`docs/DESIGN.md`, `docs/prompts/*`, `RULE.md` UI and TEXT rules, `src/styles/base/tokens.css`, `docs/screens/landing-*.png`).
 
-### Student
+| Lumo does | Why it works | Kobo does |
+|---|---|---|
+| A bright brand band (blue sky with pixel clouds) in the hero, the CTA and the wide feature tiles, and nowhere else | One memorable image, used sparingly, so the page has an identity without decoration everywhere | A deep green band with a soft pixel-grid of gold "kobo coins" in the hero, CTA and wide tiles |
+| The hero shows the **real product** in a browser window | Visitors see what they get, not a promise | The hero shows **two real phone screens**: vendor "Paid ✓" and student "Show this code", with an airplane-mode icon in both status bars |
+| Every feature tile illustrates with **real UI** (windows, cards, chat bubbles) cropped by the tile edge | Looks like a product, not a template | Every tile shows a real Kobo screen or card |
+| Few words: one title and **one line** per tile | Easy to scan | Same |
+| A "split head" for sections: small mono uppercase label, big two-line title on the left, one short line on the right | Consistent rhythm, strong hierarchy | Same component, `SplitHead` |
+| Satoshi for text, JetBrains Mono for numbers and code, Hugeicons for icons; never Inter, Lucide or emoji | One voice | Same fonts and icon set |
+| Only things you **press** are raised (a solid ledge underneath, sinks on press); information cards are flat with a soft shadow; no borders, blur or glass | You can tell at a glance what's tappable | Same |
+| One primary button per screen | No doubt about what to do | Same |
+| Copy run through a **humanizer** pass: no em dashes, no hype words, no "not X but Y", no triads | Sounds like a person | Same (TEXT-1) |
+| A giant wordmark in the footer with playful stickers around it | A confident ending | Giant "Kobo" wordmark with stickers: a coin, a "Paid ✓" tag, an airplane, a "₦0 data" badge |
+| Prefixed class names per section so styles never clash | Many people can work on one page safely | Same: `hero-`, `how-`, `ft-`, `ven-`, `safe-`, `faq-`, `cta-`, `foot-`, and `w-` for the wallet |
+| A written brief per section before building it | Agents and people build exactly the same thing | [prompts/](prompts/README.md) |
 
-| Screen | Contents |
-|---|---|
-| Sign up / log in | Name, phone, matric (optional), 4-digit PIN, role picker |
-| Home | Big offline balance ("ready to spend offline"), wallet balance below, **Pay** button, **Top up**, last 5 payments |
-| Top up | The user's Novac virtual account (bank, number, name) with a copy button; "money shows up in a few seconds" |
-| Load offline money | Slider ₦500–₦5,000, "Load"; explains it works without data for 3 days |
-| Pay: scan | Camera, scanning the vendor's request QR |
-| Pay: confirm | Vendor name, amount, **Confirm with PIN** |
-| Pay: show code | Large QR, "Show this to {vendor}", amount, then **Done** |
-| History | Every payment with status: Paid offline · Settled · Waiting to sync |
+## 2. Tokens
 
-### Vendor
+In `apps/web/app/tokens.css`, imported first by `globals.css`. No other colours anywhere (UI-6).
 
-| Screen | Contents |
-|---|---|
-| Home | Today's sales, waiting-to-sync count, **Receive** button, **Cash out** |
-| Receive: amount | Number pad, **Show code** |
-| Receive: show request | Large QR with the amount, then **Scan payment** |
-| Receive: scan | Camera, scanning the payer's token |
-| Receive: result | Full-screen green **Paid ✓ ₦800** with a sound and a vibration, or a red reason in plain words ("This code was already used here") |
-| Bank and cash out | Set bank details, cash out, payout history |
-| Connect Telegram | Code and bot link |
+```css
+:root {
+  /* Brand */
+  --green-900: #05301f;
+  --green-800: #073f29;
+  --green-700: #0a5236;
+  --green-600: #0b6e4f;   /* primary */
+  --green-500: #12875f;
+  --green-100: #e3f4ec;
+  --green-50:  #f1faf5;
+  --gold-500:  #f2b632;   /* accent: coins, highlights */
+  --gold-100:  #fdf3d9;
 
-### Admin (Habeeb)
+  /* Ink and surfaces */
+  --ink:      #0d1f17;
+  --ink-soft: #2e4a3d;
+  --ink-mute: #5b7268;
+  --line:     rgba(13, 31, 23, 0.09);
+  --paper:    #f6f9f7;
+  --mist:     #e7eeea;
+  --white:    #ffffff;
 
-`/admin/fraud`: list of cases, the agent's summary, evidence, and Resolve buttons.
+  /* States */
+  --success:      #12875f;
+  --success-soft: #e3f4ec;
+  --danger:       #b42318;
+  --danger-soft:  #fde8e6;
+  --warn:         #b54708;
+  --warn-soft:    #fef0c7;
 
-## 3. The landing page
+  /* Depth */
+  --ledge:       #d3ddd8;   /* under raised neutral tiles */
+  --ledge-green: #06432c;   /* under primary buttons */
+  --card-shadow:   0 1px 2px rgb(13 31 23 / .06), 0 8px 24px -12px rgb(13 31 23 / .18);
+  --dialog-shadow: 0 2px 6px rgb(13 31 23 / .08), 0 24px 60px -20px rgb(13 31 23 / .35);
+  --ui-shadow:     0 0 0 .5px rgb(0 0 0 / .12), 0 24px 44px -20px rgb(5 48 31 / .45);  /* product UI inside tiles */
 
-Route `/` (`app/page.tsx`) in the same Next.js app, statically rendered. One page, fast, works offline after first visit.
+  /* Focus */
+  --focus-ring:    inset 0 0 0 1.5px rgb(11 110 79 / .55);
+  --focus-outline: 2px solid rgb(11 110 79 / .45);
 
-1. **Hero:** "Pay without data." Subline: "Kobo works with no network. Top up once, pay anywhere on campus, even in airplane mode." Buttons: **Get Kobo** (opens the app) and **For vendors**.
-2. **The 3 steps** with simple illustrations: Top up → Pay offline → It settles.
-3. **A live demo strip:** an animation of two phones in airplane mode exchanging QR codes.
-4. **For vendors:** "Get paid even when the network is down. Cash out to your bank daily. Ask our Telegram assistant in Pidgin."
-5. **Safe by design:** signed payments, capped offline money, double-spenders caught. Powered by Novac.
-6. **Footer:** GDG OAU Builders Jam 2026, team names.
+  /* Type */
+  --font:      "Satoshi", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-## 4. Offline behaviour
+  /* Shape and motion */
+  --pill: 999px;
+  --r-card: 18px;
+  --r-tile: 26px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+```
 
-- Follow the Next.js offline rules in [ARCHITECTURE.md](ARCHITECTURE.md) §7: every wallet page is a static client page.
-- The service worker (Serwist) precaches the app shell, fonts, icons and the issuer public key. After the first visit, every screen except top-up and cash-out works offline.
-- Screens that need the network show "Needs data" on the button instead of failing after a tap.
-- A sync worker uploads the outbox (vendor) and spent log (payer) whenever `navigator.onLine` turns true and every 30 seconds while online.
+Fonts: Satoshi (free from Fontshare; check its licence before shipping) and JetBrains Mono (OFL), both self-hosted with `next/font/local` so they're precached and work offline.
+
+## 3. Type scale
+
+| Use | Size / line height | Weight | Notes |
+|---|---|---|---|
+| Hero title | 56/60 desktop, 38/42 phone | 700 | letter-spacing −0.03em, two lines max |
+| Section title | 40/44, 30/34 | 700 | −0.025em |
+| Card title | 19/24 | 700 | −0.02em |
+| Body | 16/24 | 500 | `--ink-soft` |
+| Small | 14.5/20 | 500 | `--ink-mute` |
+| Label (eyebrow) | 12/16 | 600 | mono, uppercase, letter-spacing 0.06em, `--green-600` |
+| Money, big | 44/48 | 700 | mono, tabular figures |
+| Money, inline | inherit | 600 | mono, tabular figures, never wraps (UI-10) |
+
+## 4. Components
+
+| Component | Look | Used for |
+|---|---|---|
+| `Button` primary | `--green-600` fill, white text, 52px tall, pill, 4px solid `--ledge-green` ledge; on press it moves down 3px onto the ledge | The one main action per screen |
+| `Button` secondary | white fill, `--ink` text, `--ledge` ledge | Second action |
+| `Button` quiet | text only, `--green-600` | Tertiary links |
+| `Card` | white, `--r-card`, `--card-shadow`, flat, 20px padding | Information |
+| `Tile` | `--r-tile`, art area on top, text below | Landing bento |
+| `MoneyText` | mono, tabular, `formatKobo` | Every amount |
+| `StatusPill` | pill, 13px, soft background | Paid offline · Waiting to sync · Settled · Failed |
+| `OfflinePill` | top of wallet screens: dot + "Offline · ₦1,200 ready" | Network state without alarm |
+| `SplitHead` | eyebrow + two-line title left, one line right | Landing sections |
+| `PhoneFrame` | rounded device outline with a status bar (time, airplane icon) | Landing art |
+| `QrShow` | QR in a white card, at least 280px, quiet zone 4 modules, amount and name under it | Request and token codes |
+| `QrScan` | full-width camera, rounded mask, torch toggle if supported, "Paste code" in dev | Scanning |
+| `AmountPad` | 3×4 grid of raised keys, big mono amount above | Vendor amount, load amount |
+| `PinPad` | 4 dots + number keys | Confirm payment |
+| `PaidScreen` | full-screen `--green-600`, white check, amount in 56px mono, name, "Next customer" button | Vendor success |
+| `ErrorScreen` | full-screen `--danger-soft`, plain sentence, one button | Vendor rejection |
+| `Dialog` | white, `--dialog-shadow`, no ledge; destructive dialogs focus "Stay" | Confirmations |
+
+## 5. Icons
+
+Hugeicons only (`@hugeicons/react` + `@hugeicons/core-free-icons`), through one `Icon` component. Check a name exists before using it. Never Lucide, never emoji as icons (UI-3). Useful ones (verify names): airplane mode, QR code, scan, wallet, check circle, alert, bank, telegram, shield, clock, wifi off.
+
+## 6. Layout
+
+- Wallet: one column, max width 480px, 20px side padding, centred on bigger screens. Bottom area holds the primary button within thumb reach.
+- Landing: max width 1200px, 24px side padding, sections 120px apart on desktop, 80px on phones.
+- Bento: 12 columns, 16px gap; 2 columns at ≤ 900px; 1 column at ≤ 560px. No sideways scroll at 360px (UI-4).
+
+## 7. Motion
+
+- Buttons sink onto their ledge in 90ms. Screens slide 12px and fade in 180ms with `--ease`.
+- **Paid ✓**: the check draws in 240ms, the amount counts up in 300ms, one short sound, 200ms vibration.
+- Respect `prefers-reduced-motion`: no slides, no count-up; the sound and vibration stay (they're feedback, not decoration).
+- The landing page is static except the hero's subtle coin shimmer and the "How it works" QR hand-off, both CSS only.
+
+## 8. Writing (TEXT rules in practice)
+
+- Short and warm. One idea per sentence. Say what the person can do.
+- **Humanizer checks:** no em or en dashes, no "not X but Y", no "unlock / seamless / empower / elevate / revolutionise", no triads for rhythm, no exclamation marks outside mock UI text, no filler ("simply", "just", "actually").
+- Use the same word for the same thing everywhere: *offline money* (never "allowance" on screen), *top up*, *pay*, *receive*, *cash out*, *waiting to sync*, *settled*.
+- Never tell users how Kobo works inside: no "ledger", "token", "signature", "webhook", "Groq", "Novac API" on screens (TEXT-3). The landing page may say "Payments powered by Novac".
+- Money is always `₦1,250`, never `N1250` or `1,250 naira`. Kobo amounts never show decimals unless they exist (`₦1,293.50`).
+
+## 9. Not allowed
+
+Purple or rainbow gradients, glassmorphism and blur, the brand band behind body text, more than one primary button on a screen, stock photos, clip-art, drawn people, made-up numbers on real screens, Inter, Lucide, emoji icons, carousels, auto-playing video.
+
+## 10. Accessibility
+
+- Contrast: body text ≥ 4.5:1; white on `--green-600` passes for large text and buttons. Check with a contrast tool.
+- Every control is a real `<button>` or `<a>`, with a label. Icon-only buttons have `aria-label`.
+- Focus: `--focus-outline` on buttons and links, `--focus-ring` on fields (UI-8). Never remove focus styles.
+- The camera screen always offers a non-camera path (type the code, or paste in dev).
+- `PaidScreen` and `ErrorScreen` announce their message with `role="status"` / `role="alert"`.
+
+## 11. Skills and tools for building the UI
+
+- **Section briefs** in [prompts/](prompts/README.md): give the brief, not a vague request, to whoever (or whichever agent) builds a section.
+- **Humanizer pass** on every piece of copy (by hand or with a humanizer skill if you have one).
+- Design-review skills available in Claude Code sessions can help check the result against this doc, for example a frontend taste or web-interface-guidelines review. They don't replace this doc; this doc wins where they disagree.
