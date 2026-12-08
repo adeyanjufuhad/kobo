@@ -33,7 +33,8 @@
 |---|---|---|
 | Language | TypeScript everywhere, Node 22 | One language for engine, web and API |
 | Monorepo | pnpm workspaces | Simple, fast |
-| Web | Vite + React + Tailwind + `vite-plugin-pwa` | PWA that works fully offline after first load |
+| Web | Next.js (latest, App Router) + React + Tailwind | The team knows it; good for the landing page; see §7 for how the wallet stays offline |
+| Offline (service worker) | Serwist (`@serwist/next`) | Maintained successor to `next-pwa`; precaches the app so it works in airplane mode |
 | Local storage | IndexedDB via `idb` | Keys, allowance, tokens survive reloads |
 | QR | `qrcode` (show), `qr-scanner` (scan) | Small, work offline |
 | Crypto | `@noble/curves` (Ed25519) | Audited, pure JS, same in browser and Node |
@@ -45,15 +46,20 @@
 | AI | Groq free tier, `openai/gpt-oss-20b` and `openai/gpt-oss-120b`, via `groq-sdk` | Free and fast; see [AI_LAYER.md](AI_LAYER.md) |
 | Chat | Telegram bot via `grammY` | Free, instant setup, no approval needed |
 | Tests | `vitest` | Same runner in every package |
-| Deploy | Vercel (web + api), Vercel Cron | One place |
+| Deploy | Vercel: two projects from this repo (`apps/web`, `apps/api`), Vercel Cron | One place; web proxies `/api/*` to the API so there's no CORS |
 
 ## 3. Repo layout and ownership
 
 ```
 kobo/
 ├── apps/
-│   ├── web/                      Fuhad    PWA + landing page
-│   │   └── src/routes/admin/     Habeeb   fraud cases page
+│   ├── web/                      Fuhad    Next.js: landing page + wallet PWA
+│   │   ├── app/page.tsx                   landing page (/)
+│   │   ├── app/app/                       the wallet (/app/...), client components only
+│   │   ├── app/admin/            Habeeb   fraud cases page (/admin/fraud)
+│   │   ├── app/sw.ts, app/manifest.ts     service worker (Serwist) and PWA manifest
+│   │   ├── components/, lib/
+│   │   └── next.config.ts                 Serwist plugin, /api rewrite
 │   └── api/
 │       └── src/modules/
 │           ├── auth/             David
@@ -157,8 +163,22 @@ David owns the tables except the AI ones. Full columns are in [PAYMENTS.md](PAYM
 
 | Env | Web | API | DB |
 |---|---|---|---|
-| local | `localhost:5173` | `localhost:8787` | Neon branch `dev-<name>` |
+| local | `localhost:3000` | `localhost:8787` | Neon branch `dev-<name>` |
 | preview | Vercel preview per PR | Vercel preview | Neon branch `preview` |
-| production (demo) | `kobo-oau.vercel.app` (or similar) | same project `/api` | Neon `main` |
+| production (demo) | `kobo-oau.vercel.app` (or similar) | `kobo-api.vercel.app`, reached through the web app's `/api/*` rewrite | Neon `main` |
 
 Novac stays in **test mode** in every environment until after the hackathon.
+
+## 7. Next.js and offline: the rules
+
+Next.js is built for server rendering, but the wallet has to work with **no network**. These rules keep it working:
+
+1. **The wallet is a static client app.** Every page under `app/app/` starts with `"use client"` and fetches nothing on the server. It must build as a static page (check the `next build` output shows `○ (Static)` for every `/app` route).
+2. **No server features in the wallet:** no Server Components that read data, no Server Actions, no `middleware.ts` auth, no cookies-based sessions, no dynamic route segments that need the server (use query strings instead, e.g. `/app/pay/confirm?r=...`). They all fail in airplane mode.
+3. **Auth lives in the browser.** The JWT is in IndexedDB and sent as a `Bearer` header by `lib/api.ts`.
+4. **All data goes through the Hono API** at `/api/v1/...`. The web app has no API routes or database access of its own. `next.config.ts` rewrites `/api/:path*` to `API_URL`.
+5. **Serwist precaches** the build output, fonts, icons and the issuer public key, and must **never cache** `/api/*` responses.
+6. **Browser-only code** (IndexedDB, camera, `crypto.getRandomValues`, the engine's signing) runs only in client components, inside effects or event handlers, never at module top level, so the build doesn't try to run it on the server.
+7. **The landing page** (`app/page.tsx`) is a normal static page and can be a Server Component.
+
+Serwist's Next.js setup can depend on the Next.js version (for example, which bundler it supports). Follow the current Serwist docs for the version in `package.json` and note anything unusual in [DEVELOPMENT.md](DEVELOPMENT.md).

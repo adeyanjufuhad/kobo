@@ -12,7 +12,7 @@ While online, the server gives the payer's phone a signed **allowance**: "this d
 
 | Key | Where it lives | Used for |
 |---|---|---|
-| Issuer key (Ed25519) | Private: API env `ISSUER_PRIVATE_KEY`. Public: `/v1/issuer-key`, also built into the web app as `VITE_ISSUER_PUBLIC_KEY` | Signing allowances |
+| Issuer key (Ed25519) | Private: API env `ISSUER_PRIVATE_KEY`. Public: `/v1/issuer-key`, also built into the web app as `NEXT_PUBLIC_ISSUER_PUBLIC_KEY` | Signing allowances |
 | Device key (Ed25519) | Private: the phone's IndexedDB. Public: registered with `POST /v1/devices` | Signing payment tokens |
 
 A device key is made on first login, while online. If IndexedDB is cleared, the device registers a new key; any open allowance on the old key is closed by the server after it expires.

@@ -19,7 +19,7 @@ Built for the GDG OAU Builders Jam (7–15 December 2026) by Fuhad, David and Ha
 | Part | Folder | Owner |
 |---|---|---|
 | Offline payment engine | `packages/engine` | Fuhad |
-| Web app (PWA) and landing page | `apps/web` | Fuhad |
+| Web app (Next.js PWA) and landing page | `apps/web` | Fuhad |
 | API: accounts, ledger, Novac, settlement, payouts | `apps/api` (core modules) | David |
 | AI layer: Telegram agent, fraud review, nudges; infra | `apps/api` (ai modules), deploy | Habeeb |
 
@@ -30,6 +30,6 @@ See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). Short version once the scaffol
 ```bash
 pnpm install
 cp .env.example .env   # fill in values
-pnpm dev               # web on :5173, api on :8787
+pnpm dev               # web on :3000, api on :8787
 pnpm test
 ```

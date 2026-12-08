@@ -51,7 +51,7 @@ Offline must be visible but not scary: a small pill at the top, **Offline · ₦
 
 ## 3. The landing page
 
-Route `/` on the same app. One page, fast, works offline after first visit.
+Route `/` (`app/page.tsx`) in the same Next.js app, statically rendered. One page, fast, works offline after first visit.
 
 1. **Hero:** "Pay without data." Subline: "Kobo works with no network. Top up once, pay anywhere on campus, even in airplane mode." Buttons: **Get Kobo** (opens the app) and **For vendors**.
 2. **The 3 steps** with simple illustrations: Top up → Pay offline → It settles.
@@ -62,6 +62,7 @@ Route `/` on the same app. One page, fast, works offline after first visit.
 
 ## 4. Offline behaviour
 
-- The service worker precaches the app shell, fonts, icons and the issuer public key. After the first visit, every screen except top-up and cash-out works offline.
+- Follow the Next.js offline rules in [ARCHITECTURE.md](ARCHITECTURE.md) §7: every wallet page is a static client page.
+- The service worker (Serwist) precaches the app shell, fonts, icons and the issuer public key. After the first visit, every screen except top-up and cash-out works offline.
 - Screens that need the network show "Needs data" on the button instead of failing after a tap.
 - A sync worker uploads the outbox (vendor) and spent log (payer) whenever `navigator.onLine` turns true and every 30 seconds while online.

@@ -6,7 +6,7 @@
 
 - [DESIGN.md](../DESIGN.md) §1, §2 and §4
 - [OFFLINE_PROTOCOL.md](../OFFLINE_PROTOCOL.md) §4 and §5
-- [ARCHITECTURE.md](../ARCHITECTURE.md) §4 for the endpoints you call
+- [ARCHITECTURE.md](../ARCHITECTURE.md) §4 for the endpoints you call, and §7 for the Next.js offline rules (read before writing any page)
 
 ## Goal
 
@@ -15,12 +15,17 @@ Every student and vendor screen in DESIGN.md §2, working end to end with the en
 ## Build
 
 ```
-apps/web/src/
-  lib/api.ts          typed client using @kobo/shared schemas; adds the JWT
+apps/web/
+  lib/api.ts          typed client calling /api/v1/... using @kobo/shared schemas; adds the JWT
   lib/store.ts        IndexedDB (idb): device keys, payer state, vendor outbox, received set
   lib/sync.ts         uploads spent log + outbox to POST /v1/settlements when online
   lib/device.ts       first-login key generation and POST /v1/devices
-  routes/             auth, home, topup, load, pay/*, receive/*, history, bank, telegram
+  app/app/            all "use client", all static:
+    layout.tsx        session provider, offline pill, sync worker start
+    page.tsx          home (student or vendor by role)
+    login/, register/, topup/, load/, history/, bank/, telegram/
+    pay/scan/, pay/confirm/, pay/show/          pass data via query string or in-memory state, not dynamic segments
+    receive/amount/, receive/request/, receive/scan/, receive/result/
   components/         AmountPad, QrShow, QrScan, BalanceCard, StatusPill, PaidScreen
 ```
 
@@ -42,6 +47,7 @@ apps/web/src/
 - [ ] Paying more than the allowance shows a clear error and makes no token
 - [ ] Scanning the same token twice on the vendor shows "This code was already used here"
 - [ ] Works at 360px wide; all buttons ≥ 48px
+- [ ] `next build` shows every `/app/...` route as static (`○`), with no Server Actions, middleware or server data fetching in `app/app/`
 
 ## Don't
 

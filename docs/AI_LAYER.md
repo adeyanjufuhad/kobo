@@ -1,6 +1,6 @@
 # The AI layer
 
-**Owner:** Habeeb. Code: `apps/api/src/modules/{ai,bot,fraud,nudges}`, `apps/web/src/routes/admin`.
+**Owner:** Habeeb. Code: `apps/api/src/modules/{ai,bot,fraud,nudges}`, `apps/web/app/admin`.
 
 Kobo's agents do three jobs: run a vendor's or student's money by chat, investigate fraud, and nudge people before they get stuck. They must be **cheap** and must **never move money on their own**.
 

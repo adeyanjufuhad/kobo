@@ -21,7 +21,7 @@ apps/api/src/modules/fraud/
   review.ts       one model call, structured output per AI_LAYER.md §4
   routes.ts       GET /v1/admin/fraud-cases, POST /v1/admin/fraud-cases/:id/resolve (requireRole('admin'))
 apps/api/src/db/schema.ts   fraud_cases
-apps/web/src/routes/admin/  FraudList.tsx, FraudCase.tsx (uses Fuhad's components)
+apps/web/app/admin/fraud/    page.tsx (list), [id]/page.tsx (case); client components using Fuhad's UI
 apps/api/test/fraud.test.ts
 ```
 

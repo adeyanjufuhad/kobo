@@ -14,9 +14,11 @@ The page at `/` that judges and students see first. It should explain Kobo in te
 ## Build
 
 ```
-apps/web/src/routes/landing/
-  Landing.tsx, Hero.tsx, Steps.tsx, PhonesDemo.tsx, Vendors.tsx, Safety.tsx, Footer.tsx
-apps/web/public/og.png     1200×630 share image
+apps/web/app/page.tsx                 the landing page (Server Component, static)
+apps/web/app/layout.tsx               metadata export: title, description, Open Graph
+apps/web/components/landing/
+  Hero.tsx, Steps.tsx, PhonesDemo.tsx, Vendors.tsx, Safety.tsx, Footer.tsx
+apps/web/app/opengraph-image.png      1200×630 share image (Next.js file convention)
 ```
 
 ## Steps
@@ -24,7 +26,7 @@ apps/web/public/og.png     1200×630 share image
 1. Sections in the order of DESIGN.md §3.
 2. `PhonesDemo`: two phone outlines with an airplane icon; a QR slides from one to the other and the second shows **Paid ✓**. CSS animation only; respect `prefers-reduced-motion`.
 3. **Get Kobo** goes to `/app`; **For vendors** scrolls to the vendor section.
-4. Meta tags: title, description, Open Graph image.
+4. Meta tags through Next.js's `metadata` export; fonts through `next/font` so they're self-hosted and precached.
 
 ## Done when
 

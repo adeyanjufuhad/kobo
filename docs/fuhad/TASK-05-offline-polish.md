@@ -13,8 +13,8 @@ The demo in PRODUCT.md §7 works on two real phones in airplane mode, three time
 
 ## Steps
 
-1. PWA manifest (name, icons, theme colour) and an **Install Kobo** prompt on Android; "Add to Home Screen" hint on iPhone.
-2. Service worker precaches everything listed in DESIGN.md §4. Test: install, go airplane mode, kill the app, reopen.
+1. PWA manifest in `app/manifest.ts` (name, icons, theme colour, `start_url: "/app"`) and an **Install Kobo** prompt on Android; "Add to Home Screen" hint on iPhone.
+2. Serwist service worker (`app/sw.ts`) precaches everything listed in DESIGN.md §4 and never caches `/api/*`. Test on a production build (`next build && next start` or the Vercel preview), not `next dev`: install, go airplane mode, kill the app, reopen, and visit every `/app` screen.
 3. Camera: test scanning in bright light and under a dim buttery bulb; add a torch toggle if the device supports it.
 4. QR size: make the token QR fill the screen width and raise brightness if the browser allows.
 5. Run the full demo on one Android and one iPhone. Fix whatever breaks.

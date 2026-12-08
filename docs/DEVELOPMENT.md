@@ -13,7 +13,7 @@ pnpm install
 cp .env.example .env        # ask Habeeb for the shared test values
 pnpm --filter @kobo/engine keygen   # only if you need your own issuer key locally
 pnpm db:migrate
-pnpm dev                    # web :5173, api :8787
+pnpm dev                    # web :3000, api :8787
 ```
 
 Each person uses their own Neon branch (`dev-fuhad`, `dev-david`, `dev-habeeb`) so migrations don't clash.
@@ -54,3 +54,5 @@ Each person uses their own Neon branch (`dev-fuhad`, `dev-david`, `dev-habeeb`) 
 5. Turn the network back on in one profile and watch it sync.
 
 On real phones, serve over HTTPS (Vercel preview) because the camera needs a secure origin.
+
+**The service worker only behaves like production in a production build.** To test offline properly on your laptop, run `pnpm --filter web build && pnpm --filter web start`, not `next dev`. Serwist is usually disabled in dev so it doesn't cache stale code.
