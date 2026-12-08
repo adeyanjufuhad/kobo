@@ -6,7 +6,7 @@
 
 | Day | Date | Fuhad | David | Habeeb | Done when |
 |---|---|---|---|---|---|
-| 1 | Tue 8 Dec | Docs, repo, F-01 scaffold | Get Novac test keys; read Novac docs | Neon, Vercel, Telegram bot, Anthropic key; H-01 | Everyone can run `pnpm dev` |
+| 1 | Tue 8 Dec | Docs, repo, F-01 scaffold | Get Novac test keys; read Novac docs | Neon, Vercel, Telegram bot, Groq keys (prod + dev); H-01 | Everyone can run `pnpm dev` |
 | 2 | Wed 9 | F-02 engine | D-01 database and auth | H-01 CI and deploy | Engine signs and verifies in tests; login works |
 | 3 | Thu 10 | F-02 engine done, F-03 web shell | D-02 ledger | H-02 Telegram bot and linking | Engine 100% tested; ledger tested |
 | 4 | Fri 11 | F-03 pay and receive offline | D-03 Novac top-ups | H-03 agent with tools | **Milestone A:** top up in test mode, load allowance, pay offline browser-to-browser |

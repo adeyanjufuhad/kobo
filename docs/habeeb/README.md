@@ -2,7 +2,7 @@
 
 You own the AI layer (Telegram agent, fraud review, nudges) and the infrastructure everyone runs on. Work through these in order. Each one is a single branch and a single pull request.
 
-**Do today (Tue 8):** create the Neon project, the Vercel project, the Telegram bot (via @BotFather) and an Anthropic API key, and share the test values with the team privately (not in the group chat, not in git).
+**Do today (Tue 8):** create the Neon project, the Vercel project, the Telegram bot (via @BotFather) and two Groq API keys from console.groq.com (one for production, one for dev, in separate orgs so testing doesn't use up the demo's free quota), and share the test values with the team privately (not in the group chat, not in git).
 
 | # | Task | Day | Status |
 |---|---|---|---|

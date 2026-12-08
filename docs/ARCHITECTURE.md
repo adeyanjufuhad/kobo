@@ -20,7 +20,7 @@
    │  ai · bot · fraud · nudges                        (Habeeb) │
    └───────┬───────────────────┬───────────────────┬─────────────┘
            ▼                   ▼                   ▼
-     Postgres (Neon)     Novac API            Claude Haiku 5.5
+     Postgres (Neon)     Novac API            Groq (gpt-oss)  
                          top-ups, webhooks,   (agent, fraud notes)
                          payouts                   ▲
                                                    │
@@ -42,7 +42,7 @@
 | DB | Postgres on Neon + Drizzle ORM | Free tier, branches for testing |
 | Validation | `zod` | Shared request/response schemas |
 | Payments | Novac (test mode) | Required by the hackathon; top-ups and payouts |
-| AI | Claude Haiku 5.5 (`claude-haiku-5-5`) via `@anthropic-ai/sdk` | Cheap and fast; see [AI_LAYER.md](AI_LAYER.md) |
+| AI | Groq free tier, `openai/gpt-oss-20b` and `openai/gpt-oss-120b`, via `groq-sdk` | Free and fast; see [AI_LAYER.md](AI_LAYER.md) |
 | Chat | Telegram bot via `grammY` | Free, instant setup, no approval needed |
 | Tests | `vitest` | Same runner in every package |
 | Deploy | Vercel (web + api), Vercel Cron | One place |
@@ -62,7 +62,7 @@ kobo/
 │           ├── allowances/       David
 │           ├── settlement/       David
 │           ├── payouts/          David
-│           ├── ai/               Habeeb   Claude client, tools, limits
+│           ├── ai/               Habeeb   Groq client, tools, limits
 │           ├── bot/              Habeeb   Telegram webhook
 │           ├── fraud/            Habeeb
 │           └── nudges/           Habeeb

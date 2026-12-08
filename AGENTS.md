@@ -21,7 +21,7 @@ The one shared exception is `packages/shared` (API contract types). Add to it; n
 2. **Every money movement is a ledger journal** whose postings sum to zero ([`docs/PAYMENTS.md`](docs/PAYMENTS.md) §2). Never update a balance column directly.
 3. **Webhooks and settlement are idempotent.** The same Novac event or payment token arriving twice changes nothing the second time.
 4. **The model never moves money.** AI tools are read-only or create drafts. A human taps a confirm button that calls the API directly ([`docs/AI_LAYER.md`](docs/AI_LAYER.md) §1).
-5. **Never log or commit secrets**: Novac keys, the issuer private key, device private keys, Anthropic keys, PINs. `.env` is gitignored; add new variables to `.env.example` with a fake value.
+5. **Never log or commit secrets**: Novac keys, the issuer private key, device private keys, Groq keys, PINs. `.env` is gitignored; add new variables to `.env.example` with a fake value.
 6. **The engine is pure.** `packages/engine` has no network, no database and no DOM. It must run the same in the browser and in Node.
 7. **Don't invent Novac fields.** Check the Novac docs (links in [`docs/PAYMENTS.md`](docs/PAYMENTS.md) §3) and record what you used in that doc's reference table.
 

@@ -29,7 +29,7 @@ apps/api/test/fraud.test.ts
 
 1. **Today:** push a PR with only the `onFraudDetected` stub (logs the event) so David isn't blocked.
 2. `onFraudDetected` is called after the payer is already frozen. It must never throw into settlement: catch, log, and leave the case with `summary = null` to retry later.
-3. Evidence in code, then one call with effort `medium` and `output_config.format` for the JSON shape. Save to `fraud_cases`.
+3. Evidence in code, then one call to `AI_MODEL_FRAUD` (`openai/gpt-oss-120b`) with no tools and `response_format: { type: "json_schema", json_schema: { name: "fraud_review", strict: true, schema } }` for the JSON shape. Keep the evidence under ~3,000 tokens. Save to `fraud_cases`. If rate-limited, leave `summary = null`; a retry runs with the nudges cron.
 4. Message the payer on Telegram (if linked) with `messageToUser`.
 5. Admin page: list open cases, show summary, suggestion, confidence and raw evidence; Resolve buttons call the API. `unfreeze` clears `users.frozen_at`.
 6. Make one admin user in the seed (TASK-05).
@@ -39,6 +39,6 @@ apps/api/test/fraud.test.ts
 - [ ] Staged double spend (David's test helper) → a case with a readable summary within 10 seconds
 - [ ] The payer gets the Telegram message
 - [ ] Admin can resolve and unfreeze from the web page
-- [ ] If the Anthropic call fails, settlement still finishes and the case is saved without a summary (test)
+- [ ] If the Groq call fails or is rate-limited, settlement still finishes and the case is saved without a summary (test)
 - [ ] Non-admins get `403` on admin routes (test)
 - [ ] `pnpm typecheck && pnpm test` pass
