@@ -1,0 +1,21 @@
+{
+  "name": "@kobo/engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.5.0",
+    "cbor-x": "^1.6.9"
+  },
+  "devDependencies": {
+    "typescript": "~5.9",
+    "vitest": "^5.1.2"
+  }
+}
