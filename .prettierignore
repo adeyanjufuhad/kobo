@@ -1,0 +1,13 @@
+pnpm-lock.yaml
+node_modules
+.next
+dist
+coverage
+.vercel
+next-env.d.ts
+apps/api/drizzle
+public
+# Copied verbatim from docs/DESIGN.md §2, aligned columns included.
+apps/web/app/tokens.css
+# Docs are written by hand; Prettier would rewrap tables and lists.
+*.md
