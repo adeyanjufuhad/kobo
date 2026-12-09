@@ -28,6 +28,7 @@ All in `packages/engine/src/constants.ts`, exported, and used by the server too.
 | `MAX_VENDOR_NAME` | `40` | Characters |
 | `ALLOWANCE_ID_BYTES` | `16` | |
 | `REQUEST_ID_BYTES` | `8` | |
+| `UUID_BYTES` | `16` | User and vendor ids travel as raw uuid bytes, not 36 characters of text |
 
 ## 3. Keys
 
@@ -45,6 +46,8 @@ All in `packages/engine/src/constants.ts`, exported, and used by the server too.
 - Every message is a **CBOR array** (positional). Never a map, never JSON (ENG-3).
 - Byte fields (`Uint8Array`) must encode as CBOR byte strings (major type 2), not tagged typed arrays. Configure `cbor-x` with `new Encoder({ useRecords: false, tagUint8Array: false })` (check the option names in the installed version) and add a test that compares the bytes with a hand-written expected hex.
 - Integers are unsigned CBOR integers. Amounts and times all fit easily.
+- **Uuids** (`userId`, `vendorId`) are sent as their 16 raw bytes (`UUID_BYTES`) to keep the token inside one quick QR code. The engine's API still takes and returns the usual lowercase text form (`"0190f5a0-…"`); only the wire bytes differ.
+- **One encoding per message.** Decoders accept only canonical CBOR (minimal integers, no trailing bytes, no floats or maps) and canonical base64url, so equal messages always have equal text. Settlement relies on this to tell a duplicate from a double spend.
 - **Signatures** are Ed25519 over the exact CBOR bytes of `body`.
 - **Text form:** `PREFIX + base64url(cbor(message))`, no padding. This is what goes into a QR code and into API calls.
 
@@ -57,7 +60,7 @@ body = [
   1,                // version
   "A",              // type
   allowanceId,      // bytes(16), random
-  userId,           // text, the payer's uuid
+  userId,           // bytes(16), the payer's uuid
   devicePublicKey,  // bytes(32)
   amountKobo,       // uint, ≤ MAX_ALLOWANCE_KOBO
   maxPaymentKobo,   // uint, ≤ MAX_PAYMENT_KOBO
@@ -72,7 +75,7 @@ allowance = [body, issuerSignature /* bytes(64) */]
 ```
 request = [
   1, "R",
-  vendorId,         // text, vendor's uuid
+  vendorId,         // bytes(16), vendor's uuid
   vendorName,       // text, ≤ MAX_VENDOR_NAME, shown to the payer
   requestId,        // bytes(8), random
   amountKobo,       // uint, MIN_PAYMENT_KOBO..MAX_PAYMENT_KOBO
@@ -91,14 +94,14 @@ body = [
   seq,              // uint, 1, 2, 3… per allowance
   amountKobo,       // uint, equals the request amount
   cumulativeKobo,   // uint, total of all payments on this allowance including this one
-  vendorId,         // text, from the request
+  vendorId,         // bytes(16), from the request
   requestId,        // bytes(8), from the request
   createdAt         // uint, unix seconds (payer's clock)
 ]
 token = [body, deviceSignature /* bytes(64) */]
 ```
 
-**Size:** about 270 bytes of CBOR, about 370 characters of text. That's a byte-mode QR code around version 12–14 at error correction M, which mid-range phone cameras read in under a second at 20–30cm. `size.test.ts` asserts a worst-case token stays under 400 characters.
+**Size:** about 274 bytes of CBOR, 372 characters of text in the worst case (40-character vendor name, max amounts, seq 999); a normal token is about 369. That's a byte-mode QR code around version 14 at error correction M, which mid-range phone cameras read in under a second at 20–30cm. `size.test.ts` asserts a worst-case token stays under 400 characters. (With uuids as text it was 428, which is why they travel as bytes.)
 
 ## 6. The payer's phone
 
@@ -281,6 +284,8 @@ verifyPaymentToken(token: string, ctx: VerifyContext):
 compareTokens(a: string, b: string): "same" | "double_spend";
 tokenKey(token: string): { allowanceId: string; seq: number };
 ```
+
+Errors: decoders, `tokenKey` and `compareTokens` throw `EngineError` with `code: "malformed"` for text that isn't a valid message; `signAllowance`, `createRequest`, `compareTokens` (different pairs) and the key functions throw `code: "invalid_input"` for values the protocol doesn't allow (a non-uuid id, an id of the wrong length, an amount over a cap). `createPaymentToken` and `verifyPaymentToken` never throw for bad messages; they return an error code.
 
 ## 12. Test vectors
 
