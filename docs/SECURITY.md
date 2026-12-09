@@ -58,7 +58,8 @@ Kobo moves real money in production and test money in the demo. We build it as i
 
 ## 6. Web app hardening (Fuhad)
 
-- Headers from `next.config.ts`: `Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(self)`, `X-Content-Type-Options: nosniff`.
+- Headers from `next.config.ts`: `Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(self)`, `X-Content-Type-Options: nosniff`.
+- Why `'unsafe-inline'` for scripts: Next.js inlines its hydration scripts in every static page. The alternative is a per-request nonce, which needs `middleware.ts`, and the wallet can't have one (WEB-2). `next dev` also adds `'unsafe-eval'` for fast refresh; production doesn't.
 - The camera is used only on scan screens and released when leaving them.
 - The service worker never caches `/api/*` responses (WEB-4).
 

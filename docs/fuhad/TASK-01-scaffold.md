@@ -127,12 +127,12 @@ export const HealthResponse = z.object({ ok: z.literal(true), version: z.string(
 
 ## Done means
 
-- [ ] Fresh clone → `pnpm install && pnpm dev` → http://localhost:3000/app shows "Wallet" and "ok" (through the rewrite)
-- [ ] `pnpm check` passes
-- [ ] `pnpm --filter web build` shows `/` and `/app` as static
-- [ ] `apps/web` and `apps/api` both import `@kobo/shared` (workspace linking proven)
-- [ ] Adding `Date.now()` to an engine file makes `pnpm lint` fail
-- [ ] Status table in `docs/fuhad/README.md` updated, one line in `CHANGELOG.md`
+- [x] Fresh clone → `pnpm install && pnpm dev` → http://localhost:3000/app shows "Wallet" and "ok" (through the rewrite)
+- [x] `pnpm check` passes
+- [x] `pnpm --filter web build` shows `/` and `/app` as static
+- [x] `apps/web` and `apps/api` both import `@kobo/shared` (workspace linking proven)
+- [x] Adding `Date.now()` to an engine file makes `pnpm lint` fail
+- [x] Status table in `docs/fuhad/README.md` updated, one line in `CHANGELOG.md`
 - [ ] Merged and the group told
 
 ## Don't

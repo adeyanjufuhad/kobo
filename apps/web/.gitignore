@@ -1,0 +1,14 @@
+/.next/
+/out/
+/build
+/coverage
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.vercel
+
+# Serwist output, rebuilt by `next build`
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+public/swe-worker-*.js.map
