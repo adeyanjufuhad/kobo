@@ -92,12 +92,12 @@ Coverage target: > 90% lines (`vitest --coverage`).
 
 ## Done means
 
-- [ ] Every export in OFFLINE_PROTOCOL.md §11 exists with that exact signature
-- [ ] All tests above pass; coverage > 90%
+- [x] Every export in OFFLINE_PROTOCOL.md §11 exists with that exact signature
+- [x] All tests above pass; coverage > 90%
 - [ ] `test/vectors.json` committed and reviewed by hand
-- [ ] `pnpm lint` engine-purity check passes (no clock, network, storage, `Math.random`)
+- [x] `pnpm lint` engine-purity check passes (no clock, network, storage, `Math.random`)
 - [ ] Token size printed in the PR description
-- [ ] `pnpm check` green; README status + CHANGELOG updated
+- [x] `pnpm check` green; README status + CHANGELOG updated
 - [ ] David told it's merged (his TASK-04 imports it)
 
 ## Don't
