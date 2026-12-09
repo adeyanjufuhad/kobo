@@ -5,7 +5,7 @@ You own the core: the offline engine (`packages/engine`), the web app and wallet
 | # | Task | Size | Starts after | Day | Status |
 |---|---|---|---|---|---|
 | 01 | [Monorepo scaffold](TASK-01-scaffold.md) | M | nothing | Tue 8 | In review |
-| 02 | [The offline engine](TASK-02-engine.md) | L | F-01 | Wed 9 – Thu 10 | In progress |
+| 02 | [The offline engine](TASK-02-engine.md) | L | F-01 | Wed 9 – Thu 10 | In review |
 | 03 | [Wallet app: pay and receive offline](TASK-03-wallet-app.md) | XL | F-02 (mock the API until David's tasks land) | Thu 10 – Fri 11 | Not started |
 | 04 | [Landing page](TASK-04-landing-page.md) | L | F-01 | Sat 12 | Not started |
 | 05 | [Offline polish, install, real phones](TASK-05-offline-polish.md) | L | F-03, D-04 | Sun 13 | Not started |
