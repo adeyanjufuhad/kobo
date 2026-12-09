@@ -8,13 +8,19 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "keygen": "tsx scripts/keygen.ts",
+    "vectors": "tsx scripts/vectors.ts"
   },
   "dependencies": {
     "@noble/curves": "^2.5.0",
     "cbor-x": "^1.6.9"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsx": "^4.23.15",
     "typescript": "~5.9",
     "vitest": "^5.1.2"
   }
