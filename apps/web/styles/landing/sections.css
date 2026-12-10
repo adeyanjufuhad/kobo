@@ -1,0 +1,128 @@
+.section {
+  position: relative;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 96px 24px 0;
+}
+.split-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+.split-head .tag {
+  color: var(--green-600);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.split-title {
+  margin: 18px 0 0;
+  font-weight: 700;
+  font-size: clamp(32px, 4.4vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.042em;
+  color: var(--ink-strong);
+}
+.split-sub {
+  margin: 0 0 6px;
+  max-width: 300px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+.center-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.eyebrow {
+  color: var(--green-600);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.center-head .split-title {
+  margin-top: 14px;
+}
+
+/* shared little UI bits */
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.chip-btn.primary {
+  background: var(--green-600);
+  color: #fff;
+}
+.chip-btn.ghost {
+  background: var(--cream);
+}
+.lo-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-mute);
+}
+.lo-amt {
+  display: block;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-top: 4px;
+}
+.lo-track {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--mist);
+  margin: 14px 0 16px;
+}
+.lo-track span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--green-500);
+}
+.lo-track i {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 2px var(--green-500),
+    0 4px 10px -2px rgba(5, 48, 31, 0.35);
+}
+.lo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lo-chips span {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--pill);
+  display: inline-flex;
+  align-items: center;
+  background: var(--chip);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.lo-chips span.on {
+  background: var(--green-600);
+  color: #fff;
+}

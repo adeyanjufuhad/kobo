@@ -1,0 +1,85 @@
+.faq-layout {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 56px;
+  align-items: start;
+}
+.faq-side {
+  position: sticky;
+  top: 100px;
+}
+.faq-eyebrow {
+  display: inline-block;
+  color: var(--green-600);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.faq-sub {
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+.faq-link {
+  color: var(--green-600);
+  font-weight: 700;
+}
+.faq-list {
+  min-width: 0;
+}
+.faq-item {
+  background: var(--tile);
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+.faq-item:last-child {
+  margin-bottom: 0;
+}
+.faq-item-open {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.faq-heading {
+  margin: 0;
+}
+.faq-q {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.faq-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.faq-item-open .faq-icon {
+  background: var(--ink);
+  color: #fff;
+}
+.faq-a {
+  padding: 0 22px 20px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 60ch;
+}
+.faq-a p {
+  margin: 0;
+}

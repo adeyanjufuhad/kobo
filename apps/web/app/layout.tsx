@@ -1,17 +1,50 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// Fonts: TASK-04 adds Satoshi and JetBrains Mono here with next/font/local (UI-2).
+// UI-2: every font is self-hosted, so it passes the CSP and works offline.
+// Satoshi is free from Fontshare (ITF licence); the files are in app/fonts.
+const satoshi = localFont({
+  src: [
+    { path: "./fonts/Satoshi-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Satoshi-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Satoshi-Bold.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/Satoshi-Black.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-satoshi",
+  display: "swap",
+});
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-jetbrains",
+});
+// Instrument Serif italic is only for the second line of the footer heading.
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+});
 
 export const metadata: Metadata = {
-  title: "Kobo",
-  description: "Payments that don't need data.",
+  title: "Kobo: pay without data",
+  description:
+    "Kobo lets you pay any vendor on campus with no network. Top up once, scan, and it settles when you're back online.",
+  openGraph: {
+    title: "Kobo: pay without data",
+    description: "Pay any vendor on campus with no network, even in airplane mode.",
+    type: "website",
+  },
 };
+
+export const viewport: Viewport = { themeColor: "#2c9a69" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${satoshi.variable} ${mono.variable} ${serif.variable}`}>
       <body>{children}</body>
     </html>
   );

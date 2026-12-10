@@ -1,0 +1,81 @@
+.safari-fit {
+  position: relative;
+  width: 100%;
+}
+.safari {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.22),
+    0 2px 4px rgba(13, 31, 23, 0.06),
+    0 24px 48px -12px rgba(5, 48, 31, 0.28),
+    0 60px 120px -40px rgba(5, 48, 31, 0.35);
+}
+.safari-bar {
+  position: relative;
+  height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #f6f6f7;
+  border-bottom: 1px solid #e1e1e4;
+  color: #5e6068;
+}
+.lights {
+  display: inline-flex;
+  gap: 8px;
+}
+.lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12) inset;
+}
+.lights i:nth-child(2) {
+  background: #febc2e;
+}
+.lights i:nth-child(3) {
+  background: #28c840;
+}
+.safari-btns {
+  display: inline-flex;
+  gap: 16px;
+  align-items: center;
+}
+.safari-btns.right {
+  margin-left: auto;
+}
+.safari-btns .dim {
+  opacity: 0.35;
+}
+.address {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 440px;
+  height: 32px;
+  border-radius: 9px;
+  background: #e9e9ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #3a3c44;
+}
+.address-reload {
+  position: absolute;
+  right: 10px;
+  opacity: 0.6;
+}
+.safari-page {
+  background: #fff;
+}

@@ -1,0 +1,191 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding: 150px 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* Lumo's blue sky, in green. Runs past the hero so the fade has room. */
+.sky {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  overflow: hidden;
+  height: calc(100% + 220px);
+  background: linear-gradient(
+    180deg,
+    #1f8a5b 0%,
+    var(--sky-1) 22%,
+    var(--sky-2) 42%,
+    var(--sky-3) 58%,
+    var(--sky-5) 74%,
+    var(--paper) 94%
+  );
+}
+/* live ordered-dither sky (React Bits Dither), fading into the page */
+.sky-dither {
+  position: absolute;
+  inset: 0 0 18% 0;
+  opacity: 0.45;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+}
+.sky-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 34%;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 249, 247, 0) 0%,
+    rgba(246, 249, 247, 0.55) 40%,
+    rgba(246, 249, 247, 0.9) 70%,
+    var(--paper) 100%
+  );
+}
+
+/* floating coins in the sky */
+.sky-coin {
+  position: absolute;
+  pointer-events: none;
+}
+.sc-1 {
+  width: 92px;
+  left: 8%;
+  top: 150px;
+}
+.sc-2 {
+  width: 58px;
+  left: 21%;
+  top: 360px;
+  opacity: 0.92;
+}
+.sc-3 {
+  width: 104px;
+  right: 7%;
+  top: 190px;
+}
+.sc-4 {
+  width: 64px;
+  right: 19%;
+  top: 330px;
+  opacity: 0.92;
+}
+.sc-5 {
+  width: 42px;
+  left: 48%;
+  top: 92px;
+  opacity: 0.8;
+}
+.sc-2 .ui-coin-float {
+  animation-delay: -2s;
+}
+.sc-3 .ui-coin-float {
+  animation-delay: -4s;
+  animation-duration: 7s;
+}
+.sc-4 .ui-coin-float {
+  animation-delay: -1s;
+}
+.sc-5 .ui-coin-float {
+  animation-delay: -3s;
+  animation-duration: 5s;
+}
+
+.hero-copy {
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* the coin stands where Lumi sits */
+.mascot {
+  width: 118px;
+  margin-bottom: 14px;
+}
+
+.hero-title {
+  font-weight: 700;
+  font-size: clamp(38px, 6.4vw, 68px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin: 0;
+  color: var(--ink-strong);
+  text-wrap: balance;
+}
+.hero-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 0.22em;
+}
+.hero-rotate {
+  /* the rotating word: italic serif in cream, like the footer's second line. Highlight mode is kept
+     (transparent) so the width still glides between words. */
+  color: #fdf6e6 !important;
+  padding: 0 0.04em 0.06em !important;
+  border-radius: 0;
+  font-family: var(--font-display-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-shadow: 0 2px 18px rgba(5, 48, 31, 0.35);
+}
+.hero-rotate-split {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.hero-sub {
+  margin: 20px 0 0;
+  max-width: 31em;
+  font-size: clamp(16.5px, 1.9vw, 19.5px);
+  line-height: 1.5;
+  font-weight: 500;
+  color: #f6f1e7;
+  text-wrap: pretty;
+  justify-content: center;
+  text-shadow: 0 1px 12px rgba(5, 48, 31, 0.45);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.shot-in {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.shot-move {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1060px;
+  display: flex;
+  justify-content: center;
+}
+.shot {
+  position: relative;
+  width: calc(100% + 120px);
+  max-width: 1180px;
+  margin: 72px -60px 0;
+  padding: 0 60px 60px;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 56%,
+    rgba(0, 0, 0, 0.45) 74%,
+    transparent 89%
+  );
+  mask-image: linear-gradient(180deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.45) 74%, transparent 89%);
+}

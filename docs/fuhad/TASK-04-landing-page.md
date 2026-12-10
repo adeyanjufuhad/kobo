@@ -75,7 +75,7 @@ Before each PR, run every visible string through the humanizer checks in DESIGN.
 
 ## Done means
 
-- [ ] The live landing ported into the monorepo in one PR (see the decision above)
+- [x] The live landing ported into the monorepo in one PR (see the decision above)
 - [ ] Lighthouse scores above, pasted in the final PR
 - [ ] Looks right at 360px, 768px and 1280px (screenshots in each PR)
 - [ ] Loads offline after the first visit (after TASK-05's precache)

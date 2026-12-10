@@ -1,0 +1,105 @@
+/* Shared UI bits (components/ui). Prefix: ui- */
+.ui-money {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ui-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--pill);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ui-pill--green {
+  background: var(--success-soft);
+  color: var(--green-700);
+}
+.ui-pill--gold {
+  background: var(--gold-100);
+  color: var(--warn);
+}
+.ui-pill--red {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ui-pill--mute {
+  background: var(--chip);
+  color: var(--ink-soft);
+}
+.ui-pill--white {
+  background: #fff;
+  color: var(--ink);
+}
+
+.ui-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--pill);
+  background: var(--chip);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ui-offline--dark {
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+.ui-offline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  box-shadow: 0 0 0 3px rgb(242 182 50 / 0.25);
+}
+
+.ui-qr {
+  display: block;
+  line-height: 0;
+}
+.ui-qr svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Gold coin (Flow render, or the SVG fallback) */
+.ui-coin {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 14px 22px rgba(5, 48, 31, 0.22));
+}
+.ui-coin-float {
+  animation: ui-bob 6s var(--ease) infinite alternate;
+}
+@keyframes ui-bob {
+  from {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(6px) rotate(3deg);
+  }
+}
+
+/* Brand band: an ordered-dither texture in Kobo greens (Lumo's pixel clouds, our way) */
+.ui-band {
+  background: var(--sky-2) url("/images/dither-band.png") center / cover no-repeat;
+  image-rendering: pixelated;
+}
+.ui-band > * {
+  image-rendering: auto;
+}

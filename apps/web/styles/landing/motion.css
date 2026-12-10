@@ -1,0 +1,30 @@
+/* React Bits pieces dressed in Kobo's card styles (their own CSS sets padding, radius and surface). */
+.spotlight-card.ps-card {
+  padding: 18px;
+  border-radius: 28px;
+  background-color: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 40px -30px rgba(5, 48, 31, 0.35);
+}
+.spotlight-card.pr-card {
+  padding: 26px;
+  border-radius: 26px;
+  background-color: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 40px -30px rgba(5, 48, 31, 0.35);
+}
+.spotlight-card.pr-card-free {
+  box-shadow:
+    0 0 0 2px var(--green-600),
+    0 18px 40px -30px rgba(5, 48, 31, 0.35);
+}
+.spotlight-card.ps-card .spotlight-card__border,
+.spotlight-card.pr-card .spotlight-card__border {
+  display: none;
+}
+
+.ft-cash-amt .counter {
+  vertical-align: baseline;
+}
