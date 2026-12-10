@@ -1,0 +1,2085 @@
+/*
+ * Wallet styles. Same visual language as the landing page (apps/web/styles on the landing
+ * branch): soft-shadow pill buttons, hairline white cards, the dithered green band, tight
+ * bold type. Prefixes: ui- for components/ui, w- for the wallet. Tokens only (UI-6); the
+ * fallbacks match the landing's tokens.css until it lands on main.
+ */
+
+/* ---------- shell ---------- */
+.w-shell {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+.w-shell *,
+.w-shell *::before,
+.w-shell *::after,
+.w-page *,
+.w-page *::before,
+.w-page *::after {
+  box-sizing: border-box;
+}
+.w-shell a,
+.w-page a {
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.w-shell a:not(.ui-btn),
+.w-page a:not(.ui-btn) {
+  color: inherit;
+}
+.w-shell :focus-visible,
+.w-page :focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 3px;
+}
+.w-shell :focus:not(:focus-visible) {
+  outline: none;
+}
+.icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+.w-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- app bar (the landing dashboard's .hs-bar) ---------- */
+.w-bar {
+  position: relative;
+  z-index: 40;
+  height: 66px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.w-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  font-size: 21px;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  line-height: 1;
+}
+.w-brand img {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 2px 4px rgb(5 48 31 / 0.2));
+}
+.w-bar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.w-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gold-100);
+  font-weight: 900;
+}
+.w-shell .w-avatar {
+  color: var(--warn);
+}
+
+/* ---------- navigation: a floating frosted-glass pill with a draggable bubble ---------- */
+.w-tabs {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(400px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--pill);
+  background: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    0 0 0 1px var(--line),
+    0 18px 40px -16px rgb(5 48 31 / 0.45);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* the liquid-glass bubble under the current tab */
+.w-tab-bubble {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  border-radius: var(--pill);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(227 244 236 / 0.9));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    0 6px 16px -8px rgb(5 48 31 / 0.4);
+  pointer-events: none;
+  transition:
+    transform 0.42s cubic-bezier(0.3, 1.35, 0.5, 1),
+    width 0.3s var(--ease),
+    opacity 0.2s,
+    box-shadow 0.2s;
+}
+.w-tabs.is-dragging {
+  cursor: grabbing;
+}
+.w-tabs.is-dragging .w-tab-bubble {
+  --bubble-scale: 1.12;
+  transition:
+    opacity 0.2s,
+    box-shadow 0.2s;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.4), rgb(227 244 236 / 0.6));
+  -webkit-backdrop-filter: blur(6px) saturate(200%);
+  backdrop-filter: blur(6px) saturate(200%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 12px 26px -10px rgb(5 48 31 / 0.45);
+}
+.w-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 54px;
+  border-radius: var(--pill);
+  font-size: 12px;
+  font-weight: 500;
+  -webkit-user-drag: none;
+  transition: color 0.2s;
+}
+.w-shell .w-tab {
+  color: var(--ink-mute);
+}
+.w-shell .w-tab.on,
+.w-shell .w-tabs.is-dragging .w-tab.is-near {
+  color: var(--green-700);
+  font-weight: 700;
+}
+.w-shell .w-tabs.is-dragging .w-tab.on:not(.is-near) {
+  color: var(--ink-mute);
+  font-weight: 500;
+}
+
+/* ---------- dashboard (the landing dashboard's .hs-body) ---------- */
+.w-dash {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 26px 28px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.w-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 30px 32px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 24px;
+  min-height: 230px;
+  color: var(--white);
+}
+.w-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.w-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--pill);
+  background: rgb(255 255 255 / 0.18);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.w-big {
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-top: 8px;
+}
+.w-hero-sub {
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+.w-coins {
+  position: absolute;
+  left: 46%;
+  top: 0;
+  bottom: 0;
+  width: 240px;
+  pointer-events: none;
+}
+.w-coin {
+  position: absolute;
+}
+.w-coins .w-coin-a {
+  width: 96px;
+  left: 0;
+  top: 34px;
+  transform: rotate(-12deg);
+}
+.w-coins .w-coin-b {
+  width: 64px;
+  left: 112px;
+  top: 112px;
+  transform: rotate(10deg);
+}
+.w-coins .w-coin-c {
+  width: 44px;
+  left: 70px;
+  top: 6px;
+}
+.w-hero-card {
+  position: relative;
+  z-index: 1;
+  width: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--ui-shadow);
+}
+.w-hero-card > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.w-card-label {
+  font-size: 12.5px;
+  color: var(--ink-mute);
+  font-weight: 500;
+}
+.w-card-head {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+.w-card-sub {
+  font-size: 13px;
+  color: var(--ink-mute);
+  margin-top: 2px;
+}
+.w-hero-card .ui-btn {
+  flex: none;
+}
+
+.w-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.w-row-2 {
+  grid-template-columns: 2fr 1fr;
+}
+.w-dcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--line);
+  min-width: 0;
+}
+.w-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+.w-ic-green {
+  background: var(--green-100);
+  color: var(--green-600);
+}
+.w-ic-gold {
+  background: var(--gold-100);
+  color: var(--warn);
+}
+/* Telegram blue, as on the landing page */
+.w-ic-blue {
+  background: #e6f1fb;
+  color: #2481cc;
+}
+.w-stat {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.w-stat small {
+  font-size: 18px;
+  color: var(--ink-mute);
+}
+.w-stat-sub {
+  font-size: 13.5px;
+  color: var(--ink-mute);
+  margin-bottom: 6px;
+}
+.w-track {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  width: 100%;
+  margin: 4px 0;
+}
+.w-track i {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--mist);
+}
+.w-track i.on {
+  background: var(--green-500);
+}
+.w-foot {
+  font-size: 13px;
+  color: var(--ink-mute);
+  line-height: 1.45;
+  margin-top: 4px;
+}
+.w-chat {
+  align-self: flex-end;
+  max-width: 90%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border-bottom-right-radius: 5px;
+  background: var(--green-600);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 500;
+}
+.w-chat-bot {
+  align-self: flex-start;
+  border-radius: 16px;
+  border-bottom-left-radius: 5px;
+  background: var(--chip, #eff5f1);
+  color: var(--ink);
+  line-height: 1.45;
+}
+.w-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.w-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--pill);
+  background: var(--chip, #eff5f1);
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-top: 6px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.2s ease,
+    transform 160ms var(--w-ease-out);
+}
+.w-chips-row .w-chip-btn {
+  margin-top: 0;
+}
+.w-shell .w-chip-btn {
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .w-chip-btn:hover {
+    background: var(--green-100);
+  }
+}
+.w-chip-btn:active {
+  transform: scale(0.97);
+}
+.w-list {
+  gap: 0;
+}
+.w-list-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.w-list-head strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.w-shell .w-list-head a {
+  font-size: 13px;
+  color: var(--green-600);
+  font-weight: 700;
+}
+.w-list .w-empty {
+  margin: 4px 0;
+}
+.w-acct strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.w-acct-num {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-top: 10px;
+}
+
+/* ---------- inner screens ---------- */
+.w-page {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: calc(100dvh - 66px);
+  padding: 12px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--ink);
+  font-family: var(--font);
+  animation: w-in 180ms var(--ease);
+}
+@keyframes w-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.w-center {
+  justify-content: center;
+  text-align: center;
+}
+.w-account {
+  min-height: 100dvh;
+  padding-top: 24px;
+  background: var(--paper);
+}
+.w-account .w-brand {
+  margin-bottom: 20px;
+}
+.w-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+}
+.w-top-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--line);
+  flex: none;
+}
+.w-top-title,
+.w-title {
+  font-size: 30px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  color: var(--ink-strong, #062116);
+  margin: 0;
+  min-width: 0;
+}
+.w-top-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-title {
+  font-size: 26px;
+}
+
+/* ---------- type ---------- */
+.w-eyebrow {
+  color: var(--green-600);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.w-line {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink-mute);
+  margin: 0;
+}
+.w-line--warn {
+  color: var(--warn);
+}
+.w-sub {
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.w-card-title {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+.w-card-text {
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+}
+.w-empty {
+  color: var(--ink-mute);
+  font-size: 14.5px;
+  margin: 8px 0;
+}
+.w-setup {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 16px;
+}
+
+/* ---------- money ---------- */
+.ui-money {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ui-money--big {
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.ui-money--huge {
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ---------- buttons (the landing's .btn-primary / .btn-white) ---------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 24px;
+  width: 100%;
+  border: 0;
+  border-radius: var(--pill);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 160ms var(--w-ease-out),
+    box-shadow 0.2s ease;
+}
+.ui-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.ui-btn--primary {
+  background: var(--green-600);
+  color: var(--white);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.22) inset,
+    0 8px 20px -8px rgb(5 48 31 / 0.7);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ui-btn--primary:hover:not(:disabled) {
+    background: var(--green-700);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.22) inset,
+      0 12px 24px -10px rgb(5 48 31 / 0.75);
+  }
+}
+.ui-btn--secondary {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line) inset,
+    0 8px 20px -12px rgb(5 48 31 / 0.5);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ui-btn--secondary:hover:not(:disabled) {
+    background: var(--green-50);
+  }
+}
+.ui-btn--danger {
+  background: var(--danger);
+  color: var(--white);
+  box-shadow: 0 8px 20px -8px rgb(180 35 24 / 0.6);
+}
+.ui-btn--onGreen {
+  background: var(--white);
+  color: var(--green-700);
+  box-shadow: 0 8px 20px -12px rgb(5 48 31 / 0.5);
+}
+.ui-btn--quiet {
+  background: none;
+  color: var(--green-600);
+  min-height: 48px;
+  box-shadow: none;
+}
+.ui-btn--small {
+  min-height: 44px;
+  width: auto;
+  padding: 0 18px;
+  font-size: 15px;
+}
+.ui-btn:disabled {
+  cursor: not-allowed;
+  background: var(--mist);
+  color: var(--ink-mute);
+  box-shadow: none;
+}
+.ui-btn--quiet:disabled {
+  background: none;
+}
+.ui-btn[aria-busy="true"] {
+  opacity: 0.75;
+}
+
+/* ---------- cards, pills, banners, skeletons ---------- */
+.ui-card {
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line);
+  padding: 22px;
+}
+.ui-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--pill);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 0;
+  font-family: var(--font);
+}
+.ui-pill--green {
+  background: var(--success-soft);
+  color: var(--green-700);
+}
+.ui-pill--gold {
+  background: var(--gold-100);
+  color: var(--warn);
+}
+.ui-pill--red {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ui-pill--mute {
+  background: var(--chip, #eff5f1);
+  color: var(--ink-soft);
+}
+.w-pill-btn {
+  height: 32px;
+  cursor: pointer;
+}
+
+.ui-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--pill);
+  background: var(--chip, #eff5f1);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ui-offline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  box-shadow: 0 0 0 3px rgb(242 182 50 / 0.25);
+}
+.ui-offline--sync .ui-offline-dot {
+  background: var(--green-500);
+  box-shadow: 0 0 0 3px var(--green-100);
+}
+
+.ui-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.ui-banner--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ui-banner--success {
+  background: var(--success-soft);
+  color: var(--green-700);
+}
+.ui-banner--warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.ui-banner-retry {
+  flex: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  min-height: 44px;
+  cursor: pointer;
+}
+.w-shell > .ui-banner {
+  border-radius: 0;
+  justify-content: center;
+  text-align: center;
+}
+
+.ui-skeleton {
+  display: block;
+  border-radius: 12px;
+  background: var(--mist);
+  animation: ui-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes ui-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- dialog ---------- */
+.ui-dialog {
+  border: 0;
+  border-radius: 22px;
+  box-shadow: var(--dialog-shadow);
+  padding: 24px;
+  width: min(420px, calc(100vw - 32px));
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font);
+}
+.ui-dialog::backdrop {
+  background: rgb(13 31 23 / 0.35);
+}
+.ui-dialog-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+}
+.ui-dialog-body {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin-bottom: 20px;
+}
+.ui-dialog-actions {
+  display: flex;
+  gap: 12px;
+}
+.ui-dialog-actions .ui-btn {
+  flex: 1;
+}
+
+/* ---------- keypads ---------- */
+.ui-pinpad,
+.ui-amountpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.ui-pin-dots {
+  display: flex;
+  gap: 16px;
+  padding: 8px 0;
+}
+.ui-pin-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mist);
+  transition:
+    background-color 120ms ease,
+    box-shadow 200ms var(--w-ease-out);
+}
+.ui-pin-dot.is-on {
+  background: var(--green-600);
+  box-shadow: 0 0 0 4px var(--green-100);
+  animation: w-dot-pop 220ms var(--w-ease-out);
+}
+.ui-amount {
+  padding: 8px 0;
+}
+.ui-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 340px;
+}
+.ui-key {
+  min-height: 60px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgb(13 31 23 / 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 0.15s ease,
+    transform 120ms var(--w-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ui-key:hover:not(:disabled) {
+    background: var(--green-50);
+  }
+}
+.ui-key:active:not(:disabled) {
+  transform: scale(0.94);
+  background: var(--green-100);
+  transition-duration: 60ms;
+}
+.ui-key:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- lists (the landing's .hs-item) ---------- */
+.w-txgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.w-txlist {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px;
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.w-list .w-txlist {
+  width: 100%;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.w-txlist > li + li {
+  border-top: 1px solid var(--line);
+}
+.w-list .w-txlist > li:first-child {
+  border-top: 1px solid var(--line);
+}
+.w-tx {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+button.w-tx {
+  cursor: pointer;
+}
+.w-tx-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--green-100);
+  color: var(--green-600);
+}
+.w-tx-ic.in {
+  background: var(--chip, #eff5f1);
+  color: var(--ink-soft);
+}
+.w-tx-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14.5px;
+}
+.w-tx-title {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-tx-time {
+  font-size: 12.5px;
+  color: var(--ink-mute);
+}
+.w-tx-amount {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.w-tx-amount.is-in {
+  color: var(--success);
+}
+.w-tx-pill {
+  justify-self: end;
+}
+.w-tx-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.w-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+.w-details dt {
+  color: var(--ink-mute);
+  font-size: 14.5px;
+}
+.w-details dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.w-details .w-details-explain {
+  grid-column: 1 / -1;
+  text-align: left;
+  font-weight: 500;
+  color: var(--ink-soft);
+  margin-top: 8px;
+}
+
+/* ---------- forms ---------- */
+.w-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.w-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.w-field-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.w-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.w-input:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.w-input--code {
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  resize: vertical;
+  word-break: break-all;
+}
+.w-input-prefix {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding-left: 16px;
+  color: var(--ink-mute);
+  font-weight: 700;
+}
+.w-input-prefix:focus-within {
+  box-shadow: var(--focus-ring);
+}
+.w-input-prefix .w-input {
+  box-shadow: none;
+  padding-left: 0;
+  background: none;
+}
+.w-input-prefix .w-input:focus {
+  box-shadow: none;
+}
+/* choice tiles: the landing FAQ rows (tile when off, white card when on) */
+.w-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.w-role,
+.w-chip {
+  min-height: 56px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--tile, #ecf3ef);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s var(--w-ease-out),
+    transform 160ms var(--w-ease-out);
+}
+.w-role.is-on,
+.w-chip.is-on {
+  background: var(--white);
+  color: var(--green-700);
+  box-shadow: inset 0 0 0 2px var(--green-600);
+}
+.w-role:active,
+.w-chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.w-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.w-chips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.w-chips legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.w-chip {
+  font-family: var(--font-mono);
+  font-size: 17px;
+}
+
+/* ---------- top up, cash out, telegram ---------- */
+.w-bank {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.w-bank-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.w-bank-number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.w-bank-number .w-mono {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.w-bank-holder {
+  margin: 0;
+  color: var(--ink-mute);
+  font-size: 13.5px;
+}
+.w-banklist {
+  list-style: none;
+  margin: -8px 0 0;
+  padding: 0;
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.w-banklist li + li {
+  border-top: 1px solid var(--line);
+}
+.w-bankopt {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .w-bankopt:hover {
+    background: var(--green-50);
+  }
+}
+.w-linkcode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.w-code-big {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  margin: 0;
+}
+.w-split {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.w-split > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.w-split .ui-money {
+  font-size: 22px;
+}
+.w-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.w-actions--bottom {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.w-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ---------- pay ---------- */
+.w-paying {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 8px 0;
+}
+.w-paying-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+/* ---------- QR (the landing's .vd-qr) ---------- */
+.w-qr {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 340px;
+  background: var(--white);
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 24px 44px -24px rgb(5 48 31 / 0.35);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.w-qr-code {
+  display: block;
+  width: 100%;
+  min-width: 280px;
+  max-width: 308px;
+  height: auto;
+}
+.w-qr-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.w-qr-name {
+  font-weight: 600;
+  color: var(--ink-mute);
+}
+
+/* ---------- scanner ---------- */
+.w-scan {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.w-scan-view {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r-tile);
+  overflow: hidden;
+  background: var(--green-900);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.w-scan-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.w-scan-view.is-on .w-scan-video {
+  opacity: 1;
+}
+.w-scan-mask {
+  position: absolute;
+  inset: 14%;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 999px rgb(5 48 31 / 0.45),
+    inset 0 0 0 3px var(--gold-500);
+}
+.w-scan-msg {
+  position: relative;
+  color: var(--white);
+  text-align: center;
+  padding: 24px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.w-scan-torch {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.w-scan-torch[aria-pressed="true"] {
+  background: var(--gold-500);
+}
+.w-type {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- paid / error ---------- */
+.w-paid,
+.w-error {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 20px;
+  text-align: center;
+  font-family: var(--font);
+}
+.w-paid > .ui-btn,
+.w-error > .ui-btn {
+  max-width: 440px;
+  margin-top: 24px;
+}
+.w-paid {
+  color: var(--white);
+}
+.w-paid-check {
+  width: 88px;
+  height: 88px;
+  padding: 14px;
+  border-radius: 50%;
+  background: var(--green-500);
+  color: var(--white);
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 0.2);
+}
+.w-paid-check circle {
+  display: none;
+}
+.w-paid-check path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: w-draw 240ms var(--ease) forwards;
+}
+@keyframes w-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.w-paid-label {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 16px 0 0;
+}
+.w-paid-amount {
+  font-size: 56px;
+  line-height: 60px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.w-paid-line {
+  margin: 0;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.w-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.w-error-icon {
+  color: var(--danger);
+}
+.w-error-msg {
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  max-width: 380px;
+  margin: 8px 0 0;
+  color: var(--ink);
+}
+
+/* ---------- the brand band (the landing's .ui-band) ---------- */
+.ui-band {
+  background: var(--sky-2, #3fa978) url("/images/dither-band.png") center / cover no-repeat;
+  image-rendering: pixelated;
+}
+.ui-band > * {
+  image-rendering: auto;
+}
+.ui-coin {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 14px 22px rgb(5 48 31 / 0.22));
+}
+
+/* ---------- responsive (the landing's breakpoints: 900 and 560) ---------- */
+@media (max-width: 900px) {
+  .w-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .w-row > :last-child:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .w-row-2 {
+    grid-template-columns: 1fr;
+  }
+  .w-hero {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .w-hero-card {
+    width: 100%;
+  }
+  .w-coins {
+    left: auto;
+    right: 0;
+    width: 180px;
+    transform: scale(0.8);
+    transform-origin: top right;
+  }
+}
+@media (max-width: 720px) {
+  .w-bar {
+    height: 60px;
+    padding: 0 16px;
+  }
+  .w-page {
+    min-height: calc(100dvh - 130px);
+  }
+  .w-account {
+    min-height: 100dvh;
+  }
+}
+@media (max-width: 560px) {
+  .w-dash {
+    padding: 16px 16px 32px;
+    gap: 12px;
+  }
+  .w-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .w-hero {
+    padding: 22px 20px 20px;
+    min-height: 0;
+    border-radius: 20px;
+  }
+  .w-big {
+    font-size: 48px;
+  }
+  .w-coins {
+    width: 150px;
+    transform: scale(0.6);
+  }
+  .w-hero-card {
+    padding: 16px;
+  }
+  .w-tx {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+  .w-tx-pill {
+    grid-column: 2 / -1;
+    justify-self: start;
+    margin-top: -6px;
+  }
+  .ui-offline {
+    font-size: 11.5px;
+    padding: 0 10px;
+  }
+}
+
+/* ---------- microinteractions (Emil Kowalski's rules: emil-design-eng) ----------
+   Presses: scale 0.97, ~160ms, strong ease-out. Hovers only with a real pointer.
+   Entrances start at 0.95+ with opacity, never from nothing. Transitions for anything that
+   can be triggered again mid-way; keyframes only for one-off entrances. The tab pill is
+   left alone on purpose. */
+:root {
+  --w-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --w-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --w-ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Everything you can press gives way a little under the finger. */
+.w-avatar,
+.w-top-back,
+.w-brand,
+.w-pill-btn,
+.w-bankopt,
+.w-scan-torch,
+.ui-banner-retry,
+button.w-tx {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 160ms var(--w-ease-out),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
+}
+.w-avatar:active,
+.w-top-back:active,
+.w-brand:active,
+.w-pill-btn:active,
+.w-scan-torch:active,
+.ui-banner-retry:active {
+  transform: scale(0.94);
+}
+.w-bankopt:active,
+button.w-tx:active {
+  transform: scale(0.985);
+}
+@media (hover: hover) and (pointer: fine) {
+  .w-avatar:hover {
+    box-shadow: 0 0 0 4px var(--gold-100);
+  }
+  .w-top-back:hover svg {
+    transform: translateX(-2px);
+  }
+  .w-brand:hover img {
+    transform: rotate(-8deg) scale(1.06);
+  }
+  .w-pill-btn:hover {
+    filter: brightness(0.97);
+  }
+  button.w-tx:hover {
+    background: var(--green-50);
+  }
+  .w-hero-card .ui-btn:hover svg,
+  .w-chip-btn:hover svg {
+    transform: scale(1.12);
+  }
+  .w-list-head a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.w-top-back svg,
+.w-brand img,
+.w-hero-card .ui-btn svg,
+.w-chip-btn svg {
+  transition: transform 200ms var(--w-ease-out);
+}
+button.w-tx {
+  border-radius: 14px;
+  margin-inline: -8px;
+  padding-inline: 8px;
+  width: calc(100% + 16px);
+}
+
+/* Small controls keep their look but get a 48px tap area (touch targets ≥ 48px). */
+.w-brand,
+.w-avatar,
+.w-chip-btn,
+.w-pill-btn,
+.w-list-head a {
+  position: relative;
+}
+.w-brand::after,
+.w-avatar::after,
+.w-chip-btn::after,
+.w-pill-btn::after,
+.w-list-head a::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.w-avatar::after {
+  inset: -6px;
+}
+.w-chip-btn::after {
+  inset: -6px 0;
+}
+.w-list-head a::after {
+  inset: -14px -8px;
+}
+
+/* Inputs: the focus ring grows in instead of snapping on. */
+.w-input,
+.w-input-prefix {
+  transition: box-shadow 180ms var(--w-ease-out);
+}
+
+/* Status pills change colour smoothly (Waiting to sync → Settled). */
+.ui-pill {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Busy buttons: a small fast spinner says "working on it". */
+.ui-btn[aria-busy="true"]::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: w-spin 600ms linear infinite;
+}
+@keyframes w-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* "Copy" → "Copied": the new word blurs in, so it reads as one label changing. */
+.w-swap {
+  display: inline-block;
+  animation: w-swap 220ms var(--w-ease-out);
+}
+@keyframes w-swap {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: scale(0.96);
+  }
+}
+
+/* ---- dashboard entrance: one short cascade, hero first, then card by card ---- */
+.w-dash > :not(.w-row),
+.w-row > * {
+  animation: w-rise 320ms var(--w-ease-out) both;
+}
+.w-row > :nth-child(1) {
+  animation-delay: 50ms;
+}
+.w-row > :nth-child(2) {
+  animation-delay: 85ms;
+}
+.w-row > :nth-child(3) {
+  animation-delay: 110ms;
+}
+.w-row + .w-row > :nth-child(1) {
+  animation-delay: 130ms;
+}
+.w-row + .w-row > :nth-child(2) {
+  animation-delay: 150ms;
+}
+@keyframes w-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Coins drop into the band once, then lean toward the pointer on hover. */
+.w-coin {
+  transition:
+    translate 600ms var(--w-ease-out),
+    rotate 600ms var(--w-ease-out);
+}
+.w-coins .w-coin-a {
+  animation: w-coin-in 560ms var(--w-ease-pop) 90ms both;
+}
+.w-coins .w-coin-b {
+  animation: w-coin-in 560ms var(--w-ease-pop) 170ms both;
+}
+.w-coins .w-coin-c {
+  animation: w-coin-in 560ms var(--w-ease-pop) 230ms both;
+}
+@keyframes w-coin-in {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+    scale: 0.9;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .w-hero:hover .w-coin-a {
+    translate: -4px -6px;
+    rotate: -6deg;
+  }
+  .w-hero:hover .w-coin-b {
+    translate: 4px -4px;
+    rotate: 8deg;
+  }
+  .w-hero:hover .w-coin-c {
+    translate: 2px -8px;
+    rotate: -10deg;
+  }
+}
+
+/* The hero's action card rises a touch on hover. */
+.w-hero-card {
+  transition:
+    transform 240ms var(--w-ease-out),
+    box-shadow 240ms var(--w-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .w-hero-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      var(--ui-shadow),
+      0 18px 36px -20px rgb(5 48 31 / 0.45);
+  }
+}
+
+/* Offline-money track fills left to right, one segment after another. */
+.w-track i.on {
+  transform-origin: left center;
+  animation: w-fill 420ms var(--w-ease-out) both;
+}
+.w-track i.on:nth-child(2) {
+  animation-delay: 60ms;
+}
+.w-track i.on:nth-child(3) {
+  animation-delay: 110ms;
+}
+.w-track i.on:nth-child(4) {
+  animation-delay: 150ms;
+}
+.w-track i.on:nth-child(5) {
+  animation-delay: 180ms;
+}
+@keyframes w-fill {
+  from {
+    transform: scaleX(0.15);
+    opacity: 0.4;
+  }
+}
+
+/* The Telegram card's chat bubbles arrive like messages. */
+.w-chat {
+  transform-origin: bottom right;
+  animation: w-bubble 300ms var(--w-ease-out) 220ms both;
+}
+.w-chat-bot {
+  transform-origin: bottom left;
+  animation-delay: 420ms;
+}
+@keyframes w-bubble {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+}
+
+/* Recent rows: a short stagger, the first five only. */
+.w-txlist > li {
+  animation: w-rise 280ms var(--w-ease-out) both;
+}
+.w-txlist > li:nth-child(2) {
+  animation-delay: 35ms;
+}
+.w-txlist > li:nth-child(3) {
+  animation-delay: 65ms;
+}
+.w-txlist > li:nth-child(4) {
+  animation-delay: 90ms;
+}
+.w-txlist > li:nth-child(n + 5) {
+  animation-delay: 110ms;
+}
+
+/* ---- feedback that appears ---- */
+.ui-banner {
+  transition:
+    opacity 220ms var(--w-ease-out),
+    transform 220ms var(--w-ease-out);
+}
+@starting-style {
+  .ui-banner {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+/* An error also gives a small shake, like a wrong PIN on a phone. */
+.w-page .ui-banner--danger {
+  animation: w-shake 320ms var(--w-ease-out);
+}
+@keyframes w-shake {
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+
+.ui-offline {
+  transition:
+    opacity 200ms var(--w-ease-out),
+    transform 200ms var(--w-ease-out);
+}
+@starting-style {
+  .ui-offline {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+.ui-offline--sync .ui-offline-dot {
+  animation: w-breathe 900ms ease-in-out infinite alternate;
+}
+@keyframes w-breathe {
+  to {
+    box-shadow: 0 0 0 6px rgb(31 157 99 / 0);
+  }
+}
+
+@keyframes w-dot-pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+/* Dialogs scale up from the middle and fade the page behind them; closing is quicker. */
+.ui-dialog {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 150ms ease,
+    transform 150ms var(--w-ease-out),
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+.ui-dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 240ms;
+}
+@starting-style {
+  .ui-dialog[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.ui-dialog::backdrop {
+  transition:
+    background-color 240ms ease,
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+@starting-style {
+  .ui-dialog[open]::backdrop {
+    background-color: rgb(13 31 23 / 0);
+  }
+}
+
+/* ---- pay / receive ---- */
+/* The payment code arrives: the moment the money leaves, so it gets a proper entrance. */
+.w-qr {
+  animation: w-qr-in 340ms var(--w-ease-out) both;
+}
+@keyframes w-qr-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+}
+.w-paying .ui-money--huge {
+  animation: w-rise 300ms var(--w-ease-out) 60ms both;
+}
+
+/* The scanner frame breathes while it looks for a code. */
+.w-scan-view.is-on .w-scan-mask {
+  animation: w-scan-breathe 1400ms ease-in-out infinite alternate;
+}
+@keyframes w-scan-breathe {
+  to {
+    box-shadow:
+      0 0 0 999px rgb(5 48 31 / 0.45),
+      inset 0 0 0 3px var(--gold-500),
+      inset 0 0 22px rgb(242 182 50 / 0.35);
+  }
+}
+.w-scan-torch[aria-pressed="true"] {
+  box-shadow: 0 0 0 6px rgb(242 182 50 / 0.3);
+}
+
+/* Paid: the one celebration in the app, so it may be a little playful. */
+.w-paid-check {
+  animation: w-check-in 420ms var(--w-ease-pop) both;
+}
+.w-paid-check path {
+  animation-delay: 160ms;
+}
+@keyframes w-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+.w-paid-mark {
+  position: relative;
+  display: grid;
+}
+.w-paid-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.6);
+  opacity: 0;
+  animation: w-ring 900ms var(--w-ease-out) 200ms;
+  pointer-events: none;
+}
+@keyframes w-ring {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+.w-paid-label,
+.w-paid-amount,
+.w-paid-line,
+.w-paid > .ui-btn {
+  animation: w-rise 360ms var(--w-ease-out) both;
+}
+.w-paid-label {
+  animation-delay: 140ms;
+}
+.w-paid-amount {
+  animation-delay: 190ms;
+}
+.w-paid-line {
+  animation-delay: 240ms;
+}
+.w-paid > .ui-btn {
+  animation-delay: 300ms;
+}
+.w-error-icon {
+  animation: w-shake 360ms var(--w-ease-out) 80ms;
+}
+.w-error-msg {
+  animation: w-rise 300ms var(--w-ease-out) 60ms both;
+}
+
+/* no blur support: a solid pill instead */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .w-tabs {
+    background: rgb(255 255 255 / 0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Fewer and gentler, not zero: movement goes, fades that explain a change stay. */
+  .w-page,
+  .w-dash > :not(.w-row),
+  .w-row > *,
+  .w-txlist > li,
+  .w-coin,
+  .w-chat,
+  .w-track i.on,
+  .w-qr,
+  .w-paying .ui-money--huge,
+  .w-paid-check,
+  .w-paid-label,
+  .w-paid-amount,
+  .w-paid-line,
+  .w-paid > .ui-btn,
+  .w-error-msg,
+  .w-swap {
+    animation: w-fade 200ms ease both;
+  }
+  .w-paid-mark::after,
+  .w-page .ui-banner--danger,
+  .w-error-icon,
+  .w-scan-view.is-on .w-scan-mask,
+  .ui-offline--sync .ui-offline-dot,
+  .ui-pin-dot.is-on {
+    animation: none;
+  }
+  .ui-dialog,
+  .ui-dialog[open],
+  .ui-banner,
+  .ui-offline {
+    transform: none;
+  }
+  .w-hero-card,
+  .w-coin,
+  .w-avatar,
+  .w-top-back,
+  .w-brand,
+  .w-pill-btn,
+  .w-bankopt,
+  .w-scan-torch,
+  .ui-banner-retry,
+  button.w-tx,
+  .w-chip-btn {
+    transform: none !important;
+    translate: none !important;
+    rotate: none !important;
+  }
+  .w-paid-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .ui-btn,
+  .ui-key,
+  .w-role,
+  .w-chip {
+    transition: none;
+  }
+  .ui-skeleton {
+    animation: none;
+  }
+}
+@keyframes w-fade {
+  from {
+    opacity: 0;
+  }
+}
