@@ -2,6 +2,10 @@
 
 One line per merged PR, newest first, under the day it merged. Format: `- TASK-NN (Name): what changed. #PR`
 
+## Thu 10 December 2026
+
+- TASK-03 (Fuhad): wallet app: sign up, top up, load offline money, pay and receive offline by QR, sync, activity, cash out, Telegram link and settings, in the landing page's look with a draggable glass tab pill; runs on a mock API until David's endpoints land. #3
+
 ## Wed 9 December 2026
 
 - TASK-02 (Fuhad): offline engine: allowances, requests, payment tokens, verify and compare, with test vectors; uuids travel as 16 bytes so a worst-case token is 372 characters. #2
