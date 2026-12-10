@@ -113,10 +113,10 @@ function SyncCard({
       {waiting > 0 ? (
         onSync ? (
           <button type="button" className="ui-pill ui-pill--gold w-pill-btn" onClick={onSync}>
-            {waiting} waiting to sync
+            Waiting to sync: {waiting}
           </button>
         ) : (
-          <StatusPill tone="gold">{waiting} waiting to sync</StatusPill>
+          <StatusPill tone="gold">Waiting to sync: {waiting}</StatusPill>
         )
       ) : (
         <StatusPill tone="green">All synced</StatusPill>

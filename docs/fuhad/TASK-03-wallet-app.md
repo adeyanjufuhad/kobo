@@ -135,7 +135,7 @@ When `process.env.NODE_ENV !== "production"` or `NEXT_PUBLIC_DEMO=1`: QrShow sho
 
 ## Done means
 
-- [ ] Every screen S1–S19 matches SCREENS.md copy and states
+- [x] Every screen S1–S19 matches SCREENS.md copy and states
 - [x] Two browser profiles, both offline: vendor requests ₦800, student pays, vendor sees **Paid** (dev paste path)
 - [x] Reload both while offline: balances, history and outbox still there (with the server stopped the service worker served every `/app` page, and Home rebuilt from IndexedDB: `Offline · ₦1,200 ready`)
 - [x] Back online: payment shows **Settled** on both (real API after David TASK-04, mocked before)
