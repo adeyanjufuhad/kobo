@@ -81,7 +81,7 @@ Before each PR, run every visible string through the humanizer checks in DESIGN.
 - [ ] Loads offline after the first visit (after TASK-05's precache)
 - [ ] Sharing the link in WhatsApp shows the image and title
 - [ ] No font other than Satoshi/JetBrains Mono, no icon other than Hugeicons, no hard-coded colours
-- [ ] `pnpm check` green; README status + CHANGELOG updated
+- [x] `pnpm check` green; README status + CHANGELOG updated
 
 ## Don't
 

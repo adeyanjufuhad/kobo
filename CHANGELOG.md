@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Thu 10 December 2026
 
+- TASK-04 (Fuhad): landing page: the live kobo-vert.vercel.app page ported into apps/web as it is, with Satoshi, JetBrains Mono and Instrument Serif self-hosted, strict-mode fixes and a landing test. #4
 - TASK-03 (Fuhad): wallet app: sign up, top up, load offline money, pay and receive offline by QR, sync, activity, cash out, Telegram link and settings, in the landing page's look with a draggable glass tab pill; runs on a mock API until David's endpoints land. #3
 
 ## Wed 9 December 2026
