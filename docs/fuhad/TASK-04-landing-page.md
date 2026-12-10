@@ -3,6 +3,16 @@
 **Owner:** Fuhad · **Branch:** one per section, `fuhad/task-04-<section>` (e.g. `fuhad/task-04-hero`) · **PR title:** `TASK-04: Landing, <section>`
 **Size:** L (1 day across 7 small PRs) · **Starts after:** Fuhad TASK-01 · **Runs in parallel with:** everything (touches only landing files)
 
+## Decision, 10 December 2026
+
+The landing at [kobo-vert.vercel.app](https://kobo-vert.vercel.app) was built ahead of the briefs on `fuhad/task-04-landing`, before the monorepo existed. It ships as it is: it's ported into `apps/web` in **one PR** from `fuhad/task-04-landing-port`. Where this file differs, the live page wins:
+
+- Sections: Header, Hero, Meet Kobo, How it works, Features, Pricing, FAQ, Footer (see [prompts/README.md](../prompts/README.md)). For vendors and Safe by design aren't built in this version.
+- Files: `components/landing/*.tsx`, `components/reactbits/*`, `styles/base.css`, `styles/ui.css` and `styles/landing/*.css`, with the same ownership as the table in §1.
+- Motion uses `gsap` and `motion` (DESIGN.md §7). Fonts add Instrument Serif italic for one footer line (UI-2).
+
+The tests, Lighthouse targets and checks in §6 still apply.
+
 ## 0. Read this first
 
 1. [DESIGN.md](../DESIGN.md), all of it, especially §1 (what we took from Lumo) and §2 (tokens).
@@ -65,7 +75,7 @@ Before each PR, run every visible string through the humanizer checks in DESIGN.
 
 ## Done means
 
-- [ ] All 7 section PRs merged, each following its brief
+- [ ] The live landing ported into the monorepo in one PR (see the decision above)
 - [ ] Lighthouse scores above, pasted in the final PR
 - [ ] Looks right at 360px, 768px and 1280px (screenshots in each PR)
 - [ ] Loads offline after the first visit (after TASK-05's precache)
@@ -75,6 +85,6 @@ Before each PR, run every visible string through the humanizer checks in DESIGN.
 
 ## Don't
 
-- Don't add an animation library for two CSS animations.
+- Don't add an animation library beyond `gsap` and `motion`, which the live page already uses.
 - Don't invent numbers ("10,000 students") on the page. Use only what's true.
 - Don't change a brief while building; change the brief in its own commit first if it's wrong.

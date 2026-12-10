@@ -11,6 +11,8 @@ The screen-by-screen spec is in [SCREENS.md](SCREENS.md).
 
 ## 1. What we learned from Lumo's landing page
 
+**Update, 10 December 2026:** the live landing page ([kobo-vert.vercel.app](https://kobo-vert.vercel.app)) is the visual reference for the whole product. Where this doc and the live page differed, the doc now follows the page: pill buttons with a soft shadow instead of ledges, one floating glass tab pill in the wallet, and the landing's motion (§7).
+
 Studied from `Ferousco-dev/lumo` (`docs/DESIGN.md`, `docs/prompts/*`, `RULE.md` UI and TEXT rules, `src/styles/base/tokens.css`, `docs/screens/landing-*.png`).
 
 | Lumo does | Why it works | Kobo does |
@@ -20,8 +22,8 @@ Studied from `Ferousco-dev/lumo` (`docs/DESIGN.md`, `docs/prompts/*`, `RULE.md` 
 | Every feature tile illustrates with **real UI** (windows, cards, chat bubbles) cropped by the tile edge | Looks like a product, not a template | Every tile shows a real Kobo screen or card |
 | Few words: one title and **one line** per tile | Easy to scan | Same |
 | A "split head" for sections: small mono uppercase label, big two-line title on the left, one short line on the right | Consistent rhythm, strong hierarchy | Same component, `SplitHead` |
-| Satoshi for text, JetBrains Mono for numbers and code, Hugeicons for icons; never Inter, Lucide or emoji | One voice | Same fonts and icon set |
-| Only things you **press** are raised (a solid ledge underneath, sinks on press); information cards are flat with a soft shadow; no borders, blur or glass | You can tell at a glance what's tappable | Same |
+| Satoshi for text, JetBrains Mono for numbers and code, Hugeicons for icons; never Inter, Lucide or emoji | One voice | Same fonts and icon set, plus Instrument Serif italic for one line of the footer heading |
+| Only things you **press** look pressable; information cards are flat | You can tell at a glance what's tappable | Pill buttons with an inset top highlight and a soft green drop shadow that scale down on press; cards are flat with a hairline. No blur or glass except the wallet's floating tab pill |
 | One primary button per screen | No doubt about what to do | Same |
 | Copy run through a **humanizer** pass: no em dashes, no hype words, no "not X but Y", no triads | Sounds like a person | Same (TEXT-1) |
 | A giant wordmark in the footer with playful stickers around it | A confident ending | Giant "Kobo" wordmark with stickers: a coin, a "Paid ✓" tag, an airplane, a "₦0 data" badge |
@@ -85,7 +87,9 @@ In `apps/web/app/tokens.css`, imported first by `globals.css`. No other colours 
 }
 ```
 
-Fonts: Satoshi (free from Fontshare; check its licence before shipping) and JetBrains Mono (OFL), both self-hosted with `next/font/local` so they're precached and work offline.
+Fonts: Satoshi (free from Fontshare; check its licence before shipping) and JetBrains Mono (OFL), both self-hosted with `next/font` so they're precached and work offline. Instrument Serif italic (OFL) is used for one line of the landing footer heading only (UI-2).
+
+The landing added these tokens, all in `app/tokens.css`: `--ink-strong` and `--ink-sub` for big titles and hero lines, `--tile` and `--chip` for tiles and small pills, `--cream` for stickers, `--sky-1` to `--sky-5` for the brand band, and `--font-display-serif`.
 
 ## 3. Type scale
 
@@ -104,8 +108,8 @@ Fonts: Satoshi (free from Fontshare; check its licence before shipping) and JetB
 
 | Component | Look | Used for |
 |---|---|---|
-| `Button` primary | `--green-600` fill, white text, 52px tall, pill, 4px solid `--ledge-green` ledge; on press it moves down 3px onto the ledge | The one main action per screen |
-| `Button` secondary | white fill, `--ink` text, `--ledge` ledge | Second action |
+| `Button` primary | `--green-600` fill, white text, 50px tall, pill, inset top highlight and a soft green drop shadow; scales to 0.97 on press | The one main action per screen |
+| `Button` secondary | white fill, `--ink` text, hairline and a soft drop shadow | Second action |
 | `Button` quiet | text only, `--green-600` | Tertiary links |
 | `Card` | white, `--r-card`, `--card-shadow`, flat, 20px padding | Information |
 | `Tile` | `--r-tile`, art area on top, text below | Landing bento |
@@ -134,10 +138,10 @@ Hugeicons only (`@hugeicons/react` + `@hugeicons/core-free-icons`), through one 
 
 ## 7. Motion
 
-- Buttons sink onto their ledge in 90ms. Screens slide 12px and fade in 180ms with `--ease`.
+- Buttons scale to 0.97 on press in about 160ms with a strong ease-out. Screens slide 12px and fade in 180ms with `--ease`. Wallet microinteractions follow the `emil-design-eng` rules: hovers only with a real pointer, entrances from 0.95 or more with opacity, transitions for anything that can be triggered again.
 - **Paid ✓**: the check draws in 240ms, the amount counts up in 300ms, one short sound, 200ms vibration.
 - Respect `prefers-reduced-motion`: no slides, no count-up; the sound and vibration stay (they're feedback, not decoration).
-- The landing page is static except the hero's subtle coin shimmer and the "How it works" QR hand-off, both CSS only.
+- The landing page animates with `gsap` and `motion` through a few React Bits components (dither band, blur-in text, counters, rotating text, spotlight cards). Everything stops under `prefers-reduced-motion`.
 
 ## 8. Writing (TEXT rules in practice)
 
@@ -149,7 +153,7 @@ Hugeicons only (`@hugeicons/react` + `@hugeicons/core-free-icons`), through one 
 
 ## 9. Not allowed
 
-Purple or rainbow gradients, glassmorphism and blur, the brand band behind body text, more than one primary button on a screen, stock photos, clip-art, drawn people, made-up numbers on real screens, Inter, Lucide, emoji icons, carousels, auto-playing video.
+Purple or rainbow gradients, glassmorphism and blur (except the wallet's floating tab pill), the brand band behind body text, more than one primary button on a screen, stock photos, clip-art, drawn people, made-up numbers on real screens, Inter, Lucide, emoji icons, carousels, auto-playing video.
 
 ## 10. Accessibility
 

@@ -34,16 +34,16 @@ Every pull request is checked against this file. Each rule has a code so reviews
 ## UI: how screens look ([docs/DESIGN.md](docs/DESIGN.md))
 
 - **UI-1. Every screen follows DESIGN.md and SCREENS.md.** Don't invent a new look or change established behaviour without changing those docs first.
-- **UI-2. Fonts are Satoshi and JetBrains Mono only**, self-hosted with `next/font/local`. Never Inter, never another font.
+- **UI-2. Fonts are Satoshi and JetBrains Mono**, self-hosted with `next/font` so they work offline. The one exception is Instrument Serif italic for the second line of the landing footer heading. Never Inter, never another font.
 - **UI-3. Icons are Hugeicons only, through `components/ui/Icon.tsx`.** Never Lucide, never emoji as icons.
 - **UI-4. Every screen works from 360px to desktop with no sideways scrolling.**
 - **UI-5. Accessible by default:** real buttons and labels, keyboard support, visible focus, enough contrast, `aria` where needed.
 - **UI-6. Colours, shadows and radii come from `app/tokens.css`.** No hard-coded new colours.
 - **UI-7. One primary button per screen.**
 - **UI-8. Focus uses `var(--focus-outline)` on buttons and links and `var(--focus-ring)` on fields.** Never a one-off focus style.
-- **UI-9. Only pressable things are raised** (solid ledge, sink on press). Information cards are flat with `--card-shadow`. No borders, blur or glass.
+- **UI-9. Only pressable things look pressable:** pill buttons with an inset top highlight and a soft drop shadow that scale down a little on press. Information cards are flat, with a hairline (`0 0 0 1px var(--line)`) or `--card-shadow`. No blur or glass, except the wallet's floating tab pill.
 - **UI-10. Text never breaks in the middle of a word, a name or an amount.** Money uses `MoneyText` (mono, tabular, `white-space: nowrap`).
-- **UI-11. Each section's classes have their own prefix** (`hero-`, `how-`, `ft-`, `ven-`, `safe-`, `faq-`, `cta-`, `foot-`, `w-` for the wallet, `adm-` for admin). Never style a bare class another section uses.
+- **UI-11. Each section's classes have their own prefix** (the landing's are listed in [prompts/README.md](docs/prompts/README.md); `w-` for the wallet, `ui-` for shared components, `adm-` for admin). Never style a bare class another section uses.
 - **UI-12. Illustrations are real Kobo UI**, not clip-art. Real screens never show made-up numbers; if we don't have the data, the card isn't shown.
 
 ## TEXT: words people read
