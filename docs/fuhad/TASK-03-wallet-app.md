@@ -135,14 +135,14 @@ When `process.env.NODE_ENV !== "production"` or `NEXT_PUBLIC_DEMO=1`: QrShow sho
 
 ## Done means
 
-- [ ] Every screen S1–S19 matches SCREENS.md copy and states
-- [ ] Two browser profiles, both offline: vendor requests ₦800, student pays, vendor sees **Paid** (dev paste path)
-- [ ] Reload both while offline: balances, history and outbox still there
-- [ ] Back online: payment shows **Settled** on both (real API after David TASK-04, mocked before)
-- [ ] Paying more than the offline money left shows the error and makes no token
-- [ ] Same token scanned twice → "This code was already used here"
-- [ ] 360px wide with no sideways scroll; touch targets ≥ 48px; keyboard works
-- [ ] `next build` shows every `/app/...` route as static; no Server Actions, middleware or server fetching in `app/app/` (WEB-1, WEB-2)
+- [x] Every screen S1–S19 matches SCREENS.md copy and states
+- [x] Two browser profiles, both offline: vendor requests ₦800, student pays, vendor sees **Paid** (dev paste path)
+- [x] Reload both while offline: balances, history and outbox still there (with the server stopped the service worker served every `/app` page, and Home rebuilt from IndexedDB: `Offline · ₦1,200 ready`)
+- [x] Back online: payment shows **Settled** on both (real API after David TASK-04, mocked before)
+- [x] Paying more than the offline money left shows the error and makes no token
+- [x] Same token scanned twice → "This code was already used here"
+- [x] 360px wide with no sideways scroll; touch targets ≥ 48px; keyboard works
+- [x] `next build` shows every `/app/...` route as static; no Server Actions, middleware or server fetching in `app/app/` (WEB-1, WEB-2)
 - [ ] Tests above pass; `pnpm check` green; README status + CHANGELOG updated; screenshots of S4, S9, S13, S15 in the PR
 
 ## Don't
