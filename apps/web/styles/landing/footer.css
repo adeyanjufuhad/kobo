@@ -4,10 +4,10 @@
  * swaying line-art stalks behind the link columns.
  */
 .kf-root {
-  --kf-ground: #032a16;
-  --kf-text: #eef6f0;
-  --kf-muted: #9fbfab;
-  --kf-line: rgba(238, 246, 240, 0.16);
+  --kf-ground: var(--green-950);
+  --kf-text: var(--foot-text);
+  --kf-muted: var(--foot-muted);
+  --kf-line: color-mix(in srgb, var(--foot-text) 16%, transparent);
   --kf-hero: clamp(460px, 66svh, 660px);
   position: relative;
   isolation: isolate;
@@ -133,14 +133,14 @@
   padding: 0 8px 0 24px;
   border-radius: 999px;
   background: var(--green-800);
-  color: #fff;
+  color: var(--white);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.01em;
   box-shadow:
-    inset 0 -5px 10px rgba(147, 222, 131, 0.4),
-    0 10px 30px -12px rgba(0, 40, 20, 0.45),
-    0 2px 6px -2px rgba(0, 40, 20, 0.25);
+    inset 0 -5px 10px color-mix(in srgb, var(--leaf) 40%, transparent),
+    0 10px 30px -12px color-mix(in srgb, var(--shade) 45%, transparent),
+    0 2px 6px -2px color-mix(in srgb, var(--shade) 25%, transparent);
   transition:
     color 0.45s,
     transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
@@ -168,7 +168,7 @@
   height: 34px;
   border-radius: 50%;
   overflow: hidden;
-  background: #fff;
+  background: var(--white);
   color: var(--green-800);
   transition:
     background 0.45s,
@@ -230,6 +230,10 @@
   transform-box: view-box;
   animation: kf-sway 9s ease-in-out infinite alternate;
   animation-delay: calc(var(--sd, 0) * -1s);
+  animation-play-state: paused;
+}
+.kf-root[data-live] .kf-stem {
+  animation-play-state: running;
 }
 @keyframes kf-sway {
   from {

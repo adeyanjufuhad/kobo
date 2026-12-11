@@ -155,6 +155,11 @@ export function Footer() {
       { threshold: 0.12 },
     );
     io.observe(el);
+    // The stems sway with SVG transforms, which re-lay out the SVG every frame: only while visible.
+    const live = new IntersectionObserver(([e]) =>
+      el.toggleAttribute("data-live", !!e?.isIntersecting),
+    );
+    live.observe(el);
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -172,6 +177,7 @@ export function Footer() {
     window.addEventListener("resize", onScroll);
     return () => {
       io.disconnect();
+      live.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
