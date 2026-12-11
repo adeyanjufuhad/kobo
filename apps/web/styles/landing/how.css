@@ -50,10 +50,10 @@
   aspect-ratio: 978 / 2000;
   padding: calc(var(--w) * 0.04px);
   border-radius: calc(var(--w) * 0.16px);
-  background: linear-gradient(145deg, #2a3530, #0b1310 40%, #1c2622);
+  background: linear-gradient(145deg, var(--device-1), var(--device-2) 40%, var(--device-3));
   box-shadow:
-    0 0 0 1.5px #3b4842 inset,
-    0 26px 34px rgba(0, 30, 15, 0.35);
+    0 0 0 1.5px var(--device-edge) inset,
+    0 26px 34px color-mix(in srgb, var(--shade-deep) 35%, transparent);
 }
 .iphone-island {
   position: absolute;
@@ -63,7 +63,7 @@
   width: 30%;
   height: calc(var(--w) * 0.085px);
   border-radius: 99px;
-  background: #050807;
+  background: var(--device-screen);
   z-index: 2;
 }
 .iphone-screen {
@@ -123,8 +123,8 @@
   margin-top: 20px;
   padding: 18px;
   border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 0 0 1.5px #e1ebe5;
+  background: var(--white);
+  box-shadow: 0 0 0 1.5px var(--line-soft);
 }
 .lo-card .lo-amt {
   font-size: 40px;
@@ -148,8 +148,8 @@
   height: 62px;
   padding: 0 16px;
   border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 0 0 1.5px #e1ebe5;
+  background: var(--white);
+  box-shadow: 0 0 0 1.5px var(--line-soft);
   font-size: 17px;
   font-weight: 500;
 }
@@ -168,7 +168,7 @@
 }
 .qi-options li.picked .qi-letter {
   background: var(--green-500);
-  color: #fff;
+  color: var(--white);
 }
 .qi-check {
   margin-left: auto;
@@ -178,7 +178,7 @@
   display: grid;
   place-items: center;
   background: var(--green-500);
-  color: #fff;
+  color: var(--white);
 }
 .qi-footer {
   margin-top: auto;
@@ -203,7 +203,7 @@
   display: grid;
   place-items: center;
   background: var(--green-600);
-  color: #fff;
+  color: var(--white);
   font-size: 18px;
   font-weight: 700;
 }
@@ -215,7 +215,7 @@
   width: 134px;
   height: 5px;
   border-radius: 3px;
-  background: #0b1510;
+  background: var(--device-ink);
 }
 
 /* small browser window, cropped by the tile's right and bottom edges */
@@ -226,10 +226,10 @@
   width: 440px;
   border-radius: 14px;
   overflow: hidden;
-  background: #fff;
+  background: var(--white);
   box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.2),
-    0 30px 60px -22px rgba(0, 30, 15, 0.55);
+    0 0 0 0.5px color-mix(in srgb, var(--black) 20%, transparent),
+    0 30px 60px -22px color-mix(in srgb, var(--shade-deep) 55%, transparent);
 }
 .win-bar {
   position: relative;
@@ -237,8 +237,8 @@
   display: flex;
   align-items: center;
   padding: 0 12px;
-  background: #f6f6f7;
-  border-bottom: 1px solid #e3e3e6;
+  background: var(--chrome-bar);
+  border-bottom: 1px solid var(--chrome-line-2);
 }
 .win-bar .lights {
   gap: 6px;
@@ -257,10 +257,10 @@
   height: 22px;
   padding: 0 14px;
   border-radius: 7px;
-  background: #e9e9ec;
+  background: var(--chrome-field);
   font-size: 11px;
   font-weight: 500;
-  color: #4a4c55;
+  color: var(--chrome-text-2);
   white-space: nowrap;
 }
 .win-body {
@@ -288,7 +288,7 @@
   width: 150px;
   padding: 10px;
   border-radius: 14px;
-  background: #fff;
+  background: var(--white);
   box-shadow: 0 0 0 1px var(--line);
 }
 .vd-side {
@@ -341,10 +341,10 @@
   gap: 10px;
   padding: 11px 12px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--white);
   box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.08),
-    0 24px 44px -16px rgba(0, 30, 15, 0.55);
+    0 0 0 0.5px color-mix(in srgb, var(--black) 8%, transparent),
+    0 24px 44px -16px color-mix(in srgb, var(--shade-deep) 55%, transparent);
 }
 .toast-icon {
   width: 34px;
@@ -353,7 +353,7 @@
   display: grid;
   place-items: center;
   background: var(--green-500);
-  color: #fff;
+  color: var(--white);
   flex: none;
 }
 .toast-text {

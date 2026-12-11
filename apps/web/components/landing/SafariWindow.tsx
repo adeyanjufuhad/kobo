@@ -14,20 +14,19 @@ import {
 import { Icon } from "@/components/ui/Icon";
 
 const BASE_W = 1240; // drawn at this width, then scaled to fit (same as Lumo)
+// Drawn height, fixed so the server HTML already reserves the window's space. Measuring it after
+// hydration grew the hero by ~300px and shifted the page (CLS). Change it if the home screen grows.
+const BASE_H = 990;
 
 /** A macOS Safari window. Renders children as the page, scaled down as one image. */
 export function SafariWindow({ url, children }: { url: string; children: ReactNode }) {
   const outer = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
-  const [height, setHeight] = useState<number>();
 
   useLayoutEffect(() => {
     const fit = () => {
-      if (!outer.current || !inner.current) return;
-      const s = Math.min(1, outer.current.clientWidth / BASE_W);
-      setScale(s);
-      setHeight(inner.current.offsetHeight * s);
+      if (!outer.current) return;
+      setScale(Math.min(1, outer.current.clientWidth / BASE_W));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -36,8 +35,11 @@ export function SafariWindow({ url, children }: { url: string; children: ReactNo
   }, []);
 
   return (
-    <div ref={outer} className="safari-fit" style={{ height }}>
-      <div ref={inner} className="safari" style={{ width: BASE_W, transform: `scale(${scale})` }}>
+    <div ref={outer} className="safari-fit" style={{ aspectRatio: `${BASE_W} / ${BASE_H}` }}>
+      <div
+        className="safari"
+        style={{ width: BASE_W, height: BASE_H, transform: `scale(${scale})` }}
+      >
         <div className="safari-bar">
           <span className="lights" aria-hidden="true">
             <i />

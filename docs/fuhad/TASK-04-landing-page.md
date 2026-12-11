@@ -76,11 +76,11 @@ Before each PR, run every visible string through the humanizer checks in DESIGN.
 ## Done means
 
 - [x] The live landing ported into the monorepo in one PR (see the decision above)
-- [ ] Lighthouse scores above, pasted in the final PR
-- [ ] Looks right at 360px, 768px and 1280px (screenshots in each PR)
+- [ ] Lighthouse scores above, pasted in the final PR. Accessibility, Best Practices and SEO are 100. Mobile Performance was 67 on PageSpeed after the port; the finishing PR removes the layout shift (CLS 0.142 to 0.001) and a 1.1 s shader-compile stall, but hydrating gsap, motion and the WebGL sky still keeps it under 90. Re-measure on PageSpeed after deploy.
+- [x] Looks right at 360px, 768px and 1280px (screenshots in each PR; [docs/screens](../screens/))
 - [ ] Loads offline after the first visit (after TASK-05's precache)
-- [ ] Sharing the link in WhatsApp shows the image and title
-- [ ] No font other than Satoshi/JetBrains Mono, no icon other than Hugeicons, no hard-coded colours
+- [ ] Sharing the link in WhatsApp shows the image and title (1200×630 `opengraph-image` and the Open Graph and Twitter tags are in place; check in WhatsApp after deploy)
+- [x] No font other than Satoshi/JetBrains Mono (plus the agreed Instrument Serif line), no icon other than Hugeicons, no hard-coded colours (exceptions listed in DESIGN.md §2)
 - [x] `pnpm check` green; README status + CHANGELOG updated
 
 ## Don't

@@ -8,17 +8,17 @@
 .pr-card {
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--white);
   border-radius: 26px;
   padding: 26px;
   box-shadow:
     0 0 0 1px var(--line),
-    0 18px 40px -30px rgba(5, 48, 31, 0.35);
+    0 18px 40px -30px color-mix(in srgb, var(--green-900) 35%, transparent);
 }
 .pr-card-free {
   box-shadow:
     0 0 0 2px var(--green-600),
-    0 18px 40px -30px rgba(5, 48, 31, 0.35);
+    0 18px 40px -30px color-mix(in srgb, var(--green-900) 35%, transparent);
 }
 .pr-head {
   display: flex;
@@ -110,7 +110,7 @@
   margin-top: 1px;
   border-radius: 50%;
   background: var(--green-500);
-  color: #fff;
+  color: var(--white);
   display: grid;
   place-items: center;
   flex: none;
@@ -137,7 +137,7 @@
 .pr-btn-wait {
   box-shadow:
     0 0 0 1px var(--line) inset,
-    0 8px 20px -12px rgba(5, 48, 31, 0.25);
+    0 8px 20px -12px color-mix(in srgb, var(--green-900) 25%, transparent);
 }
 span.pr-btn[aria-disabled="true"] {
   cursor: default;

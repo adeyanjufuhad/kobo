@@ -141,7 +141,12 @@ export function HowItWorks() {
     <section className="section how-section" id="how" aria-labelledby="how-title">
       <header className="center-head">
         <span className="eyebrow">
-          <ShinyText text="How it works" color="#0b6e4f" shineColor="#8fe3b9" speed={2.6} />
+          <ShinyText
+            text="How it works"
+            color="var(--green-600)"
+            shineColor="var(--mint)"
+            speed={2.6}
+          />
         </span>
         <h2 id="how-title" className="split-title">
           Three steps to

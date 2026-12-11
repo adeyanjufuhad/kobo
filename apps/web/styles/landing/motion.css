@@ -2,23 +2,23 @@
 .spotlight-card.ps-card {
   padding: 18px;
   border-radius: 28px;
-  background-color: #fff;
+  background-color: var(--white);
   box-shadow:
     0 0 0 1px var(--line),
-    0 18px 40px -30px rgba(5, 48, 31, 0.35);
+    0 18px 40px -30px color-mix(in srgb, var(--green-900) 35%, transparent);
 }
 .spotlight-card.pr-card {
   padding: 26px;
   border-radius: 26px;
-  background-color: #fff;
+  background-color: var(--white);
   box-shadow:
     0 0 0 1px var(--line),
-    0 18px 40px -30px rgba(5, 48, 31, 0.35);
+    0 18px 40px -30px color-mix(in srgb, var(--green-900) 35%, transparent);
 }
 .spotlight-card.pr-card-free {
   box-shadow:
     0 0 0 2px var(--green-600),
-    0 18px 40px -30px rgba(5, 48, 31, 0.35);
+    0 18px 40px -30px color-mix(in srgb, var(--green-900) 35%, transparent);
 }
 .spotlight-card.ps-card .spotlight-card__border,
 .spotlight-card.pr-card .spotlight-card__border {
