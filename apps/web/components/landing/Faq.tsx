@@ -45,7 +45,7 @@ export function Faq() {
       <div className="faq-layout">
         <div className="faq-side">
           <span className="faq-eyebrow">
-            <ShinyText text="FAQ" color="#0b6e4f" shineColor="#8fe3b9" speed={2.6} />
+            <ShinyText text="FAQ" color="var(--green-600)" shineColor="var(--mint)" speed={2.6} />
           </span>
           <h2 id="faq-title" className="split-title">
             Questions,

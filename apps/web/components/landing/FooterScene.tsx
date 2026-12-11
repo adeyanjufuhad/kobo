@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { readToken, tokenRgb } from "@/lib/css-color";
 
 /*
  * The footer's hills: five ridges drawn into a small pixel buffer and ordered-dithered
@@ -10,27 +11,24 @@ import { useEffect, useRef } from "react";
  * frame under reduced motion.
  */
 
-const PALETTE = [
-  "#f6f9f7",
-  "#eaf5ef",
-  "#e3f4ec",
-  "#bce4cd",
-  "#8fd0ad",
-  "#66bd92",
-  "#3fa978",
-  "#2c9a69",
-  "#12875f",
-  "#0b6e4f",
-  "#0a5236",
-  "#073f29",
-  "#05301f",
-  "#032a16",
-].map((hex) => [
-  parseInt(hex.slice(1, 3), 16),
-  parseInt(hex.slice(3, 5), 16),
-  parseInt(hex.slice(5, 7), 16),
-]);
-const LAST = PALETTE.length - 1;
+// Light to dark, read from app/tokens.css when the scene starts (canvas can't use var()).
+const PALETTE_TOKENS = [
+  "--paper",
+  "--green-75",
+  "--green-100",
+  "--sky-5",
+  "--sky-4",
+  "--sky-3",
+  "--sky-2",
+  "--sky-1",
+  "--green-500",
+  "--green-600",
+  "--green-700",
+  "--green-800",
+  "--green-900",
+  "--green-950",
+];
+const LAST = PALETTE_TOKENS.length - 1;
 
 const BAYER = [
   0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28,
@@ -67,6 +65,9 @@ export function FooterScene({ progressRef }: { progressRef: { current: number } 
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const PALETTE = PALETTE_TOKENS.map(tokenRgb);
+    const gold = readToken("--gold-500");
+    const goldDim = readToken("--gold-700");
 
     let w = 0,
       h = 0,
@@ -138,7 +139,7 @@ export function FooterScene({ progressRef }: { progressRef: { current: number } 
         const yy = Math.round(h * (0.55 + py * 0.45));
         const xx = Math.round(p.x * w + Math.sin(t * 0.5 + p.s * 6) * 3);
         const fade = Math.sin(py * Math.PI);
-        ctx.fillStyle = fade > 0.55 ? "#f2b632" : "#a07a1f";
+        ctx.fillStyle = fade > 0.55 ? gold : goldDim;
         ctx.globalAlpha = 0.35 + fade * 0.65;
         ctx.fillRect(xx, yy, p.s > 0.7 ? 2 : 1, p.s > 0.7 ? 2 : 1);
       }

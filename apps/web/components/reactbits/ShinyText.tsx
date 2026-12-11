@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
+import { resolveColor } from "@/lib/css-color";
 import "./ShinyText.css";
 
 type Easing = "smooth" | "linear" | "snappy";
@@ -69,7 +70,7 @@ const parseColor = (value: string): Rgba | null => {
   if (!paint) paint = document.createElement("canvas").getContext("2d");
   if (!paint) return null;
   paint.fillStyle = "#000000";
-  paint.fillStyle = value;
+  paint.fillStyle = resolveColor(value);
   const resolved = String(paint.fillStyle);
   if (resolved.startsWith("#")) {
     const hex = (i: number) => parseInt(resolved.slice(i, i + 2), 16);
