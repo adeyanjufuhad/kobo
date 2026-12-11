@@ -1,0 +1,132 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: 68px;
+  padding: 0 44px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.nav.is-scrolled {
+  background: rgba(246, 249, 247, 0.86);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  box-shadow: 0 1px 0 var(--line);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font);
+  font-weight: 900;
+  font-size: 25px;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  line-height: 1;
+}
+.wordmark-logo {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 4px rgba(5, 48, 31, 0.2));
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--pill);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: background 0.2s;
+}
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+.nav-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-login {
+  height: 34px;
+  padding: 7px 12px;
+  border-radius: var(--pill);
+  font-size: 15px;
+  font-weight: 500;
+}
+.nav-login:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+.nav-menu {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.55);
+  align-items: center;
+  justify-content: center;
+}
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(246, 249, 247, 0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  animation: sheet-in 0.25s var(--ease);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+}
+.sheet-head .nav-menu {
+  display: inline-flex;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.sheet-links {
+  display: flex;
+  flex-direction: column;
+  margin-top: 28px;
+}
+.sheet-links a {
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sheet-actions {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+}
+.sheet-actions .btn {
+  height: 50px;
+  font-size: 16px;
+}

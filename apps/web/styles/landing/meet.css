@@ -1,0 +1,245 @@
+.ps {
+  margin-top: 48px;
+}
+.ps-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.ps-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 40px -30px rgba(5, 48, 31, 0.35);
+}
+.ps-problem {
+  grid-column: 1 / -1;
+}
+.ps-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--pill);
+  background: var(--chip);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ps-quote {
+  margin: 0 auto;
+  padding: 36px 24px 52px;
+  max-width: 700px;
+}
+.ps-quote blockquote {
+  position: relative;
+  margin: 0;
+  padding-left: 34px;
+  font-size: clamp(20px, 2.3vw, 27px);
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.ps-quote blockquote::before {
+  content: "\201C";
+  position: absolute;
+  left: 0;
+  top: -6px;
+  font-size: 52px;
+  line-height: 1;
+  color: var(--green-500);
+  font-weight: 700;
+}
+.ps-quote figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 0 34px;
+}
+.ps-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--chip);
+}
+.ps-quote figcaption span:last-child {
+  display: flex;
+  flex-direction: column;
+  font-size: 13.5px;
+}
+.ps-quote figcaption small {
+  font-size: 12.5px;
+  color: var(--ink-mute);
+}
+
+.ps-art {
+  margin-top: 14px;
+}
+.sky-patch {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  min-height: 270px;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sky-2) url("/images/dither-patch.png") center / cover no-repeat;
+  image-rendering: pixelated;
+}
+.sky-patch > * {
+  position: relative;
+  z-index: 1;
+  image-rendering: auto;
+}
+.ps-card:nth-child(3) .sky-patch {
+  background-position: right bottom;
+}
+.sky-patch > .sky-patch-coin {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.sky-patch-coin.a {
+  width: 84px;
+  right: -14px;
+  top: -10px;
+}
+.sky-patch-coin.b {
+  width: 72px;
+  left: -12px;
+  bottom: -14px;
+}
+.ps-text {
+  margin: 22px 4px 0;
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.ps-text em {
+  font-style: normal;
+  color: var(--green-600);
+}
+.ps-hash {
+  margin: 18px 4px 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.chat {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.bubble {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 10px 24px -14px rgba(0, 40, 20, 0.55);
+}
+.bubble.from-me {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green-700);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+.bubble-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.kobo-avatar {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: 0 6px 14px -6px rgba(0, 40, 20, 0.5);
+}
+.bubble.from-kobo {
+  background: #fff;
+  color: var(--ink);
+  border-bottom-left-radius: 6px;
+}
+.chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-left: 40px;
+}
+
+.notif {
+  width: 100%;
+  max-width: 330px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 14px 15px;
+  box-shadow:
+    0 1px 2px rgba(13, 31, 23, 0.06),
+    0 18px 36px -20px rgba(0, 40, 20, 0.45);
+}
+.notif-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.notif-app {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--green-50);
+}
+.notif-time {
+  margin-left: auto;
+  color: var(--ink-mute);
+  font-size: 12px;
+}
+.notif p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ink);
+}
+.notif-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.notif-btn {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: var(--pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--chip);
+}
+.notif-btn.primary {
+  background: var(--green-600);
+  color: #fff;
+}

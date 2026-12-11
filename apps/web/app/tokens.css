@@ -1,48 +1,62 @@
+/*
+ * Kobo tokens. Layout, type scale and spacing follow uselumo.dev one to one;
+ * Lumo's blue is swapped for Kobo green (docs/DESIGN.md §2) and clouds for gold coins.
+ */
 :root {
-  /* Brand */
+  --focus-ring: inset 0 0 0 1.5px rgb(11 110 79 / .55);
+  --focus-outline: 2px solid rgb(11 110 79 / .45);
+
+  /* Brand (DESIGN.md) */
   --green-900: #05301f;
   --green-800: #073f29;
   --green-700: #0a5236;
-  --green-600: #0b6e4f;   /* primary */
+  --green-600: #0b6e4f; /* primary */
   --green-500: #12875f;
   --green-100: #e3f4ec;
-  --green-50:  #f1faf5;
-  --gold-500:  #f2b632;   /* accent: coins, highlights */
-  --gold-100:  #fdf3d9;
+  --green-50: #f1faf5;
+  --gold-500: #f2b632;
+  --gold-100: #fdf3d9;
 
   /* Ink and surfaces */
-  --ink:      #0d1f17;
+  --ink: #0d1f17;
+  --ink-strong: #062116; /* big titles (Lumo #061633) */
+  --ink-sub: #1c3a2d;    /* hero and CTA lines (Lumo #19325f) */
   --ink-soft: #2e4a3d;
   --ink-mute: #5b7268;
-  --line:     rgba(13, 31, 23, 0.09);
-  --paper:    #f6f9f7;
-  --mist:     #e7eeea;
-  --white:    #ffffff;
+  --line: rgba(13, 31, 23, 0.09);
+  --paper: #f6f9f7;
+  --tile: #ecf3ef;       /* bento tiles, closed FAQ rows (Lumo #edf2f9) */
+  --chip: #eff5f1;       /* small pills (Lumo #f1f5fb) */
+  --mist: #e7eeea;
+  --cream: #f6f1e7;      /* stickers, footer tags, giant wordmark */
+  --white: #ffffff;
 
   /* States */
-  --success:      #12875f;
+  --success: #12875f;
   --success-soft: #e3f4ec;
-  --danger:       #b42318;
-  --danger-soft:  #fde8e6;
-  --warn:         #b54708;
-  --warn-soft:    #fef0c7;
+  --danger: #b42318;
+  --danger-soft: #fde8e6;
+  --warn: #b54708;
+  --warn-soft: #fef0c7;
 
   /* Depth */
-  --ledge:       #d3ddd8;   /* under raised neutral tiles */
-  --ledge-green: #06432c;   /* under primary buttons */
-  --card-shadow:   0 1px 2px rgb(13 31 23 / .06), 0 8px 24px -12px rgb(13 31 23 / .18);
+  --ledge: #d3ddd8;
+  --ledge-green: #06432c;
+  --card-shadow: 0 1px 2px rgb(13 31 23 / .06), 0 8px 24px -12px rgb(13 31 23 / .18);
   --dialog-shadow: 0 2px 6px rgb(13 31 23 / .08), 0 24px 60px -20px rgb(13 31 23 / .35);
-  --ui-shadow:     0 0 0 .5px rgb(0 0 0 / .12), 0 24px 44px -20px rgb(5 48 31 / .45);  /* product UI inside tiles */
+  --ui-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 24px 44px -20px rgba(5, 48, 31, .45);
 
-  /* Focus */
-  --focus-ring:    inset 0 0 0 1.5px rgb(11 110 79 / .55);
-  --focus-outline: 2px solid rgb(11 110 79 / .45);
+  /* Sky (Lumo's blue sky, in green) */
+  --sky-1: #2c9a69;
+  --sky-2: #3fa978;
+  --sky-3: #66bd92;
+  --sky-4: #8fd0ad;
+  --sky-5: #bce4cd;
 
-  /* Type */
-  --font:      "Satoshi", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font: var(--font-satoshi), "Satoshi", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display-serif: var(--font-serif), "Instrument Serif", Georgia, serif;
 
-  /* Shape and motion */
   --pill: 999px;
   --r-card: 18px;
   --r-tile: 26px;
