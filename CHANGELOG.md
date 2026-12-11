@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Fri 11 December 2026
 
+- TASK-04 (Fuhad): PageSpeed mobile after deploy recorded in the task file: Performance 91, Accessibility, Best Practices and SEO 100. #6
 - TASK-04 (Fuhad): landing finish: colours moved to tokens, 1200×630 share image, layout shift fixed (CLS 0.142 to 0.001), the sky's shaders compile without blocking, off-screen footer animation paused, screenshots at 360/768/1280. #5
 
 ## Thu 10 December 2026
