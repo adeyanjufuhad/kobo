@@ -76,7 +76,7 @@ Before each PR, run every visible string through the humanizer checks in DESIGN.
 ## Done means
 
 - [x] The live landing ported into the monorepo in one PR (see the decision above)
-- [ ] Lighthouse scores above, pasted in the final PR. Accessibility, Best Practices and SEO are 100. Mobile Performance was 67 on PageSpeed after the port; the finishing PR removes the layout shift (CLS 0.142 to 0.001) and a 1.1 s shader-compile stall, but hydrating gsap, motion and the WebGL sky still keeps it under 90. Re-measure on PageSpeed after deploy.
+- [x] Lighthouse scores above, pasted in the final PR. PageSpeed mobile on kobo-vert.vercel.app after #5 (11 Dec): Performance 91, Accessibility 100, Best Practices 100, SEO 100 (FCP 1.1 s, LCP 3.2 s, TBT 90 ms, CLS 0, SI 3.8 s). It was 67 after the port. Desktop scores 59 (TBT 3.4 s); not a TASK-04 target, worth a look.
 - [x] Looks right at 360px, 768px and 1280px (screenshots in each PR; [docs/screens](../screens/))
 - [ ] Loads offline after the first visit (after TASK-05's precache)
 - [ ] Sharing the link in WhatsApp shows the image and title (1200×630 `opengraph-image` and the Open Graph and Twitter tags are in place; check in WhatsApp after deploy)
