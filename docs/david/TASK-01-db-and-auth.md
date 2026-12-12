@@ -90,12 +90,12 @@ Exactly as API.md "Auth and devices": `POST /v1/auth/register`, `POST /v1/auth/l
 
 ## Done means
 
-- [ ] Migration `0001_auth` generated and applied
-- [ ] All five endpoints match API.md, including errors
-- [ ] Contract in §4 exported from `auth/index.ts`
-- [ ] Test DB helpers work for others (`withTestTx`, `createUser`, `authHeader`)
-- [ ] No PIN, JWT or phone number in logs (SEC-2): checked by reading the log output of the tests
-- [ ] `pnpm check` green; README status + CHANGELOG updated
+- [x] Migration `0000_auth` generated and applied
+- [x] All five endpoints match API.md, including errors
+- [x] Contract in §4 exported from `auth/index.ts`
+- [x] Test DB helpers work for others (`withTestTx`, `createUser`, `authHeader`)
+- [x] No PIN, JWT or phone number in logs (SEC-2): checked by reading the log output of the tests
+- [x] `pnpm check` green; README status + CHANGELOG updated
 - [ ] Fuhad told the auth endpoints are live on the preview URL
 
 ## Don't

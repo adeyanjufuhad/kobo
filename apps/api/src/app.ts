@@ -2,9 +2,11 @@ import type { HealthResponse } from "@kobo/shared/api";
 import { Hono } from "hono";
 import { env } from "./lib/env";
 import { errorHandler, notFoundHandler } from "./lib/errors";
+import type { AppEnv } from "./lib/hono-env";
+import { authRoutes } from "./modules/auth";
 
 export function buildApp() {
-  const app = new Hono().basePath("/v1");
+  const app = new Hono<AppEnv>().basePath("/v1");
   app.onError(errorHandler);
   app.notFound(notFoundHandler);
 
@@ -13,6 +15,7 @@ export function buildApp() {
   );
 
   // Modules mount here, one line per owner: app.route("/", authRoutes) etc.
+  app.route("/", authRoutes);
 
   return app;
 }

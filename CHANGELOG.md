@@ -2,6 +2,10 @@
 
 One line per merged PR, newest first, under the day it merged. Format: `- TASK-NN (Name): what changed. #PR`
 
+## Sat 12 December 2026
+
+- TASK-01 (David): auth and database foundation: users and devices schema + Drizzle migration, HS256 JWT, argon2id/bcryptjs PIN hashing with 5-try lockout, auth/role/frozen/rate-limit middlewares, register/login/me/devices/issuer-key endpoints, shared auth schemas, and Postgres test harness (`withTestTx`, fixtures).
+
 ## Fri 11 December 2026
 
 - TASK-04 (Fuhad): PageSpeed mobile after deploy recorded in the task file: Performance 91, Accessibility, Best Practices and SEO 100. #6
