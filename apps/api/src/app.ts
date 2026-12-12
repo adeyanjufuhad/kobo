@@ -3,7 +3,9 @@ import { Hono } from "hono";
 import { env } from "./lib/env";
 import { errorHandler, notFoundHandler } from "./lib/errors";
 import type { AppEnv } from "./lib/hono-env";
+import { allowanceRoutes } from "./modules/allowances";
 import { authRoutes } from "./modules/auth";
+import { settlementRoutes } from "./modules/settlement";
 
 export function buildApp() {
   const app = new Hono<AppEnv>().basePath("/v1");
@@ -16,6 +18,8 @@ export function buildApp() {
 
   // Modules mount here, one line per owner: app.route("/", authRoutes) etc.
   app.route("/", authRoutes);
+  app.route("/", allowanceRoutes);
+  app.route("/", settlementRoutes);
 
   return app;
 }

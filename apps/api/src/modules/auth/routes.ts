@@ -57,12 +57,13 @@ authRoutes.get("/me", requireAuth, standardRateLimit, async (c) => {
     throw new ApiError("unauthenticated", 401);
   }
   // TODO(TASK-02): replace placeholder balances with ledger.getBalances(user.id)
-  // TODO(TASK-04): replace placeholder openAllowances with allowances query
+  // Imported here, not at the top, so auth and allowances don't import each other at load time.
+  const { openAllowanceSummary } = await import("../allowances");
   return c.json(
     {
       user,
       balances: { walletKobo: 0, offlineReservedKobo: 0 },
-      openAllowances: [],
+      openAllowances: await openAllowanceSummary(user.id),
     } satisfies MeResponse,
     200,
   );

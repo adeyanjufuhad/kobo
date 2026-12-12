@@ -65,3 +65,13 @@ export async function closeTestDb(): Promise<void> {
     testDb = undefined;
   }
 }
+
+/**
+ * Run `fn` with `getDb()` bound to the test database itself, no wrapping transaction, so rows
+ * commit. Only for tests that need real concurrent transactions (they can't share one); the
+ * test database is rebuilt at the start of every run. Never touches DATABASE_URL.
+ */
+export async function withCommittedTestDb<T>(fn: (db: Db) => Promise<T>): Promise<T> {
+  const db = getTestDb();
+  return runWithDb(db, () => fn(db));
+}
