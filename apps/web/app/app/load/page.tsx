@@ -11,6 +11,7 @@ import { TopBar } from "../../../components/wallet/TopBar";
 import { useWallet } from "../../../components/wallet/WalletProvider";
 import { api, ApiError } from "../../../lib/api";
 import * as store from "../../../lib/store";
+import { noteInstallMoment } from "../../../components/wallet/InstallPrompt";
 
 const CHIPS = [50_000, 100_000, 200_000, 500_000];
 
@@ -68,6 +69,7 @@ export default function Load() {
       }
       await store.saveAllowance(newPayerState(res.allowance));
       await w.refresh();
+      noteInstallMoment();
       router.replace("/app");
     } catch (err) {
       setBusy(false);

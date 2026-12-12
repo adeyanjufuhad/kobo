@@ -20,6 +20,7 @@ import { MoneyText } from "../../components/ui/MoneyText";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { StatusPill } from "../../components/ui/StatusPill";
 import { lagosToday, shortWhen } from "../../components/wallet/copy";
+import { InstallPrompt } from "../../components/wallet/InstallPrompt";
 import { TxList, type TxRow } from "../../components/wallet/TxList";
 import { useWallet } from "../../components/wallet/WalletProvider";
 import {
@@ -405,6 +406,9 @@ function VendorHome() {
 export default function Home() {
   const { user } = useWallet();
   return (
-    <main className="w-dash">{user.role === "vendor" ? <VendorHome /> : <StudentHome />}</main>
+    <main className="w-dash">
+      <InstallPrompt />
+      {user.role === "vendor" ? <VendorHome /> : <StudentHome />}
+    </main>
   );
 }

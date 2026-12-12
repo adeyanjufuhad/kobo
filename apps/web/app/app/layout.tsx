@@ -7,6 +7,7 @@ import { Button } from "../../components/ui/Button";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { AppHeader } from "../../components/wallet/AppHeader";
 import { FrozenBanner } from "../../components/wallet/FrozenBanner";
+import { UpdateToast } from "../../components/wallet/UpdateToast";
 import { WalletProvider } from "../../components/wallet/WalletProvider";
 import { ApiError, type User } from "../../lib/api";
 import { ensureDevice } from "../../lib/device";
@@ -94,15 +95,6 @@ export default function WalletLayout({ children }: { children: ReactNode }) {
     if (session.status === "signed_in" && isPublic) router.replace("/app");
   }, [session.status, isPublic, router]);
 
-  useEffect(() => {
-    // Offline-first: the service worker (Serwist) caches the app shell.
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      void navigator.serviceWorker.register("/sw.js").catch((err: unknown) => {
-        console.warn("[sw] registration failed", err);
-      });
-    }
-  }, []);
-
   if (session.status === "loading") return <Loading />;
   if (isPublic) return session.status === "signed_out" ? <>{children}</> : <Loading />;
   if (session.status === "signed_out") return <Loading />;
@@ -114,6 +106,7 @@ export default function WalletLayout({ children }: { children: ReactNode }) {
           <AppHeader />
           <FrozenBanner />
           {children}
+          <UpdateToast />
         </div>
       </WalletProvider>
     </DeviceGate>

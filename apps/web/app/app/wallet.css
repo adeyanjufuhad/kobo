@@ -1276,7 +1276,7 @@ button.w-tx {
 .w-qr {
   margin: 0 auto;
   width: 100%;
-  max-width: 340px;
+  max-width: 392px;
   background: var(--white);
   border-radius: 22px;
   box-shadow:
@@ -1292,8 +1292,75 @@ button.w-tx {
   display: block;
   width: 100%;
   min-width: 280px;
-  max-width: 308px;
+  max-width: 360px;
   height: auto;
+}
+.w-qr-hint {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-mute);
+  text-align: center;
+}
+
+/* ---------- install offer and update toast (TASK-05) ---------- */
+.w-install {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--green-50);
+  color: var(--green-800);
+  font-size: 14.5px;
+  line-height: 20px;
+}
+.w-install-text {
+  flex: 1;
+}
+.w-install-btn,
+.w-install-close,
+.w-update-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--pill);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.w-install-btn {
+  background: var(--green-600);
+  color: var(--white);
+}
+.w-install-close {
+  background: none;
+  color: inherit;
+}
+.w-update {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 45;
+  width: min(400px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 18px;
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 14.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.w-update-btn {
+  background: var(--gold-500);
+  color: var(--ink);
 }
 .w-qr-caption {
   display: flex;
