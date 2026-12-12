@@ -70,7 +70,7 @@ Write `e2e/offline-pay.spec.ts` exactly as TESTING.md §6 and add `pnpm --filter
 ## Done means
 
 - [ ] Installed app opens and pays in airplane mode after being killed
-- [ ] `/api/*` never cached (test passes)
+- [x] `/api/*` never cached (test passes: `apps/web/test/sw-api.test.ts`)
 - [ ] Token QR read in under 2 seconds on all three test phones in bright light; timing table in the PR
 - [ ] `pnpm --filter web e2e` passes
 - [ ] Full demo three times in a row; staged double spend works

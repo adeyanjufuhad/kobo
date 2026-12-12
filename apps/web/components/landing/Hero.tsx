@@ -14,7 +14,7 @@ import { SafariWindow } from "./SafariWindow";
 import { HomeScreen } from "./HomeScreen";
 
 /* Kobo greens for the dithered sky, darkest first */
-const SKY_PALETTE = ["#24905f", "#2c9a69", "#37a474"];
+const SKY_PALETTE = ["var(--sky-deep)", "var(--sky-1)", "var(--sky-soft)"];
 
 export function Hero() {
   // The window is a picture of the app, not a working copy: keep its contents out of tab order.

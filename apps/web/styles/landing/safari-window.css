@@ -9,12 +9,12 @@
   transform-origin: top left;
   border-radius: 14px;
   overflow: hidden;
-  background: #fff;
+  background: var(--white);
   box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.22),
-    0 2px 4px rgba(13, 31, 23, 0.06),
-    0 24px 48px -12px rgba(5, 48, 31, 0.28),
-    0 60px 120px -40px rgba(5, 48, 31, 0.35);
+    0 0 0 0.5px color-mix(in srgb, var(--black) 22%, transparent),
+    0 2px 4px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 24px 48px -12px color-mix(in srgb, var(--green-900) 28%, transparent),
+    0 60px 120px -40px color-mix(in srgb, var(--green-900) 35%, transparent);
 }
 .safari-bar {
   position: relative;
@@ -23,9 +23,9 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  background: #f6f6f7;
-  border-bottom: 1px solid #e1e1e4;
-  color: #5e6068;
+  background: var(--chrome-bar);
+  border-bottom: 1px solid var(--chrome-line);
+  color: var(--chrome-text);
 }
 .lights {
   display: inline-flex;
@@ -35,14 +35,14 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #ff5f57;
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12) inset;
+  background: var(--mac-red);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--black) 12%, transparent) inset;
 }
 .lights i:nth-child(2) {
-  background: #febc2e;
+  background: var(--mac-yellow);
 }
 .lights i:nth-child(3) {
-  background: #28c840;
+  background: var(--mac-green);
 }
 .safari-btns {
   display: inline-flex;
@@ -62,14 +62,14 @@
   width: 440px;
   height: 32px;
   border-radius: 9px;
-  background: #e9e9ec;
+  background: var(--chrome-field);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   font-size: 13.5px;
   font-weight: 500;
-  color: #3a3c44;
+  color: var(--chrome-text-3);
 }
 .address-reload {
   position: absolute;
@@ -77,5 +77,5 @@
   opacity: 0.6;
 }
 .safari-page {
-  background: #fff;
+  background: var(--white);
 }

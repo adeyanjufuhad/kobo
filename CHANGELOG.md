@@ -2,6 +2,17 @@
 
 One line per merged PR, newest first, under the day it merged. Format: `- TASK-NN (Name): what changed. #PR`
 
+## Sat 12 December 2026
+
+- TASK-04 (Fuhad): landing loads offline after the first visit (precached by TASK-05); box ticked in the task file. #11
+- TASK-05 (Fuhad): offline polish: every page and image precached, /api never cached, no surprise reloads, install offer and update toast, faster QR scanning with torch and wake lock, demo-only /dev/cheat, Playwright offline e2e. #9
+- TASK-01 (David): auth and database foundation: users and devices schema + Drizzle migration, HS256 JWT, argon2id/bcryptjs PIN hashing with 5-try lockout, auth/role/frozen/rate-limit middlewares, register/login/me/devices/issuer-key endpoints, shared auth schemas, and Postgres test harness (`withTestTx`, fixtures). #8
+
+## Fri 11 December 2026
+
+- TASK-04 (Fuhad): PageSpeed mobile after deploy recorded in the task file: Performance 91, Accessibility, Best Practices and SEO 100. #6
+- TASK-04 (Fuhad): landing finish: colours moved to tokens, 1200×630 share image, layout shift fixed (CLS 0.142 to 0.001), the sky's shaders compile without blocking, off-screen footer animation paused, screenshots at 360/768/1280. #5
+
 ## Thu 10 December 2026
 
 - TASK-04 (Fuhad): landing page: the live kobo-vert.vercel.app page ported into apps/web as it is, with Satoshi, JetBrains Mono and Instrument Serif self-hosted, strict-mode fixes and a landing test. #4

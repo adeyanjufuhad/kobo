@@ -88,9 +88,11 @@ The full lists are in each task file. Minimum across the repo:
 1. Context A (student) and B (vendor) sign in against a local API with seeded users.
 2. A loads ₦2,000 offline money.
 3. `contextA.setOffline(true)`, `contextB.setOffline(true)`.
-4. B creates a ₦800 request; the test reads B's QR text from the DOM (`data-qr` attribute) and feeds it to A's scan screen through the test hook `window.__koboTestScan(text)` (only in `NODE_ENV=test` builds).
+4. B creates a ₦800 request; the test reads B's QR text from the DOM (`data-qr` attribute) and feeds it to A's scan screen through the test hook `window.__koboTestScan(text)` (only in vitest and in builds made with `NEXT_PUBLIC_DEMO=1`; `next build` always sets `NODE_ENV=production`, so a `NODE_ENV=test` build isn't possible).
 5. A confirms with PIN, shows the token; B scans it the same way; B sees "Paid ₦800".
 6. Both go online; within 10 seconds A's history and B's summary show the payment as settled.
+
+How the specs take the network away: Chromium's `setOffline` blocks navigations before the service worker can answer them, and Playwright's request routing bypasses the service worker, so neither behaves like a phone in airplane mode. `offline-shell.spec.ts` starts its own `next start`, loads the app once, kills that server and opens every screen in a new tab (no API needed). `offline-pay.spec.ts` cuts only `/api` with routing and skips itself, with the reason, until the API has auth and the e2e users are seeded. Run with `pnpm --filter web e2e`; it builds with `NEXT_PUBLIC_DEMO=1` and uses the Chrome installed on the machine.
 
 ## 7. Manual demo checklist
 

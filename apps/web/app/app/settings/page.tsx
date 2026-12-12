@@ -80,6 +80,8 @@ export default function Settings() {
           <dd className="w-mono">{w.user.phone}</dd>
           <dt>Account</dt>
           <dd>{ROLE[w.user.role]}</dd>
+          <dt>Version</dt>
+          <dd className="w-mono">{process.env.NEXT_PUBLIC_BUILD_SHA ?? "dev"}</dd>
         </dl>
       </Card>
       {blocked && <Banner tone="warn">{blocked}</Banner>}

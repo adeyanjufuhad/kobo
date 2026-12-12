@@ -40,7 +40,7 @@ export function Pricing() {
     <section className="section" id="pricing" aria-labelledby="pricing-title">
       <header className="center-head">
         <span className="eyebrow">
-          <ShinyText text="Pricing" color="#0b6e4f" shineColor="#8fe3b9" speed={2.6} />
+          <ShinyText text="Pricing" color="var(--green-600)" shineColor="var(--mint)" speed={2.6} />
         </span>
         <h2 id="pricing-title" className="split-title">
           Free for students.
@@ -52,7 +52,7 @@ export function Pricing() {
       <AnimatedContent className="pr-grid" stagger={0.12} distance={70} duration={0.9} blur={4}>
         <SpotlightCard
           theme="light"
-          spotlightColor="rgba(18, 135, 95, 0.2)"
+          spotlightColor="color-mix(in srgb, var(--green-500) 20%, transparent)"
           borderGlow={0}
           className="pr-card pr-card-free"
         >
@@ -73,7 +73,7 @@ export function Pricing() {
 
         <SpotlightCard
           theme="light"
-          spotlightColor="rgba(18, 135, 95, 0.2)"
+          spotlightColor="color-mix(in srgb, var(--green-500) 20%, transparent)"
           borderGlow={0}
           className="pr-card"
         >
@@ -94,7 +94,7 @@ export function Pricing() {
 
         <SpotlightCard
           theme="light"
-          spotlightColor="rgba(18, 135, 95, 0.2)"
+          spotlightColor="color-mix(in srgb, var(--green-500) 20%, transparent)"
           borderGlow={0}
           className="pr-card"
         >

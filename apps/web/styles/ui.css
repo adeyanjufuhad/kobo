@@ -35,7 +35,7 @@
   color: var(--ink-soft);
 }
 .ui-pill--white {
-  background: #fff;
+  background: var(--white);
   color: var(--ink);
 }
 
@@ -53,15 +53,15 @@
   white-space: nowrap;
 }
 .ui-offline--dark {
-  background: rgb(255 255 255 / 0.18);
-  color: #fff;
+  background: color-mix(in srgb, var(--white) 18%, transparent);
+  color: var(--white);
 }
 .ui-offline-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--gold-500);
-  box-shadow: 0 0 0 3px rgb(242 182 50 / 0.25);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold-500) 25%, transparent);
 }
 
 .ui-qr {
@@ -81,7 +81,7 @@
   height: auto;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 14px 22px rgba(5, 48, 31, 0.22));
+  filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--green-900) 22%, transparent));
 }
 .ui-coin-float {
   animation: ui-bob 6s var(--ease) infinite alternate;

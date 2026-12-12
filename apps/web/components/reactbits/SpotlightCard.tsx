@@ -54,10 +54,11 @@ const THEMES: Record<"dark" | "light", Palette> = {
     edge: 1,
   },
   light: {
-    surface: "#ffffff",
-    border: "rgba(24, 24, 27, 0.1)",
-    shadow: "0 1px 2px rgba(24, 24, 27, 0.04), 0 18px 40px -20px rgba(24, 24, 27, 0.16)",
-    light: "#18181b",
+    surface: "var(--white)",
+    border: "color-mix(in srgb, var(--ink) 10%, transparent)",
+    shadow:
+      "0 1px 2px color-mix(in srgb, var(--ink) 4%, transparent), 0 18px 40px -20px color-mix(in srgb, var(--ink) 16%, transparent)",
+    light: "var(--ink)",
     fill: 0.28,
     edge: 0.7,
   },

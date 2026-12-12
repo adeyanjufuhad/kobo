@@ -91,6 +91,10 @@ Fonts: Satoshi (free from Fontshare; check its licence before shipping) and JetB
 
 The landing added these tokens, all in `app/tokens.css`: `--ink-strong` and `--ink-sub` for big titles and hero lines, `--tile` and `--chip` for tiles and small pills, `--cream` for stickers, `--sky-1` to `--sky-5` for the brand band, and `--font-display-serif`.
 
+An **Illustration** group at the end of `tokens.css` holds colours that appear only inside drawn things: the dark phone, the browser window, the USSD screen, the footer hills, other brands' marks (Telegram, the window's traffic lights). Never use them for the page's own text, buttons or cards. Translucent colours are written `color-mix(in srgb, var(--token) N%, transparent)`. Canvas and WebGL can't read `var()`, so they read tokens at runtime with `lib/css-color.ts`, and the link-preview image reads `tokens.css` at build time.
+
+Allowed exceptions to UI-6: black and transparent in alpha masks (`mask-image`), which only set opacity, and the React Bits components' own fallback defaults, which Kobo always overrides.
+
 ## 3. Type scale
 
 | Use | Size / line height | Weight | Notes |

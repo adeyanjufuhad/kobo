@@ -37,7 +37,7 @@
   margin-bottom: 0;
 }
 .faq-item-open {
-  background: #fff;
+  background: var(--white);
   box-shadow: 0 0 0 1px var(--line);
 }
 .faq-heading {
@@ -63,7 +63,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--white);
   color: var(--ink);
   display: grid;
   place-items: center;
@@ -71,7 +71,7 @@
 }
 .faq-item-open .faq-icon {
   background: var(--ink);
-  color: #fff;
+  color: var(--white);
 }
 .faq-a {
   padding: 0 22px 20px;

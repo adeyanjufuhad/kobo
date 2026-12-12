@@ -12,7 +12,7 @@
     box-shadow 0.3s;
 }
 .nav.is-scrolled {
-  background: rgba(246, 249, 247, 0.86);
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
   backdrop-filter: saturate(160%) blur(16px);
   -webkit-backdrop-filter: saturate(160%) blur(16px);
   box-shadow: 0 1px 0 var(--line);
@@ -31,7 +31,7 @@
 .wordmark-logo {
   width: 30px;
   height: 30px;
-  filter: drop-shadow(0 2px 4px rgba(5, 48, 31, 0.2));
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--green-900) 20%, transparent));
 }
 .nav-links {
   display: flex;
@@ -51,7 +51,7 @@
   transition: background 0.2s;
 }
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.45);
+  background: color-mix(in srgb, var(--white) 45%, transparent);
 }
 .nav-actions {
   margin-left: auto;
@@ -67,7 +67,7 @@
   font-weight: 500;
 }
 .nav-login:hover {
-  background: rgba(255, 255, 255, 0.45);
+  background: color-mix(in srgb, var(--white) 45%, transparent);
 }
 .nav-menu {
   display: none;
@@ -75,7 +75,7 @@
   height: 40px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.55);
+  background: color-mix(in srgb, var(--white) 55%, transparent);
   align-items: center;
   justify-content: center;
 }
@@ -84,7 +84,7 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(246, 249, 247, 0.97);
+  background: color-mix(in srgb, var(--paper) 97%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   padding: 14px 16px 24px;
@@ -106,7 +106,7 @@
 }
 .sheet-head .nav-menu {
   display: inline-flex;
-  background: #fff;
+  background: var(--white);
   box-shadow: 0 0 0 1px var(--line);
 }
 .sheet-links {

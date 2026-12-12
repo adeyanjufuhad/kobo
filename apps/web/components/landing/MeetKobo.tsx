@@ -28,7 +28,7 @@ export function MeetKobo() {
         <AnimatedContent className="ps-grid" stagger={0.14} distance={60} duration={0.9} blur={4}>
           <SpotlightCard
             theme="light"
-            spotlightColor="rgba(18, 135, 95, 0.2)"
+            spotlightColor="color-mix(in srgb, var(--green-500) 20%, transparent)"
             borderGlow={0}
             className="ps-card ps-problem"
           >
@@ -52,7 +52,7 @@ export function MeetKobo() {
 
           <SpotlightCard
             theme="light"
-            spotlightColor="rgba(18, 135, 95, 0.2)"
+            spotlightColor="color-mix(in srgb, var(--green-500) 20%, transparent)"
             borderGlow={0}
             className="ps-card"
           >
@@ -89,7 +89,7 @@ export function MeetKobo() {
 
           <SpotlightCard
             theme="light"
-            spotlightColor="rgba(18, 135, 95, 0.2)"
+            spotlightColor="color-mix(in srgb, var(--green-500) 20%, transparent)"
             borderGlow={0}
             className="ps-card"
           >
