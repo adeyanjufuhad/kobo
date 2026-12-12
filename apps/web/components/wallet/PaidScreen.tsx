@@ -1,6 +1,7 @@
 "use client";
 import { formatKobo } from "@kobo/shared/money";
 import { useEffect, useState } from "react";
+import { noteInstallMoment } from "./InstallPrompt";
 
 function reducedMotion(): boolean {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -44,6 +45,7 @@ export function PaidScreen({
   const [shown, setShown] = useState(() => (reducedMotion() ? amountKobo : 0));
 
   useEffect(() => {
+    noteInstallMoment();
     chime();
     navigator.vibrate?.(200);
     if (reducedMotion()) return;

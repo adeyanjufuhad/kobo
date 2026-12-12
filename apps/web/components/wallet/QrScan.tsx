@@ -6,16 +6,46 @@ import { DEV_TOOLS } from "./devtools";
 
 declare global {
   interface Window {
-    /** e2e only (TESTING.md §6): feed a scanned text without a camera. */
+    /** Tests and demo builds only (TESTING.md §6): feed a scanned text without a camera. */
     __koboTestScan?: (text: string) => void;
   }
 }
 
+/** The Shape Detection API isn't in TypeScript's DOM types yet. */
+interface DetectedBarcode {
+  rawValue: string;
+}
+interface BarcodeDetectorLike {
+  detect(source: HTMLVideoElement): Promise<DetectedBarcode[]>;
+}
+interface BarcodeDetectorClass {
+  new (options: { formats: string[] }): BarcodeDetectorLike;
+  getSupportedFormats(): Promise<string[]>;
+}
+
 type CameraState = "starting" | "on" | "denied" | "none";
+
+const SCAN_EVERY_MS = 125; // 8 reads a second (TASK-05 §5)
+const SAME_CODE_MS = 2500;
+
+/** The native QR reader (Android Chrome), or null where it's missing (iPhone, desktop). */
+async function nativeDetector(): Promise<BarcodeDetectorLike | null> {
+  const Detector = (window as unknown as { BarcodeDetector?: BarcodeDetectorClass })
+    .BarcodeDetector;
+  if (!Detector) return null;
+  try {
+    const formats = await Detector.getSupportedFormats();
+    return formats.includes("qr_code") ? new Detector({ formats: ["qr_code"] }) : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Full-width camera that reads QR codes, with a typed fallback that always exists
  * (DESIGN.md §10). Calls onScan for each new code it reads; the page decides what to do.
+ * Reads with BarcodeDetector where the phone has it, else zxing; the camera is released
+ * when the screen closes or the app goes to the background.
  */
 export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint: string }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -30,8 +60,10 @@ export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint:
     onScanRef.current = onScan;
   });
 
+  // `next build` always sets NODE_ENV to production, so the e2e hook follows DEV_TOOLS instead:
+  // on in tests and NEXT_PUBLIC_DEMO=1 builds, never on the real site.
   useEffect(() => {
-    if (process.env.NODE_ENV === "test") {
+    if (DEV_TOOLS) {
       window.__koboTestScan = (text) => onScanRef.current(text);
       return () => {
         delete window.__koboTestScan;
@@ -40,46 +72,115 @@ export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint:
   }, []);
 
   useEffect(() => {
-    let stopped = false;
-    let stop: (() => void) | undefined;
-    let last = "";
-    let lastAt = 0;
-
-    if (!navigator.mediaDevices?.getUserMedia || !video.current) {
+    const el = video.current;
+    if (!navigator.mediaDevices?.getUserMedia || !el) {
       setCamera("none");
       return;
     }
-    void (async () => {
+    let closed = false;
+    let run = 0; // bumps on every stop, so a slow start can tell it was cancelled
+    let stream: MediaStream | null = null;
+    let timer = 0;
+    let stopZxing: (() => void) | undefined;
+    let last = "";
+    let lastAt = 0;
+
+    const read = (text: string) => {
+      const now = Date.now();
+      if (text === last && now - lastAt < SAME_CODE_MS) return;
+      last = text;
+      lastAt = now;
+      onScanRef.current(text);
+    };
+
+    const stop = () => {
+      run++;
+      window.clearTimeout(timer);
+      stopZxing?.();
+      stopZxing = undefined;
+      stream?.getTracks().forEach((track) => track.stop());
+      stream = null;
+      el.srcObject = null;
+      setTorch(null);
+      setTorchOn(false);
+    };
+
+    const start = async () => {
+      const mine = ++run;
+      setCamera("starting");
       try {
-        const { BrowserQRCodeReader } = await import("@zxing/browser");
-        const reader = new BrowserQRCodeReader();
-        const controls = await reader.decodeFromConstraints(
-          { video: { facingMode: "environment" } },
-          video.current!,
-          (result) => {
-            if (!result) return;
-            const text = result.getText();
-            const now = Date.now();
-            if (text === last && now - lastAt < 2500) return;
-            last = text;
-            lastAt = now;
-            onScanRef.current(text);
-          },
-        );
-        if (stopped) return controls.stop();
-        stop = () => controls.stop();
-        if (controls.switchTorch) setTorch(() => controls.switchTorch!);
+        const media = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+        });
+        if (mine !== run) {
+          media.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        stream = media;
+        el.srcObject = media;
+        await el.play().catch(() => undefined);
+
+        const track = media.getVideoTracks()[0];
+        const caps = track?.getCapabilities?.() as
+          (MediaTrackCapabilities & { torch?: boolean }) | undefined;
+        if (track && caps?.torch) {
+          setTorch(
+            () => (on: boolean) =>
+              track.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }),
+          );
+        }
         setCamera("on");
+
+        const detector = await nativeDetector();
+        if (mine !== run) return;
+        if (detector) {
+          const tick = async () => {
+            if (mine !== run) return;
+            if (el.readyState >= el.HAVE_CURRENT_DATA) {
+              try {
+                const [code] = await detector.detect(el);
+                if (code?.rawValue && mine === run) read(code.rawValue);
+              } catch {
+                // a frame it couldn't read; try the next one
+              }
+            }
+            if (mine === run) timer = window.setTimeout(() => void tick(), SCAN_EVERY_MS);
+          };
+          void tick();
+        } else {
+          const { BrowserQRCodeReader } = await import("@zxing/browser");
+          if (mine !== run) return;
+          const reader = new BrowserQRCodeReader(undefined, {
+            delayBetweenScanAttempts: SCAN_EVERY_MS,
+            delayBetweenScanSuccess: SCAN_EVERY_MS,
+          });
+          const controls = await reader.decodeFromVideoElement(el, (result) => {
+            if (result && mine === run) read(result.getText());
+          });
+          if (mine !== run) controls.stop();
+          else stopZxing = () => controls.stop();
+        }
       } catch (err) {
-        if (stopped) return;
+        if (mine !== run) return;
         const name = err instanceof Error ? err.name : "";
         console.warn("[scan] camera didn't start", err);
         setCamera(name === "NotAllowedError" || name === "SecurityError" ? "denied" : "none");
       }
-    })();
+    };
+
+    // Give the camera back when the phone locks or another app opens; take it again on return.
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else if (!closed && !stream) void start();
+    };
+
+    void start();
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      stopped = true;
-      stop?.();
+      closed = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      stop();
     };
   }, []);
 

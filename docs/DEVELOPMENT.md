@@ -94,6 +94,16 @@ No branch lives more than two days. Merge something every day.
 5. Student: Pay → **Paste code** (dev builds only) instead of the camera.
 6. Turn the network back on in one profile and watch it sync.
 
+Build with `NEXT_PUBLIC_DEMO=1` to get **Copy** / **Paste code**, the `window.__koboTestScan` e2e hook and `/dev/cheat` in a production build; without it none of them ship.
+
+Serwist setup notes (Next.js 16, `@serwist/next` 9, webpack build):
+
+- `next.config.ts` adds every `app/app/**/page.tsx` route, `/`, the metadata files and every file in `public/` to the precache. Serwist's own public glob didn't pick up `public/` here.
+- `reloadOnOnline` is off: Serwist's default reloads the page when the signal returns, which would wipe a QR mid-payment.
+- `skipWaiting` is off: a new worker waits until the person taps **Reload** in `UpdateToast`, which is hidden while a QR is on screen.
+- `/dev/cheat` is `app/dev/cheat/page.demo.tsx`; `pageExtensions` only includes `demo.tsx` when `NEXT_PUBLIC_DEMO=1`.
+- To check offline for real: load `/app` once, stop `next start`, then open `/app` in a new tab.
+
 On real phones, use the Vercel preview URL (the camera needs HTTPS). For a local build on a phone, `pnpm dlx localtunnel --port 3000` or Chrome's USB port forwarding (`chrome://inspect`).
 
 ## 7. Windows notes

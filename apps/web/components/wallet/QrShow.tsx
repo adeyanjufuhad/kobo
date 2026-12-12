@@ -1,8 +1,9 @@
 "use client";
 import { formatKobo } from "@kobo/shared/money";
 import { create } from "qrcode";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DEV_TOOLS } from "./devtools";
+import { useHoldUpdates } from "./UpdateToast";
 
 const QUIET = 4;
 
@@ -26,7 +27,64 @@ function qrPath(text: string): { size: number; d: string } {
   return { size: n + QUIET * 2, d };
 }
 
-/** A QR in a white card, ≥ 280px, quiet zone of 4 modules, amount and name under it. */
+const BRIGHTNESS_HINT = "kobo-brightness-hint";
+
+interface WakeLock {
+  release: () => Promise<void>;
+}
+
+/** Keep the screen on while the QR shows; the lock drops when the app is hidden, so take it again. */
+function useWakeLock(): void {
+  useEffect(() => {
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<WakeLock> };
+    };
+    if (!nav.wakeLock) return;
+    let lock: WakeLock | undefined;
+    let done = false;
+    const take = () => {
+      if (done || document.visibilityState !== "visible") return;
+      nav.wakeLock
+        ?.request("screen")
+        .then((l) => {
+          if (done) void l.release().catch(() => undefined);
+          else lock = l;
+        })
+        .catch(() => undefined);
+    };
+    take();
+    document.addEventListener("visibilitychange", take);
+    return () => {
+      done = true;
+      document.removeEventListener("visibilitychange", take);
+      void lock?.release().catch(() => undefined);
+    };
+  }, []);
+}
+
+/** "Turn your brightness up", the first time this phone shows a QR. */
+function useBrightnessHint(): boolean {
+  const [show] = useState(() => {
+    try {
+      return localStorage.getItem(BRIGHTNESS_HINT) !== "1";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(BRIGHTNESS_HINT, "1");
+    } catch {
+      // storage blocked: the hint shows again, which is harmless
+    }
+  }, []);
+  return show;
+}
+
+/**
+ * A QR in a white card that fills the width up to 360px, quiet zone of 4 modules, amount and
+ * name under it. While it shows, the screen stays on and app updates wait (TASK-05 §5).
+ */
 export function QrShow({
   text,
   amountKobo,
@@ -40,6 +98,9 @@ export function QrShow({
 }) {
   const { size, d } = useMemo(() => qrPath(text), [text]);
   const [copied, setCopied] = useState(false);
+  const brightnessHint = useBrightnessHint();
+  useWakeLock();
+  useHoldUpdates();
 
   return (
     <figure className="w-qr" data-qr={text}>
@@ -61,6 +122,7 @@ export function QrShow({
           {name && <span className="w-qr-name">{name}</span>}
         </figcaption>
       )}
+      {brightnessHint && <p className="w-qr-hint">Turn your brightness up so it scans fast.</p>}
       {DEV_TOOLS && (
         <button
           type="button"

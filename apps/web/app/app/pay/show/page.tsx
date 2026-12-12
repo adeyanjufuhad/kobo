@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "../../../../components/ui/Button";
+import { noteInstallMoment } from "../../../../components/wallet/InstallPrompt";
 import { QrShow } from "../../../../components/wallet/QrShow";
 import { TopBar } from "../../../../components/wallet/TopBar";
 import * as store from "../../../../lib/store";
@@ -34,18 +35,10 @@ export default function PayShow() {
     if (shown === null) router.replace("/app");
   }, [shown, router]);
 
-  // Keep the screen on while the vendor scans (the closest thing browsers allow to brightness).
+  // A payment was made: Kobo has earned the install offer (TASK-05 §4).
   useEffect(() => {
-    let lock: { release: () => Promise<void> } | undefined;
-    const nav = navigator as Navigator & {
-      wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> };
-    };
-    nav.wakeLock
-      ?.request("screen")
-      .then((l) => (lock = l))
-      .catch(() => undefined);
-    return () => void lock?.release().catch(() => undefined);
-  }, []);
+    if (shown) noteInstallMoment();
+  }, [shown]);
 
   if (!shown) return <main className="w-page" aria-busy="true" />;
 
