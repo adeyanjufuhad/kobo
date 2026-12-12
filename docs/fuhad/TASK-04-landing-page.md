@@ -78,7 +78,7 @@ Before each PR, run every visible string through the humanizer checks in DESIGN.
 - [x] The live landing ported into the monorepo in one PR (see the decision above)
 - [x] Lighthouse scores above, pasted in the final PR. PageSpeed mobile on kobo-vert.vercel.app after #5 (11 Dec): Performance 91, Accessibility 100, Best Practices 100, SEO 100 (FCP 1.1 s, LCP 3.2 s, TBT 90 ms, CLS 0, SI 3.8 s). It was 67 after the port. Desktop scores 59 (TBT 3.4 s); not a TASK-04 target, worth a look.
 - [x] Looks right at 360px, 768px and 1280px (screenshots in each PR; [docs/screens](../screens/))
-- [ ] Loads offline after the first visit (after TASK-05's precache)
+- [x] Loads offline after the first visit (after TASK-05's precache): `/` is precached and served network-first with a 3 s timeout; `apps/web/e2e/offline-shell.spec.ts` opens it from the service worker with the server gone (#9)
 - [ ] Sharing the link in WhatsApp shows the image and title (1200×630 `opengraph-image` and the Open Graph and Twitter tags are in place; check in WhatsApp after deploy)
 - [x] No font other than Satoshi/JetBrains Mono (plus the agreed Instrument Serif line), no icon other than Hugeicons, no hard-coded colours (exceptions listed in DESIGN.md §2)
 - [x] `pnpm check` green; README status + CHANGELOG updated
