@@ -1,14 +1,14 @@
 // Auth business logic: registration, login, PIN hashing/lockout, freezing, devices, bank details.
 // Only this module touches `users` and `devices` (ARCHITECTURE.md §3).
-import { fromHex, publicKeyFromPrivate, toHex } from "@kobo/engine";
+import { fromHex } from "@kobo/engine";
 import { isValidPin, type RegisterRequest, type Role, type User } from "@kobo/shared/api";
 import { normalisePhone } from "@kobo/shared/phone";
 import bcrypt from "bcryptjs";
 import { and, eq, isNull } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { getDb, type DbOrTx } from "../../db/client";
-import { env } from "../../lib/env";
 import { ApiError } from "../../lib/errors";
+import { issuerPublicKeyHex } from "../../lib/issuer";
 import { signToken } from "./jwt";
 import { devices, users, type UserRow } from "./schema";
 
@@ -84,21 +84,9 @@ function isUniqueViolation(err: unknown): boolean {
 
 // Issuer key ---------------------------------------------------------------------------------
 
-let cachedIssuerKey: { privHex: string; pubHex: string } | undefined;
-
+/** The issuer public key, hex. Loaded by lib/issuer.ts (TASK-04), which signs allowances too. */
 export function getIssuerPublicKeyHex(): string {
-  const raw = (process.env.ISSUER_PRIVATE_KEY || env.ISSUER_PRIVATE_KEY || "").trim();
-  if (!/^[0-9a-fA-F]{64}$/.test(raw)) {
-    console.error("[auth] ISSUER_PRIVATE_KEY is missing or invalid");
-    throw new ApiError("unavailable", 503);
-  }
-  const normalized = raw.toLowerCase();
-  if (cachedIssuerKey?.privHex === normalized) {
-    return cachedIssuerKey.pubHex;
-  }
-  const pubHex = toHex(publicKeyFromPrivate(fromHex(normalized)));
-  cachedIssuerKey = { privHex: normalized, pubHex };
-  return pubHex;
+  return issuerPublicKeyHex();
 }
 
 // Registration and login ---------------------------------------------------------------------
