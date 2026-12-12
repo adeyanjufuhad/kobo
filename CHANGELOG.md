@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Sat 12 December 2026
 
+- TASK-04 (Fuhad): landing loads offline after the first visit (precached by TASK-05); box ticked in the task file. #11
 - TASK-05 (Fuhad): offline polish: every page and image precached, /api never cached, no surprise reloads, install offer and update toast, faster QR scanning with torch and wake lock, demo-only /dev/cheat, Playwright offline e2e. #9
 - TASK-01 (David): auth and database foundation: users and devices schema + Drizzle migration, HS256 JWT, argon2id/bcryptjs PIN hashing with 5-try lockout, auth/role/frozen/rate-limit middlewares, register/login/me/devices/issuer-key endpoints, shared auth schemas, and Postgres test harness (`withTestTx`, fixtures). #8
 
