@@ -120,25 +120,27 @@ Docs: <https://developer.novacpayment.com>. Full page list for agents: <https://
 
 Do not guess (AGENTS.md §6). When you confirm a value from the docs or a test-mode response, write it here in the same PR.
 
+Filled on Mon 14 Dec from Novac's developer docs (TASK-03, built by Fuhad). No row has been checked with a real test-mode call yet; the fixtures in `payments/fixtures/` copy the docs' examples with fake values.
+
 | Thing | Confirmed value | Source (doc page or test response) |
 |---|---|---|
-| Base URL (test) | | |
-| Auth header format | | |
-| Create virtual account: request body | | |
-| Create virtual account: response fields (account number, bank, name, reference) | | |
-| Virtual account bank list: endpoint and `currency` param | | |
-| Webhook: event name for a funded virtual account | | |
-| Webhook: event name(s) for payout success and failure | | |
-| Webhook: signature header and algorithm | | |
-| Webhook: field to use as our idempotency key | | |
-| Verify/lookup a transaction after a webhook (if any) | | |
-| Payout banks: endpoint | | |
-| Account name lookup before payout (if any) | | |
-| Initiate transfer: body (docs mention currency, amount, bank code, account number, narration) | | |
-| Initiate transfer: our reference field | | |
-| Transfer: status values; how to fetch final status | | |
-| Amount unit in requests and responses (kobo or naira) | | |
-| Test-mode way to simulate a funding | | |
+| Base URL (test) | `https://api.novacpayment.com` for test and live; the key decides which | [Environment](https://developer.novacpayment.com/docs/api-basics/environment.md) |
+| Auth header format | `Authorization: Bearer <secret key>` (server side; public keys are for checkout only). The docs show both `Bearer <key>` and a bare key; Bearer is what we send. Not yet tried with a real call | [API keys](https://developer.novacpayment.com/docs/getting-started/obtain-api-keys.md), [Verify transaction](https://developer.novacpayment.com/docs/accept-payment/manage-payment/verify-transaction.md) |
+| Create virtual account: request body | `POST /api/v1/virtual-account` with `reference`, `accountType: "reserved"` (permanent), `accountName`, `firstName`, `lastName`; also `amount`, `bankCode`, `customerEmail`, `expiryInMinutes` (none required). We send no phone or email (SEC-2) | [Create virtual account](https://developer.novacpayment.com/api-reference/virtual-account/create-virtual-account.md) |
+| Create virtual account: response fields (account number, bank, name, reference) | `{ status, message, data: { accountNumber, accountName, bankCode, bankName, accountType, accountStatus, reference, … } }`. Fetch again: `GET /api/v1/virtual-account/{reference}` | [Dedicated VA](https://developer.novacpayment.com/docs/accounts/create-virtual-account.md), [By reference](https://developer.novacpayment.com/api-reference/virtual-account/retrieve-virtual-account-by-account-number.md) |
+| Virtual account bank list: endpoint and `currency` param | `GET /api/v1/virtual-accounts/bank-list?currency=NGN` → `data: [{ bankCode, bankName }]`. Not used: Novac picks the bank | [Bank list](https://developer.novacpayment.com/api-reference/virtual-account/bank-list.md) |
+| Webhook: event name for a funded virtual account | No event name of its own. A collection arrives as `{ notify: "transaction" | "wallet_funding" | "banktransfer", notifyType: "successful" | …, data: { transactionReference, amount, transferDetail: { accountNumber, … } } }`; we treat a successful one with `transferDetail.accountNumber` as a funded account. Which `notify` a virtual account sends isn't documented; parseWebhook accepts all three | [Webhooks](https://developer.novacpayment.com/docs/api-basics/webhooks.md) |
+| Webhook: event name(s) for payout success and failure | `notify: "payout"` with `notifyType: "successful"` → transfer_succeeded; `"failed"` or `"reversed"` → transfer_failed. Reference in `data.reference` | [Webhooks](https://developer.novacpayment.com/docs/api-basics/webhooks.md) |
+| Webhook: signature header and algorithm | **Not available**: Novac signs nothing. It documents one source IP, `18.233.137.110`. We check that IP, or, if `NOVAC_WEBHOOK_SECRET` is set, a `?key=` in the webhook URL (constant-time, SEC-4). Money is credited only after `fetchTransaction` confirms it with Novac (MONEY-4) | [Webhooks](https://developer.novacpayment.com/docs/api-basics/webhooks.md) |
+| Webhook: field to use as our idempotency key | Not named by Novac. We use `virtual_account_funded:<data.transactionReference>` and `transfer_*:<data.reference>`; the top-up journal is also unique on `(topup, transactionReference)`. Novac retries 3 times, 5 s apart, until it gets a 200 | [Webhooks](https://developer.novacpayment.com/docs/api-basics/webhooks.md) |
+| Verify/lookup a transaction after a webhook (if any) | `GET /api/v1/transaction/{transactionReference}/verify` → `data: { status, transactionReference, amount, currency, transferDetail, … }`, status ∈ pending, verification_pending, successful, failed, abandoned, reversed. Whether it works for virtual-account collections is not yet confirmed by a real call | [Verify](https://developer.novacpayment.com/api-reference/transaction/transaction-verify-ref.md) |
+| Payout banks: endpoint | `GET /api/v1/banks/NG` → `{ success, data: [{ bank_name, bank_code }] }` | [Payout banks](https://developer.novacpayment.com/api-reference/payouts/retrieve-payout-banks.md) |
+| Account name lookup before payout (if any) | `POST /api/v1/banks/account/verify` with `{ bank_code, account_number, currency: "NGN" }` → `{ success, data: "<account name>" }` | [Verify account](https://developer.novacpayment.com/api-reference/payouts/verify-bank-account.md) |
+| Initiate transfer: body (docs mention currency, amount, bank code, account number, narration) | `POST /api/v1/transfers` with `{ reference, amount, bankCode, accountNumber, currency: "NGN", narration }` (all required; `bankName`, `accountName`, `metaData` optional) → `data.status: "pending"` | [Initiate transfer](https://developer.novacpayment.com/api-reference/payouts/initiate-transfer.md) |
+| Initiate transfer: our reference field | `reference`, 10 to 50 characters | [Initiate transfer](https://developer.novacpayment.com/api-reference/payouts/initiate-transfer.md) |
+| Transfer: status values; how to fetch final status | `GET /api/v1/transfers/{reference}`; status ∈ `pending`, `successful`, `failed` (webhook adds `reversed`, which we treat as failed). Live payouts need our server IP whitelisted by Novac support | [Transfer status](https://developer.novacpayment.com/api-reference/payouts/retrieve-bank-transaction.md), [Make payout](https://developer.novacpayment.com/docs/make-payment/make-payout.md) |
+| Amount unit in requests and responses (kobo or naira) | **Naira**, as a decimal number (examples: `amount: 300`, `"500.00"`, `10.5`). novac.ts converts with `toKobo`/`toNaira`; nothing else sees naira (MONEY-5) | [Webhooks](https://developer.novacpayment.com/docs/api-basics/webhooks.md), [Verify](https://developer.novacpayment.com/docs/accept-payment/manage-payment/verify-transaction.md) |
+| Test-mode way to simulate a funding | **Not documented.** No simulate endpoint or dashboard button in the docs; test cards only. To check with Novac support | [Testing](https://developer.novacpayment.com/docs/api-basics/testing.md) |
 
 ### 3.2 The client: `payments/novac.ts`
 
@@ -153,7 +155,7 @@ The only file that calls Novac. Every function:
 ```ts
 createVirtualAccount(user: { id: string; name: string; phone: string }): Promise<VirtualAccount>
 getVirtualAccount(reference: string): Promise<VirtualAccount>
-verifyWebhook(rawBody: string, headers: Headers): boolean
+verifyWebhook(rawBody: string, headers: Headers, url?: string): boolean   // url carries ?key= when NOVAC_WEBHOOK_SECRET is set
 parseWebhook(rawBody: string): NovacEvent | null          // our own shape
 fetchTransaction(reference: string): Promise<NovacTransaction | null>   // if Novac supports it
 listPayoutBanks(): Promise<{ code: string; name: string }[]>
@@ -169,7 +171,7 @@ getTransfer(reference: string): Promise<{ status: "pending" | "succeeded" | "fai
 `POST /v1/webhooks/novac`, public, no JWT.
 
 1. Read the **raw** body (`await c.req.text()`), before any JSON parsing.
-2. `verifyWebhook` → if false: `401`, store nothing, log `novac_webhook_bad_signature` with no body.
+2. `verifyWebhook` → if false: `401`, store nothing, log `novac_webhook_bad_signature` with no body. Novac signs nothing (§3.1), so this checks the `?key=` secret or Novac's IP.
 3. `parseWebhook`, then insert into `novac_events (event_key, type, payload, received_at)` with `on conflict (event_key) do nothing`. If it already existed and was processed, return `200` immediately.
 4. Process by type in a transaction:
    - `virtual_account_funded`: find the virtual account → user; if Novac lets us, `fetchTransaction` and use its amount and status (MONEY-4); `postJournal('topup', reference, …)`.
