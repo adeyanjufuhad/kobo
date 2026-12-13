@@ -48,6 +48,7 @@ writeFileSync(
       crons: [
         { path: "/v1/cron/release-allowances", schedule: "0 2 * * *" },
         { path: "/v1/cron/cleanup", schedule: "30 2 * * *" },
+        { path: "/v1/cron/retry-fraud-reviews", schedule: "*/15 * * * *" },
       ],
     },
     null,
