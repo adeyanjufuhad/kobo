@@ -96,7 +96,7 @@ Exactly as API.md "Auth and devices": `POST /v1/auth/register`, `POST /v1/auth/l
 - [x] Test DB helpers work for others (`withTestTx`, `createUser`, `authHeader`)
 - [x] No PIN, JWT or phone number in logs (SEC-2): checked by reading the log output of the tests
 - [x] `pnpm check` green; README status + CHANGELOG updated
-- [ ] Fuhad told the auth endpoints are live on the preview URL
+- [x] Fuhad told the auth endpoints are live on the preview URL (live on production since 13 Dec: login checked against Neon)
 
 ## Don't
 
