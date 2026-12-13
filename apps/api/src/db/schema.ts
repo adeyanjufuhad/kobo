@@ -4,3 +4,5 @@ export * from "../modules/ledger/schema";
 export * from "../modules/allowances/schema";
 export * from "../modules/settlement/schema";
 export * from "../modules/bot/schema";
+export * from "../modules/ai/schema";
+export * from "../modules/fraud/schema";

@@ -208,3 +208,99 @@ export const PaymentStatus = z.object({
   at: z.string(),
 });
 export type PaymentStatus = z.infer<typeof PaymentStatus>;
+
+// Admin: fraud cases (API.md "Admin", AI_LAYER.md §5) -----------------------
+
+export const FraudKind = z.enum(["double_spend", "overspend", "after_close"]);
+export type FraudKind = z.infer<typeof FraudKind>;
+export const SuggestedAction = z.enum(["keep_frozen", "unfreeze_with_warning", "needs_human"]);
+export type SuggestedAction = z.infer<typeof SuggestedAction>;
+export const Confidence = z.enum(["low", "medium", "high"]);
+export type Confidence = z.infer<typeof Confidence>;
+export const FraudResolution = z.enum(["unfreeze", "keep_frozen"]);
+export type FraudResolution = z.infer<typeof FraudResolution>;
+
+/** One of the two conflicting payments, decoded from its signed token. */
+export const EvidencePayment = z.object({
+  seq: z.number().int(),
+  amountKobo: z.number().int(),
+  cumulativeKobo: z.number().int(),
+  vendorName: z.string(),
+  /** When the payer's phone signed it (ISO). */
+  at: z.string(),
+  /** True for the token that settled first; the other one is the conflict. */
+  settledFirst: z.boolean(),
+});
+export type EvidencePayment = z.infer<typeof EvidencePayment>;
+
+/** Gathered in code (AI_LAYER.md §5.2). No phone or matric numbers, no token text (SEC-2). */
+export const FraudEvidence = z.object({
+  kind: FraudKind,
+  payments: z.array(EvidencePayment),
+  allowance: z.object({
+    amountKobo: z.number().int(),
+    maxPaymentKobo: z.number().int(),
+    issuedAt: z.string(),
+    expiresAt: z.string(),
+    closedAt: z.string().nullable(),
+    closingSeq: z.number().int().nullable(),
+    deviceAgeDays: z.number().nullable(),
+  }),
+  cover: z.object({ fromWalletKobo: z.number().int(), fromLossKobo: z.number().int() }),
+  payer: z.object({
+    role: Role,
+    accountAgeDays: z.number(),
+    devices: z.number().int(),
+    pastCases: z.number().int(),
+    recent: z.array(z.object({ kind: z.string(), amountKobo: z.number().int(), at: z.string() })),
+  }),
+  hints: z.object({
+    sameDeviceKey: z.boolean(),
+    secondsBetweenTokens: z.number(),
+    differentVendors: z.boolean(),
+    sameRequest: z.boolean(),
+  }),
+});
+export type FraudEvidence = z.infer<typeof FraudEvidence>;
+
+export const FraudCaseSummary = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  payerName: z.string(),
+  kind: FraudKind,
+  /** The gap Kobo had to cover: from the payer's wallet plus fraud_loss. */
+  atStakeKobo: z.number().int(),
+  suggestedAction: SuggestedAction.nullable(),
+  confidence: Confidence.nullable(),
+  status: z.enum(["open", "resolved"]),
+});
+export type FraudCaseSummary = z.infer<typeof FraudCaseSummary>;
+
+export const FraudCase = FraudCaseSummary.extend({
+  payer: z.object({ id: z.string(), name: z.string(), frozen: z.boolean() }),
+  /** Null until the review agent has answered. */
+  summary: z.string().nullable(),
+  messageToUser: z.string().nullable(),
+  likelyInnocentReason: z.string().nullable(),
+  reviewAttempts: z.number().int(),
+  evidence: FraudEvidence,
+  resolution: FraudResolution.nullable(),
+  resolutionNote: z.string().nullable(),
+  resolvedByName: z.string().nullable(),
+  resolvedAt: z.string().nullable(),
+});
+export type FraudCase = z.infer<typeof FraudCase>;
+
+// GET /v1/admin/fraud-cases?status=open|resolved
+export const FraudCasesResponse = z.object({ items: z.array(FraudCaseSummary) });
+export type FraudCasesResponse = z.infer<typeof FraudCasesResponse>;
+
+// GET /v1/admin/fraud-cases/:id and POST /v1/admin/fraud-cases/:id/resolve
+export const FraudCaseResponse = z.object({ case: FraudCase });
+export type FraudCaseResponse = z.infer<typeof FraudCaseResponse>;
+
+export const ResolveFraudCaseRequest = z.object({
+  action: FraudResolution,
+  note: z.string().trim().min(5).max(500),
+});
+export type ResolveFraudCaseRequest = z.infer<typeof ResolveFraudCaseRequest>;

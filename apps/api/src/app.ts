@@ -6,6 +6,7 @@ import type { AppEnv } from "./lib/hono-env";
 import { allowanceRoutes } from "./modules/allowances";
 import { authRoutes } from "./modules/auth";
 import { botRoutes } from "./modules/bot";
+import { fraudRoutes } from "./modules/fraud/routes";
 import { settlementRoutes } from "./modules/settlement";
 
 export function buildApp() {
@@ -22,6 +23,7 @@ export function buildApp() {
   app.route("/", allowanceRoutes);
   app.route("/", settlementRoutes);
   app.route("/", botRoutes);
+  app.route("/", fraudRoutes);
 
   return app;
 }

@@ -1,0 +1,258 @@
+/*
+ * Admin styles (S20 to S22). Prefix adm- (UI-11); components keep their ui- styles from
+ * wallet.css. Tokens only (UI-6). Wider than the wallet: admins read these on a laptop.
+ */
+.adm-shell,
+.adm-page {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+.adm-shell {
+  min-height: 100dvh;
+}
+.adm-shell *,
+.adm-page *,
+.adm-shell *::before,
+.adm-shell *::after {
+  box-sizing: border-box;
+}
+
+.adm-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--white);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.adm-brand {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.adm-nav {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  overflow-x: auto;
+}
+.adm-nav-link {
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 700;
+  font-size: 14.5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.adm-nav-link[aria-current="page"] {
+  background: var(--green-50);
+  color: var(--green-800);
+}
+.adm-who {
+  color: var(--ink-mute);
+  font-size: 14px;
+}
+
+.adm-page {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.adm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.adm-h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.adm-h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.adm-muted {
+  margin: 0;
+  color: var(--ink-mute);
+  font-size: 14.5px;
+}
+.adm-fine {
+  margin: 8px 0 0;
+  color: var(--ink-mute);
+  font-size: 13px;
+}
+.adm-link {
+  color: var(--green-700);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.adm-back {
+  font-size: 14.5px;
+}
+.adm-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.adm-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.adm-section p {
+  margin: 0 0 8px;
+}
+.adm-summary {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.adm-denied {
+  max-width: 480px;
+}
+
+.adm-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.adm-tab {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adm-tab[aria-selected="true"] {
+  background: var(--green-700);
+  color: var(--white);
+}
+.adm-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.adm-table-card {
+  padding: 0;
+  overflow-x: auto;
+}
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.adm-table th,
+.adm-table td {
+  padding: 12px 16px;
+  text-align: left;
+  vertical-align: top;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+  white-space: nowrap;
+}
+.adm-table th {
+  color: var(--ink-mute);
+  font-weight: 700;
+  font-size: 13px;
+}
+.adm-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.adm-table th.adm-num,
+.adm-table td.adm-num {
+  text-align: right;
+}
+
+.adm-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.adm-payment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.adm-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 15px;
+}
+.adm-dl dt {
+  color: var(--ink-mute);
+}
+.adm-dl dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-activity,
+.adm-problems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14.5px;
+}
+.adm-activity li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 16px;
+  padding: 8px 0;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+}
+.adm-problems li {
+  padding: 8px 0;
+  color: var(--danger);
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+}
+
+.adm-decide .w-field {
+  margin-bottom: 12px;
+}
+.adm-note {
+  min-height: 96px;
+  padding: 12px 16px;
+  resize: vertical;
+}
+
+@media (max-width: 560px) {
+  .adm-bar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .adm-who {
+    display: none;
+  }
+  .adm-activity li {
+    grid-template-columns: 1fr auto;
+  }
+  .adm-activity li > :last-child {
+    grid-column: 1 / -1;
+  }
+}

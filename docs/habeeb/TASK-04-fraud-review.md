@@ -82,9 +82,9 @@ Pages (SCREENS.md S20–S22), all `"use client"`, using Fuhad's `lib/api.ts` and
 ## Done means
 
 - [ ] Staged double spend (DEMO.md §4) on the preview: case appears, summary arrives within a minute, payer gets the Telegram message
-- [ ] Admin can resolve; only admins can see the pages or call the API
-- [ ] Model output never changes money or the freeze by itself (grep: no `unfreezeUser` outside `resolve`)
-- [ ] `pnpm check` green; README status + CHANGELOG updated
+- [x] Admin can resolve; only admins can see the pages or call the API
+- [x] Model output never changes money or the freeze by itself (grep: no `unfreezeUser` outside `resolve`)
+- [x] `pnpm check` green; README status + CHANGELOG updated
 
 ## Don't
 

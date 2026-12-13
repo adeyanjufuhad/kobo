@@ -3,6 +3,7 @@
 //
 // Schemas follow docs/API.md. They live here until David's tasks export
 // <Name>Request/<Name>Response from @kobo/shared/api; then this file imports those instead.
+import { FraudCaseResponse, FraudCasesResponse, type FraudResolution } from "@kobo/shared/api";
 import { ERROR_CODES, type ErrorCode } from "@kobo/shared/errors";
 import { z } from "zod";
 import { reportNetwork } from "./online";
@@ -242,6 +243,10 @@ export async function call<T>(
   return parsed.data;
 }
 
+// GET /v1/admin/ledger-check; moves to @kobo/shared/api with David's ledger PR (#17).
+const LedgerCheck = z.object({ ok: z.boolean(), problems: z.array(z.string()) });
+export type LedgerCheck = z.infer<typeof LedgerCheck>;
+
 // Endpoints (API.md §3) --------------------------------------------------------
 
 export interface RegisterInput {
@@ -292,4 +297,16 @@ export const api = {
 
   linkCode: () => call("POST", "/bot/link-code", { schema: LinkCode }),
   unlinkTelegram: () => call<void>("DELETE", "/bot/link"),
+
+  // Admin (SEC-5: the API checks the role; the pages only hide themselves).
+  fraudCases: (status: "open" | "resolved") =>
+    call("GET", `/admin/fraud-cases?status=${status}`, { schema: FraudCasesResponse }),
+  fraudCase: (id: string) =>
+    call("GET", `/admin/fraud-cases/${encodeURIComponent(id)}`, { schema: FraudCaseResponse }),
+  resolveFraudCase: (id: string, action: FraudResolution, note: string) =>
+    call("POST", `/admin/fraud-cases/${encodeURIComponent(id)}/resolve`, {
+      body: { action, note },
+      schema: FraudCaseResponse,
+    }),
+  ledgerCheck: () => call("GET", "/admin/ledger-check", { schema: LedgerCheck }),
 };

@@ -18,6 +18,7 @@ export type { RequestInput } from "./request";
 
 // payment (payer)
 export { newPayerState, createPaymentToken } from "./payment";
+export { decodeToken } from "./token";
 
 // verify (vendor and server)
 export { verifyPaymentToken } from "./verify";
