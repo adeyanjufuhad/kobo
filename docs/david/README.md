@@ -8,7 +8,7 @@ You own the money side of the API: auth, the ledger, Novac top-ups, allowances a
 |---|---|---|---|---|---|
 | 01 | [Database, accounts and auth](TASK-01-db-and-auth.md) | L | F-01, Neon from H-01 | Wed 9 | Merged (#8) |
 | 02 | [The ledger](TASK-02-ledger.md) | L | D-01 | Thu 10 | Merged (#22) |
-| 03 | [Novac top-ups and webhooks](TASK-03-novac-topups.md) | L | D-02 | Fri 11 | In progress: **taken by Fuhad** (branch `fuhad/d03-novac-topups`). Don't start it. |
+| 03 | [Novac top-ups and webhooks](TASK-03-novac-topups.md) | L | D-02 | Fri 11 | Code merged (#27, **built by Fuhad**); a real test-mode top-up and the dashboard webhook are left. `novac.ts` and `test/fakes/novac.ts` are ready for D-05. |
 | 04 | [Allowances and settlement](TASK-04-allowances-settlement.md) | XL | D-02, F-02 | Sat 12 | In progress (code merged in #12 by Fuhad; Milestone B left) |
 | 05 | [Payouts and vendor endpoints](TASK-05-payouts.md) | M | D-03, D-04 | Sun 13 | **David: do this next.** Not started |
 
@@ -16,8 +16,8 @@ You own the money side of the API: auth, the ledger, Novac top-ups, allowances a
 
 To finish before Tuesday's demo, Fuhad has taken **D-03 (Novac top-ups)**. David (and David's agent): **start D-05 (payouts) now**; don't start D-03.
 
-- D-05 needs `payments/novac.ts`, which D-03 writes. Don't wait for it: code against the client contract in [PAYMENTS.md §3.2](../PAYMENTS.md) (`listPayoutBanks`, `resolveAccountName`, `initiateTransfer`, `getTransfer`) and mock it in tests (TEST-2). D-03 will ship those functions with exactly those signatures.
-- `apps/api/test/fakes/novac.ts` and the `onPayoutResult` hook in `payments/index.ts` come with D-03. Until then, mock `../payments` in your tests the way the fraud tests mock `../ai`.
+- D-05's Novac functions are in `payments/novac.ts` now (`listPayoutBanks`, `resolveAccountName`, `initiateTransfer`, `getTransfer`, exported from `payments/index.ts`), with the signatures in [PAYMENTS.md §3.2](../PAYMENTS.md). `git pull` and use them.
+- In tests use `novacFake` from `apps/api/test/fakes/novac.ts` (its header shows the `vi.mock` lines). Register your result handler with `onPayoutResult(handlePayoutResult)` from `payments/index.ts`; payout webhooks that arrive before that are stored as `no handler` and can be replayed.
 - The bot's Confirm button waits for `payouts.requestPayout`; `bot/data.ts` has the `TODO(D-05)` to swap in.
 
 Agree the `onFraudDetected` signature with Habeeb on day 1 (it's in D-04 and H-04).

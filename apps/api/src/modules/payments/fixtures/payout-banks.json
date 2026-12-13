@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "message": "Banks retrieved",
+  "currency": "NGN",
+  "data": [
+    {
+      "bank_name": "GTBank",
+      "bank_code": "058"
+    },
+    {
+      "bank_name": "Access Bank",
+      "bank_code": "044"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "status": true,
+  "message": "Transaction retrieved",
+  "data": {
+    "status": "successful",
+    "id": 4021,
+    "transactionReference": "NVC-TX-0001",
+    "amount": 3000,
+    "chargedAmount": 3000,
+    "currency": "NGN",
+    "transactionFee": 0,
+    "gatewayResponseCode": "00",
+    "gatewayResponseMessage": "Approved",
+    "domain": "test",
+    "channel": "bank_transfer",
+    "paymentDescriptor": "NOVAC",
+    "transactionType": "collection",
+    "transferDetail": {
+      "bankCode": "000000",
+      "bankName": "Test NOVAC VA",
+      "sessionId": "000000000000000000000000000001",
+      "accountNumber": "0830706484",
+      "originatorName": "TEST SENDER",
+      "creditAccountName": "Tolu Adebayo",
+      "originatorAccountNumber": "0000000001"
+    }
+  }
+}

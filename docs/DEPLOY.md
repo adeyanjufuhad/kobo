@@ -65,7 +65,12 @@ Migrations run from a GitHub Action on push to `main` (`.github/workflows/migrat
 
 ## 5. Webhooks
 
-**Novac:** in the Novac dashboard (test mode) set the webhook URL to `https://<kobo-api>/v1/webhooks/novac` and copy the secret into `NOVAC_WEBHOOK_SECRET`. David checks the exact dashboard steps and records them here.
+**Novac:** Novac doesn't sign webhooks (PAYMENTS.md §3.1), so we put our own secret in the URL.
+
+1. Make a long random secret, e.g. `openssl rand -hex 24`, and set it as `NOVAC_WEBHOOK_SECRET` on the kobo-api Vercel project. Redeploy.
+2. In the Novac dashboard (<https://app.novacpayment.com>) go to **Settings → API settings**. Test and live have separate webhook URLs; set the **test** one to `https://<kobo-api>/v1/webhooks/novac?key=<NOVAC_WEBHOOK_SECRET>`.
+3. Without `NOVAC_WEBHOOK_SECRET`, the API accepts webhooks only from Novac's documented IP, `18.233.137.110`.
+4. Either way, a top-up is credited only after `GET /api/v1/transaction/{ref}/verify` confirms it. A webhook that fails is stored with its error; an admin replays it with `POST /v1/admin/novac-events/:id/replay`.
 
 **Telegram:** after each production deploy that changes the bot URL (normally only once):
 

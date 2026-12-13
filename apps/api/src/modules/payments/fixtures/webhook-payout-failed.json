@@ -1,0 +1,21 @@
+{
+  "notify": "payout",
+  "notifyType": "failed",
+  "data": {
+    "id": 2,
+    "fee": "0.00",
+    "amount": "500.00",
+    "domain": "test",
+    "status": "failed",
+    "currency": "NGN",
+    "bank_code": "058",
+    "bank_name": "GTBank",
+    "narration": "Kobo cash-out",
+    "reference": "kobo-po-0000000002",
+    "created_at": "2026-12-14T09:00:00Z",
+    "updated_at": "2026-12-14T09:00:05Z",
+    "countryCode": "NG",
+    "account_name": "MAMA TOLU FOODS",
+    "account_number": "0123450002"
+  }
+}
