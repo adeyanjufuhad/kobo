@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Sun 13 December 2026
 
+- TASK-05 (Habeeb, seed built by Fuhad): `DEMO_SEED=1 pnpm --filter api db:seed` builds the DEMO.md world: Tolu, Kemi, Mama Tolu's Buttery with 9 real settled payments today (₦14,200), Seun's Printing and an admin; running it twice changes nothing. #16
 - TASK-02 (Habeeb, built by Fuhad): Telegram bot: link with a 6-digit code, /balance /today /cashout /help /unlink with no model call, cash-out only through the Confirm button (double tap pays once), webhook secret check, cleanup cron; payouts and student /today are marked fakes until D-05 and D-02. #14
 - Infra (Fuhad): the API deploys to Vercel as a prebuilt function (`pnpm build:vercel`, `vercel deploy --prebuilt`) at kobo-api-chi.vercel.app; the release cron accepts GET. #13
 - TASK-04 (David, built by Fuhad): allowances and settlement: issue, close, current, release cron, settlement with double-spend and overspend cover, vendor summary, on a temporary ledger until TASK-02; 28 money tests on Postgres. #12
