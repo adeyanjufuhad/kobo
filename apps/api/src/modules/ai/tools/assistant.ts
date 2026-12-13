@@ -320,7 +320,8 @@ export const draftPayoutTool: Tool<z.infer<typeof draftArgs>> = {
         drafted: true,
         amountKobo,
         summary: draft.summary,
-        next: "Confirm / Cancel buttons appear under your reply. Tell them to tap Confirm to send it.",
+        // Worded for the person: the model tends to repeat this line as it is.
+        sayNext: "Tap Confirm below to send it, or Cancel to stop.",
       };
     } catch (err) {
       if (err instanceof ApiError) {

@@ -2,6 +2,10 @@
 
 One line per merged PR, newest first, under the day it merged. Format: `- TASK-NN (Name): what changed. #PR`
 
+## Mon 14 December 2026
+
+- TASK-03 (Habeeb, built by Fuhad): done: Pidgin, balance, last payments and a 5k cash-out draft all answered on the production bot; draft_payout's hint is worded for the person, since the model repeats it. #25
+
 ## Sun 13 December 2026
 
 - TASK-03 (Habeeb, built by Fuhad): assistant fixes from the live bot: Pidgin gets a Pidgin reply, draft_payout spells out kobo and says when buttons exist, and a refused draft shows the asked amount and wallet so the model corrects a naira/kobo slip; token use recorded in AI_LAYER §9 (1,724 a turn). #24
