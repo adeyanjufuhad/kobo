@@ -37,7 +37,13 @@ export default async function setup(): Promise<void> {
     );
     const db = drizzle(client);
     await migrate(db, { migrationsFolder });
-    // TODO(TASK-02): seed system accounts (novac_clearing, payout_clearing, kobo_fees, fraud_loss).
+    // System accounts, committed once so tests (each in a rolled-back transaction) share them.
+    await client.unsafe(
+      `insert into accounts (id, owner_id, kind)
+       select gen_random_uuid(), null, k
+       from unnest(array['novac_clearing','payout_clearing','kobo_fees','fraud_loss']) as k
+       on conflict do nothing`,
+    );
   } finally {
     await client.end({ timeout: 5 });
   }

@@ -2,6 +2,10 @@
 
 One line per merged PR, newest first, under the day it merged. Format: `- TASK-NN (Name): what changed. #PR`
 
+## Sun 13 December 2026
+
+- TASK-04 (David, built by Fuhad): allowances and settlement: issue, close, current, release cron, settlement with double-spend and overspend cover, vendor summary, on a temporary ledger until TASK-02; 28 money tests on Postgres. #12
+
 ## Sat 12 December 2026
 
 - TASK-04 (Fuhad): landing loads offline after the first visit (precached by TASK-05); box ticked in the task file. #11

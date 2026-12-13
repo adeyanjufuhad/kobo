@@ -8,6 +8,8 @@ export class ApiError extends Error {
     public code: ErrorCode,
     public status: ContentfulStatusCode,
     message?: string,
+    /** Extra top-level fields next to `error`, e.g. `{ allowanceId }` on allowance_open (API.md). */
+    public extra?: Record<string, unknown>,
   ) {
     super(message ?? ERROR_CODES[code]);
     this.name = "ApiError";
@@ -20,7 +22,7 @@ export function errorBody(code: ErrorCode, message?: string): ErrorBody {
 
 export function errorHandler(err: Error, c: Context) {
   if (err instanceof ApiError) {
-    return c.json(errorBody(err.code, err.message), err.status);
+    return c.json({ ...errorBody(err.code, err.message), ...err.extra }, err.status);
   }
   // ERR-3: the technical detail stays in the server log only.
   console.error(`[api] unhandled error on ${c.req.method} ${c.req.path}`, err);

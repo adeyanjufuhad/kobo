@@ -125,3 +125,86 @@ export const IssuerKeyResponse = z.object({
   publicKey: z.string().regex(/^[0-9a-f]{64}$/),
 });
 export type IssuerKeyResponse = z.infer<typeof IssuerKeyResponse>;
+
+// Offline: allowances and settlement (API.md "Offline", PAYMENTS.md §4–5) -------------------
+
+export const AllowanceRequest = z.object({
+  deviceId: z.string().uuid(),
+  amountKobo: z.number().int().positive(),
+});
+export type AllowanceRequest = z.infer<typeof AllowanceRequest>;
+
+export const AllowanceResponse = z.object({
+  allowanceId: z.string(),
+  allowance: z.string(),
+  amountKobo: z.number().int(),
+  maxPaymentKobo: z.number().int(),
+  expiresAt: z.string(),
+});
+export type AllowanceResponse = z.infer<typeof AllowanceResponse>;
+
+export const CurrentAllowanceResponse = z.object({
+  allowanceId: z.string(),
+  allowance: z.string(),
+  amountKobo: z.number().int(),
+  settledKobo: z.number().int(),
+  expiresAt: z.string(),
+});
+export type CurrentAllowanceResponse = z.infer<typeof CurrentAllowanceResponse>;
+
+/** 1–100 tokens, each at most 1,000 characters. */
+export const TokenList = z.array(z.string().min(1).max(1000)).min(1).max(100);
+
+export const SettleRequest = z.object({ tokens: TokenList });
+export type SettleRequest = z.infer<typeof SettleRequest>;
+
+export const CloseAllowanceRequest = z.object({
+  tokens: z.array(z.string().min(1).max(1000)).max(100),
+});
+export type CloseAllowanceRequest = z.infer<typeof CloseAllowanceRequest>;
+
+export const SettleResult = z.discriminatedUnion("status", [
+  z.object({
+    token: z.string(),
+    status: z.literal("settled"),
+    allowanceId: z.string(),
+    seq: z.number().int(),
+    amountKobo: z.number().int(),
+  }),
+  z.object({
+    token: z.string(),
+    status: z.enum(["duplicate", "double_spend"]),
+    allowanceId: z.string(),
+    seq: z.number().int(),
+  }),
+  z.object({ token: z.string(), status: z.literal("invalid"), reason: z.string() }),
+]);
+export type SettleResult = z.infer<typeof SettleResult>;
+
+export const SettleResponse = z.object({ results: z.array(SettleResult) });
+export type SettleResponse = z.infer<typeof SettleResponse>;
+
+export const CloseAllowanceResponse = z.object({
+  releasedKobo: z.number().int(),
+  settledKobo: z.number().int(),
+  results: z.array(SettleResult),
+});
+export type CloseAllowanceResponse = z.infer<typeof CloseAllowanceResponse>;
+
+export const VendorSummary = z.object({
+  date: z.string(),
+  count: z.number().int(),
+  salesKobo: z.number().int(),
+  feesKobo: z.number().int(),
+  netKobo: z.number().int(),
+  pendingKnownKobo: z.number().int(),
+});
+export type VendorSummary = z.infer<typeof VendorSummary>;
+
+export const PaymentStatus = z.object({
+  status: z.enum(["settled", "double_spend"]),
+  amountKobo: z.number().int(),
+  vendorName: z.string(),
+  at: z.string(),
+});
+export type PaymentStatus = z.infer<typeof PaymentStatus>;

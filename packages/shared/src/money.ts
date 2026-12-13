@@ -16,3 +16,10 @@ export function formatKobo(kobo: number): string {
   const koboText = rest === 0 ? "" : `.${rest.toString().padStart(2, "0")}`;
   return `${sign}₦${nairaText}${koboText}`;
 }
+
+/** PAYMENTS.md §8: Kobo's fee on each settled payment, 0.5% (basis points). */
+export const VENDOR_FEE_BPS = 50;
+
+/** The vendor's fee on a payment of `amountKobo`, rounded down per payment. Students pay nothing. */
+export const vendorFeeKobo = (amountKobo: number): number =>
+  Math.floor((amountKobo * VENDOR_FEE_BPS) / 10_000);
