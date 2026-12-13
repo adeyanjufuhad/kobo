@@ -43,6 +43,13 @@
       "when": 1797189981421,
       "tag": "0005_fraud",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797204014399,
+      "tag": "0006_payments",
+      "breakpoints": true
     }
   ]
 }

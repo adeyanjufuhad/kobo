@@ -1,0 +1,32 @@
+{
+  "notify": "transaction",
+  "notifyType": "successful",
+  "data": {
+    "id": 4021,
+    "amount": 3000,
+    "domain": "test",
+    "status": "successful",
+    "channel": "bank_transfer",
+    "currency": "NGN",
+    "customer": {
+      "id": 1,
+      "name": "Tolu Adebayo",
+      "email": "tolu@example.test",
+      "customerCode": "CUS_TEST"
+    },
+    "chargedAmount": 3000,
+    "transactionFee": 0,
+    "transferDetail": {
+      "bankCode": "000000",
+      "bankName": "Test NOVAC VA",
+      "sessionId": "000000000000000000000000000001",
+      "accountNumber": "0830706484",
+      "originatorName": "TEST SENDER",
+      "creditAccountName": "Tolu Adebayo",
+      "originatorAccountNumber": "0000000001"
+    },
+    "paymentDescriptor": "NOVAC",
+    "gatewayResponseCode": "00",
+    "transactionReference": "NVC-TX-0001"
+  }
+}

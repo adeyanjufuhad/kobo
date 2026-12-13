@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "message": "Transfer successfully logged and Processing",
+  "data": {
+    "id": 77,
+    "reference": "kobo-po-0000000001",
+    "currency": "NGN",
+    "amount": 1500.5,
+    "fee": 50,
+    "bankCode": "058",
+    "bankName": "GTBank",
+    "accountNumber": "0123450002",
+    "accountName": "MAMA TOLU FOODS",
+    "narration": "Kobo cash-out",
+    "domain": "test",
+    "status": "pending",
+    "providerResponseMessage": "Processing",
+    "updatedAt": "2026-12-14T09:00:00Z",
+    "createdAt": "2026-12-14T09:00:00Z"
+  }
+}

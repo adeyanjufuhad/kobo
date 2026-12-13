@@ -4,7 +4,7 @@
 **Size:** M (1 day) · **Starts after:** David TASK-03 (novac.ts), TASK-04 · **Runs in parallel with:** Fuhad TASK-05, Habeeb TASK-05
 **Unblocks:** Milestone C, Habeeb's payout draft confirm button
 
-> **Mon 14 Dec: start this now.** Fuhad is building D-03 (`novac.ts`). Code against the client contract in PAYMENTS.md §3.2 and mock it in tests; see the work split in [README.md](README.md).
+> **Mon 14 Dec: start this now.** D-03 is merged: the Novac payout functions are in `payments/novac.ts` and `novacFake` is in `test/fakes/novac.ts`; see the work split in [README.md](README.md).
 
 ## 0. Read this first
 
