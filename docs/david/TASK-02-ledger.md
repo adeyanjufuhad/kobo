@@ -80,12 +80,12 @@ Every test file ends with `expect((await ledgerCheck()).ok).toBe(true)` in `afte
 
 ## Done means
 
-- [ ] `postJournal` and the contract exported as above
-- [ ] All tests pass, including the concurrency test run 5 times in a row
-- [ ] `/me` shows real balances
-- [ ] `GET /v1/transactions` and `GET /v1/admin/ledger-check` match API.md
-- [ ] No `UPDATE … balance` anywhere (grep)
-- [ ] `pnpm check` green; README status + CHANGELOG updated
+- [x] `postJournal` and the contract exported as above
+- [x] All tests pass, including the concurrency test run 5 times in a row
+- [x] `/me` shows real balances
+- [x] `GET /v1/transactions` and `GET /v1/admin/ledger-check` match API.md
+- [x] No `UPDATE … balance` anywhere (grep)
+- [x] `pnpm check` green; README status + CHANGELOG updated
 - [ ] Habeeb told the read functions are ready for his tools
 
 ## Don't
