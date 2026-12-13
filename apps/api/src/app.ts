@@ -6,6 +6,7 @@ import type { AppEnv } from "./lib/hono-env";
 import { allowanceRoutes } from "./modules/allowances";
 import { authRoutes } from "./modules/auth";
 import { botRoutes } from "./modules/bot";
+import { ledgerRoutes } from "./modules/ledger";
 import { settlementRoutes } from "./modules/settlement";
 
 export function buildApp() {
@@ -19,6 +20,7 @@ export function buildApp() {
 
   // Modules mount here, one line per owner: app.route("/", authRoutes) etc.
   app.route("/", authRoutes);
+  app.route("/", ledgerRoutes);
   app.route("/", allowanceRoutes);
   app.route("/", settlementRoutes);
   app.route("/", botRoutes);

@@ -208,3 +208,39 @@ export const PaymentStatus = z.object({
   at: z.string(),
 });
 export type PaymentStatus = z.infer<typeof PaymentStatus>;
+
+// Transactions and ledger (API.md §3) ---------------------------------------
+
+export const TxKind = z.enum([
+  "topup",
+  "allowance_issue",
+  "allowance_release",
+  "settlement",
+  "payout",
+  "payout_failed",
+  "fraud_cover",
+]);
+export type TxKind = z.infer<typeof TxKind>;
+
+export const TransactionItem = z.object({
+  id: z.string(),
+  kind: TxKind,
+  direction: z.enum(["in", "out"]),
+  amountKobo: z.number().int().positive(),
+  label: z.string(),
+  status: z.string(),
+  at: z.string(),
+});
+export type TransactionItem = z.infer<typeof TransactionItem>;
+
+export const TransactionsResponse = z.object({
+  items: z.array(TransactionItem),
+  nextBefore: z.string().nullable(),
+});
+export type TransactionsResponse = z.infer<typeof TransactionsResponse>;
+
+export const LedgerCheckResponse = z.object({
+  ok: z.boolean(),
+  problems: z.array(z.string()),
+});
+export type LedgerCheckResponse = z.infer<typeof LedgerCheckResponse>;
