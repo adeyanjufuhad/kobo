@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Mon 14 December 2026
 
+- Docs (Fuhad): work split for the demo: Fuhad takes D-03 (Novac top-ups); David starts D-05 (payouts) now against the PAYMENTS.md §3.2 client contract; D-02 marked merged. #26
 - TASK-03 (Habeeb, built by Fuhad): done: Pidgin, balance, last payments and a 5k cash-out draft all answered on the production bot; draft_payout's hint is worded for the person, since the model repeats it. #25
 
 ## Sun 13 December 2026
