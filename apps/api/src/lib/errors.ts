@@ -24,6 +24,9 @@ export function errorHandler(err: Error, c: Context) {
   if (err instanceof ApiError) {
     return c.json({ ...errorBody(err.code, err.message), ...err.extra }, err.status);
   }
+  if (err.name === "LedgerError" && (err as { code?: unknown }).code === "insufficient_funds") {
+    return c.json(errorBody("insufficient_funds"), 409);
+  }
   // ERR-3: the technical detail stays in the server log only.
   console.error(`[api] unhandled error on ${c.req.method} ${c.req.path}`, err);
   return c.json(errorBody("internal"), 500);

@@ -11,7 +11,7 @@ import { getUser } from "../../auth";
 import { createPayoutDraft } from "../../bot/drafts";
 import { getPendingSyncCount, listPendingPayouts } from "../../bot/data";
 import { formatLagos as lagosText } from "../../bot/format";
-import { getBalances } from "../../ledger";
+import { getBalances, type JournalKind } from "../../ledger";
 import { accounts, journals, postings } from "../../ledger/schema";
 import { getVendorSummary, lagosToday } from "../../settlement";
 import { paymentTokens } from "../../settlement/schema";
@@ -162,7 +162,7 @@ interface TxRow {
 async function personTransactions(
   userId: string,
   limit: number,
-  kinds: readonly string[] | null,
+  kinds: readonly JournalKind[] | null,
   ref?: string,
 ) {
   const conditions = [eq(accounts.ownerId, userId)];
