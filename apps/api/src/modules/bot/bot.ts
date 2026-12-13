@@ -5,18 +5,20 @@ import { Bot } from "grammy";
 import type { BotFullInfo } from "grammy/types";
 import { env } from "../../lib/env";
 import { ApiError } from "../../lib/errors";
+import { answerFreeText } from "../ai";
 import { getUserByTelegramChat } from "../auth";
 import {
   balanceCommand,
   cashoutCommand,
   helpCommand,
+  keyboard,
   linkCommand,
   offerDraft,
   todayCommand,
   unlinkCommand,
   type BotContext,
 } from "./commands";
-import { cancelDraft, confirmDraft } from "./drafts";
+import { cancelDraft, confirmDraft, draftButtons } from "./drafts";
 import { parseNairaAmount, text } from "./format";
 import { isThrottled } from "./linking";
 import { ERROR_CODES } from "@kobo/shared/errors";
@@ -118,8 +120,14 @@ export function createBot(token: string, botInfo?: BotFullInfo): Bot<BotContext>
       await offerDraft(ctx, amount);
       return;
     }
-    // TODO(H-03): the assistant agent answers free text here.
-    await ctx.reply(text.placeholder);
+    // The assistant (AI_LAYER.md §4.3). Frozen users never get here (the middleware above).
+    await ctx.replyWithChatAction("typing").catch(() => undefined);
+    const reply = await answerFreeText(ctx.kobo.user!, ctx.chat.id, ctx.message.text);
+    const draft = reply.drafts.at(-1);
+    await ctx.reply(
+      reply.text,
+      draft ? { reply_markup: keyboard(draftButtons(draft.draftId)) } : undefined,
+    );
   });
 
   return bot;
