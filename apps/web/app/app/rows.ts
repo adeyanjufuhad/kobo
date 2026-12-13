@@ -30,6 +30,12 @@ export function sentRows(sent: SentPayment[], allowances: PayerState[], online: 
       explain: synced
         ? "Kobo has this payment and the vendor has the money."
         : "You paid with offline money. It syncs by itself next time either of you has data.",
+      receipt: {
+        type: "Offline payment",
+        party: { label: "To" as const, name: p.vendorName },
+        method: "Offline QR, from your offline money",
+        reference: { label: "Payment code", value: shortCode(p.token) },
+      },
     };
   });
 }
@@ -54,8 +60,44 @@ export function receivedRows(outbox: OutboxItem[]): TxRow[] {
         : o.status === "rejected"
           ? "Kobo couldn't accept this payment. Contact us if you think it's a mistake."
           : "Saved on this phone. It syncs by itself when you're online.",
+    receipt: {
+      type: "Payment received",
+      method: "Offline QR payment",
+      reference: { label: "Payment code", value: shortCode(o.token) },
+    },
   }));
 }
+
+/** The start of a signed payment code: enough to find it, short enough to read out. */
+function shortCode(token: string): string {
+  const head = token
+    .replace(/[^A-Za-z0-9]/g, "")
+    .slice(0, 12)
+    .toUpperCase();
+  return `${head.slice(0, 4)} ${head.slice(4, 8)} ${head.slice(8, 12)}`;
+}
+
+const RECEIPT_TYPE: Record<Transaction["kind"], { in: string; out: string; method: string }> = {
+  topup: { in: "Top-up", out: "Top-up reversed", method: "Bank transfer to your Kobo account" },
+  allowance_issue: {
+    in: "Offline money loaded",
+    out: "Offline money loaded",
+    method: "From your wallet to this phone",
+  },
+  allowance_release: {
+    in: "Offline money returned",
+    out: "Offline money returned",
+    method: "From offline money to your wallet",
+  },
+  settlement: { in: "Payment received", out: "Payment", method: "Offline QR payment" },
+  payout: { in: "Cash-out", out: "Cash-out", method: "Bank transfer to your saved bank" },
+  payout_failed: {
+    in: "Cash-out returned",
+    out: "Cash-out returned",
+    method: "Bank transfer, reversed",
+  },
+  fraud_cover: { in: "Kobo cover", out: "Kobo cover", method: "Kobo adjustment" },
+};
 
 const KIND_TITLES: Partial<Record<Transaction["kind"], string>> = {
   topup: "Top up",
@@ -89,5 +131,15 @@ export function transactionRows(items: Transaction[]): TxRow[] {
           ? { label: "Failed", tone: "red" as const }
           : { label: "Pending", tone: "gold" as const },
     explain: KIND_EXPLAIN[t.kind],
+    receipt: {
+      type: RECEIPT_TYPE[t.kind][t.direction],
+      party:
+        t.kind === "settlement"
+          ? { label: t.direction === "in" ? ("From" as const) : ("To" as const), name: t.label }
+          : undefined,
+      method: RECEIPT_TYPE[t.kind].method,
+      feeKobo: t.feeKobo,
+      reference: { label: "Reference", value: t.id.toUpperCase() },
+    },
   }));
 }

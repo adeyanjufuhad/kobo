@@ -1,11 +1,21 @@
 import { MeResponse, TransactionsResponse } from "@kobo/shared/api";
 import { eq } from "drizzle-orm";
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { closeTestDb, withCommittedTestDb, withTestTx } from "../../../test/db";
-import { authHeader, createUser, fundWallet, uniquePhone } from "../../../test/fixtures";
+import {
+  authHeader,
+  createUser,
+  fundWallet,
+  issueTestAllowance,
+  payOffline,
+  uniquePhone,
+} from "../../../test/fixtures";
 import { buildApp } from "../../app";
+import { settleTokens } from "../settlement";
 import { journals } from "./schema";
 import { ledgerCheck, listTransactions, postJournal, systemAccount, userAccount } from "./service";
+
+vi.mock("../fraud", () => ({ onFraudDetected: vi.fn(async () => {}) }));
 
 afterEach(async () => {
   const report = await withCommittedTestDb((db) => ledgerCheck(db));
@@ -147,6 +157,35 @@ describe("ledger/transactions and /me balances", () => {
       const page2 = TransactionsResponse.parse(await page2Res.json());
       expect(page2.items.map((i) => i.kind)).toEqual(["allowance_issue", "topup"]);
       expect(page2.nextBefore).toBeNull();
+    });
+  });
+
+  it("a settled payment shows the vendor Kobo's fee, and the payer the full amount", async () => {
+    await withTestTx(async (tx) => {
+      const vendor = await createUser(tx, {
+        role: "vendor",
+        phone: uniquePhone(),
+        businessName: "Mama Tolu's Buttery",
+      });
+      const a = await issueTestAllowance(tx);
+      const paid = payOffline(a.state, a.device.privateKey, vendor, 180_000);
+      await settleTokens([paid.token], { userId: vendor.id });
+
+      const [mine] = await listTransactions(vendor.id, { limit: 1 });
+      expect(mine).toMatchObject({
+        kind: "settlement",
+        direction: "in",
+        amountKobo: 179_100,
+        feeKobo: 900,
+      });
+      const [theirs] = await listTransactions(a.payer.id, { limit: 1 });
+      expect(theirs).toMatchObject({
+        kind: "settlement",
+        direction: "out",
+        amountKobo: 180_000,
+        label: "Mama Tolu's Buttery",
+      });
+      expect(theirs!.feeKobo).toBeUndefined();
     });
   });
 

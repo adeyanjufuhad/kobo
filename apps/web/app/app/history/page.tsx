@@ -1,10 +1,8 @@
 "use client";
-import { formatKobo } from "@kobo/shared/money";
 import { useEffect, useState } from "react";
 import { Banner } from "../../../components/ui/Banner";
-import { Dialog } from "../../../components/ui/Dialog";
 import { Skeleton } from "../../../components/ui/Skeleton";
-import { dayLabel, timeOfDay } from "../../../components/wallet/copy";
+import { Receipt } from "../../../components/wallet/Receipt";
 import { TopBar } from "../../../components/wallet/TopBar";
 import { TxList, type TxRow } from "../../../components/wallet/TxList";
 import { useWallet } from "../../../components/wallet/WalletProvider";
@@ -67,26 +65,7 @@ export default function History() {
       ) : (
         <TxList rows={rows} grouped onSelect={setOpen} empty="Nothing here yet." />
       )}
-      <Dialog
-        open={!!open}
-        title={open?.title}
-        cancelLabel="Close"
-        onCancel={() => setOpen(undefined)}
-      >
-        {open && (
-          <dl className="w-details">
-            <dt>Amount</dt>
-            <dd className="w-mono">{formatKobo(open.amountKobo)}</dd>
-            <dt>When</dt>
-            <dd>
-              {dayLabel(open.at)}, {timeOfDay(open.at)}
-            </dd>
-            <dt>Status</dt>
-            <dd>{open.status.label}</dd>
-            {open.explain && <dd className="w-details-explain">{open.explain}</dd>}
-          </dl>
-        )}
-      </Dialog>
+      <Receipt row={open} onClose={() => setOpen(undefined)} />
     </main>
   );
 }
