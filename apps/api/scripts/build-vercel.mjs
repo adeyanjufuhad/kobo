@@ -48,7 +48,8 @@ writeFileSync(
       crons: [
         { path: "/v1/cron/release-allowances", schedule: "0 2 * * *" },
         { path: "/v1/cron/cleanup", schedule: "30 2 * * *" },
-        { path: "/v1/cron/retry-fraud-reviews", schedule: "*/15 * * * *" },
+        // Hobby allows daily crons only; opening the admin Open list also retries (DEPLOY.md §6).
+        { path: "/v1/cron/retry-fraud-reviews", schedule: "45 2 * * *" },
       ],
     },
     null,
