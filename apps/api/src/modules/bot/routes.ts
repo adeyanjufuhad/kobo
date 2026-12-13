@@ -68,7 +68,8 @@ botRoutes.delete("/bot/link", requireAuth, limit, async (c) => {
   return c.body(null, 204);
 });
 
-botRoutes.post("/cron/cleanup", requireCron, async (c) => {
+// Vercel Cron sends GET (DEPLOY.md §6); POST works too for running it by hand.
+botRoutes.on(["GET", "POST"], "/cron/cleanup", requireCron, async (c) => {
   const now = new Date();
   const codes = await deleteExpiredCodes(now);
   const messages = await getDb()

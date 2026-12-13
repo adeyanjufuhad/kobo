@@ -125,10 +125,12 @@ describe("link code and unlink routes", () => {
   });
 });
 
-describe("POST /v1/cron/cleanup", () => {
+describe("/v1/cron/cleanup", () => {
   it("needs the cron secret", async () => {
-    const res = await buildApp().request("/v1/cron/cleanup", { method: "POST" });
-    expect(res.status).toBe(401);
+    for (const method of ["GET", "POST"]) {
+      const res = await buildApp().request("/v1/cron/cleanup", { method });
+      expect(res.status).toBe(401);
+    }
   });
 
   it("deletes expired codes and expires drafts older than an hour", async () => {
@@ -152,7 +154,7 @@ describe("POST /v1/cron/cleanup", () => {
       ]);
 
       const res = await buildApp().request("/v1/cron/cleanup", {
-        method: "POST",
+        method: "GET",
         headers: { Authorization: `Bearer ${CRON}` },
       });
       expect(res.status).toBe(200);

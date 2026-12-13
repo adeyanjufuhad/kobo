@@ -45,7 +45,10 @@ writeFileSync(
       version: 3,
       routes: [{ src: "/(.*)", dest: "/index" }],
       // DEPLOY.md §6, UTC. Only crons whose routes exist; others are added with their modules.
-      crons: [{ path: "/v1/cron/release-allowances", schedule: "0 2 * * *" }],
+      crons: [
+        { path: "/v1/cron/release-allowances", schedule: "0 2 * * *" },
+        { path: "/v1/cron/cleanup", schedule: "30 2 * * *" },
+      ],
     },
     null,
     2,
