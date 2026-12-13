@@ -5,6 +5,7 @@ import { errorHandler, notFoundHandler } from "./lib/errors";
 import type { AppEnv } from "./lib/hono-env";
 import { allowanceRoutes } from "./modules/allowances";
 import { authRoutes } from "./modules/auth";
+import { botRoutes } from "./modules/bot";
 import { settlementRoutes } from "./modules/settlement";
 
 export function buildApp() {
@@ -20,6 +21,7 @@ export function buildApp() {
   app.route("/", authRoutes);
   app.route("/", allowanceRoutes);
   app.route("/", settlementRoutes);
+  app.route("/", botRoutes);
 
   return app;
 }

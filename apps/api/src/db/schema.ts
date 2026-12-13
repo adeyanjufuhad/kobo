@@ -3,3 +3,4 @@ export * from "../modules/auth/schema";
 export * from "../modules/ledger/schema";
 export * from "../modules/allowances/schema";
 export * from "../modules/settlement/schema";
+export * from "../modules/bot/schema";
