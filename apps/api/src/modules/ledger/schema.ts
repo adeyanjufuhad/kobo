@@ -1,5 +1,5 @@
-// TEMPORARY (until David's TASK-02 lands): the ledger tables from DATA_MODEL.md §2, so
-// allowances and settlement can run and be tested. David's TASK-02 replaces this module whole.
+// Double-entry ledger tables: accounts, journals, postings (docs/DATA_MODEL.md §2).
+// There are no balance columns anywhere (MONEY-2).
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -25,12 +25,27 @@ export const ACCOUNT_KINDS = [
   "fraud_loss",
 ] as const;
 
+export type UserAccountKind = "wallet" | "offline_reserved";
+export type SystemAccountKind = "novac_clearing" | "payout_clearing" | "kobo_fees" | "fraud_loss";
+export type AccountKind = (typeof ACCOUNT_KINDS)[number];
+
+export type JournalKind =
+  | "topup"
+  | "allowance_issue"
+  | "settlement"
+  | "settlement_conflict"
+  | "fraud_cover"
+  | "allowance_release"
+  | "payout"
+  | "payout_succeeded"
+  | "payout_failed";
+
 export const accounts = pgTable(
   "accounts",
   {
     id: uuid("id").primaryKey(),
     ownerId: uuid("owner_id").references(() => users.id),
-    kind: text("kind").$type<(typeof ACCOUNT_KINDS)[number]>().notNull(),
+    kind: text("kind").$type<AccountKind>().notNull(),
   },
   (t) => [
     unique("accounts_owner_kind_unique").on(t.ownerId, t.kind),
@@ -48,7 +63,7 @@ export const journals = pgTable(
   "journals",
   {
     id: uuid("id").primaryKey(),
-    kind: text("kind").notNull(),
+    kind: text("kind").$type<JournalKind>().notNull(),
     ref: text("ref").notNull(),
     meta: jsonb("meta").$type<Record<string, unknown>>().notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -74,3 +89,7 @@ export const postings = pgTable(
     check("postings_amount_nonzero", sql`${t.amountKobo} <> 0`),
   ],
 );
+
+export type AccountRow = typeof accounts.$inferSelect;
+export type JournalRow = typeof journals.$inferSelect;
+export type PostingRow = typeof postings.$inferSelect;
