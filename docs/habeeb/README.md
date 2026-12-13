@@ -8,7 +8,7 @@ You own the AI layer (Telegram assistant, fraud review, nudges) and the infrastr
 |---|---|---|---|---|---|
 | 01 | [Infra, CI and deploy](TASK-01-infra.md) | M | F-01 for the PR (accounts today) | Tue 8 – Wed 9 | In progress (CI merged in #7; migrate workflow, CODEOWNERS, crons and logger left) |
 | 02 | [Telegram bot, linking and commands](TASK-02-telegram-bot.md) | M | H-01, D-01 | Thu 10 | Merged (built by Fuhad, #14; real-phone linking test left) |
-| 03 | [The assistant agent](TASK-03-assistant-agent.md) | L | H-02 | Fri 11 | Live (built by Fuhad; Pidgin and two of the four live questions left to check) |
+| 03 | [The assistant agent](TASK-03-assistant-agent.md) | L | H-02 | Fri 11 | Done (built by Fuhad; all four live questions answered on the production bot) |
 | 04 | [Fraud review agent and admin pages](TASK-04-fraud-review.md) | L | H-03 (stub on day 1) | Sat 12 | In review (built by Fuhad; the staged double spend on the preview is left) |
 | 05 | [Nudges, demo data and evals](TASK-05-nudges-evals.md) | M | H-03, D-04 | Sun 13 | In progress (demo seed done by Fuhad; nudges and evals left) |
 
