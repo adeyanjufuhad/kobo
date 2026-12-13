@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Sun 13 December 2026
 
+- Web (Fuhad): Activity opens a bank-style receipt (logo, status, from/to, method, amount paid, Kobo fee and amount received for vendors, Lagos date and time, copyable reference, Share) as a sheet on phones; every dialog is centred again (Tailwind's reset had removed `margin: auto`); /v1/transactions adds `feeKobo` to a vendor's received payments. #23
 - TASK-02 (David): double-entry ledger replacing the temporary ledger module: idempotent `postJournal` with row-level `FOR UPDATE` locking and non-negative enforcement, system account seeding, real `/v1/me` balances, `GET /v1/transactions` with cursor paging, `GET /v1/admin/ledger-check` (including allowance invariant check), and concurrency/worked-example tests.
 - Fix (Fuhad): the bot calls Telegram with Node's fetch and a 15-second limit (grammY's node-fetch hung every call on Vercel, so Get my code never answered); tests blank GROQ_API_KEY so none can reach Groq (TEST-2). #21
 - TASK-03 (Habeeb, built by Fuhad): Telegram assistant: free text goes to a 4-round gpt-oss-20b loop with the six read-only tools of AI_LAYER §4.3 (cash-out only as a draft with Confirm/Cancel), the user id fixed by the linked chat, trimmed results with ₦ strings, the last 4 messages as memory, 50 messages per Lagos day, and the §4.6 replies when Groq is busy or down. #20
