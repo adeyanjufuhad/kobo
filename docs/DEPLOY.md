@@ -11,11 +11,21 @@ Two Vercel projects from one repo, one Neon database with branches, Vercel Cron 
 | Vercel project | Root directory | Framework | Domain |
 |---|---|---|---|
 | `kobo-web` | `apps/web` | Next.js | `kobo-<team>.vercel.app` (or a custom domain if we get one) |
-| `kobo-api` | `apps/api` | Other (Hono, `api/[[...route]].ts` with `hono/vercel`) | `kobo-api-<team>.vercel.app` |
+| `kobo-api` | `apps/api` | Other: prebuilt with the Build Output API (see below) | `kobo-api-chi.vercel.app` |
 
 Both: install command `pnpm install --frozen-lockfile` at the repo root, Node 22. Turn on "Include files outside the root directory" so workspace packages build.
 
 `kobo-web` rewrites `/api/:path*` to `${API_URL}/:path*` in `next.config.ts`, so the browser only ever talks to its own origin (CSP `connect-src 'self'`).
+
+**How `kobo-api` deploys.** The workspace packages ship TypeScript source with extensionless imports, which Vercel's Node builder doesn't bundle, and `vercel build` fails on Windows (symlinks). So the API is bundled by `apps/api/scripts/build-vercel.mjs` (esbuild) into `.vercel/output` (one Node function serving every path, plus the crons) and uploaded as is:
+
+```bash
+cd apps/api
+pnpm build:vercel
+vercel deploy --prebuilt --prod   # apps/api is linked to the kobo-api project
+```
+
+`argon2` stays out of the bundle (native); auth falls back to `bcryptjs` there. Environment variables are read at request time, but Vercel applies new ones only to new deployments: redeploy after changing them.
 
 ## 2. Environments
 

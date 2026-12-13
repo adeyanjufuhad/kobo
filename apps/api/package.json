@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx --env-file-if-exists=../../.env src/db/seed.ts"
+    "db:seed": "tsx --env-file-if-exists=../../.env src/db/seed.ts",
+    "build:vercel": "node scripts/build-vercel.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -29,6 +30,7 @@
     "@types/bcryptjs": "^3.0.0",
     "@types/node": "^26.6.11",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "0.25.12",
     "tsx": "^4.23.15",
     "typescript": "~5.9",
     "vitest": "^5.1.2"

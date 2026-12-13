@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Sun 13 December 2026
 
+- Infra (Fuhad): the API deploys to Vercel as a prebuilt function (`pnpm build:vercel`, `vercel deploy --prebuilt`) at kobo-api-chi.vercel.app; the release cron accepts GET. #13
 - TASK-04 (David, built by Fuhad): allowances and settlement: issue, close, current, release cron, settlement with double-spend and overspend cover, vendor summary, on a temporary ledger until TASK-02; 28 money tests on Postgres. #12
 
 ## Sat 12 December 2026

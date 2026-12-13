@@ -69,6 +69,7 @@ allowanceRoutes.post("/allowances/:id/close", requireAuth, limit, async (c) => {
   return c.json(result satisfies CloseAllowanceResponse, 200);
 });
 
-allowanceRoutes.post("/cron/release-allowances", requireCron, async (c) => {
+// Vercel Cron sends GET (DEPLOY.md §6); POST works too for running it by hand.
+allowanceRoutes.on(["GET", "POST"], "/cron/release-allowances", requireCron, async (c) => {
   return c.json(await releaseExpired(), 200);
 });
