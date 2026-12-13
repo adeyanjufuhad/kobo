@@ -108,7 +108,7 @@ Build updates from JSON fixtures and run them through `bot.handleUpdate` with a 
 - [x] All commands reply correctly with real data (or marked fakes for unmerged modules)
 - [x] Cash-out only through the Confirm button; double tap pays once
 - [ ] Production webhook set (DEPLOY.md §5) after merge
-- [ ] `pnpm check` green; README status + CHANGELOG updated
+- [x] `pnpm check` green; README status + CHANGELOG updated
 
 ## Don't
 
