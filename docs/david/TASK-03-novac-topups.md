@@ -1,6 +1,6 @@
 # TASK-03: Novac top-ups and webhooks
 
-**Owner:** David · **Branch:** `david/task-03-novac-topups` · **PR title:** `TASK-03: Novac top-ups and webhooks`
+**Owner:** David (**taken by Fuhad on Mon 14 Dec**, branch `fuhad/d03-novac-topups`) · **Branch:** `david/task-03-novac-topups` · **PR title:** `TASK-03: Novac top-ups and webhooks`
 **Size:** L (1 day, plus the day-1 docs reading) · **Starts after:** David TASK-02 · **Runs in parallel with:** Fuhad TASK-03, Habeeb TASK-03
 **Unblocks:** David TASK-05 (shares `novac.ts`), Fuhad S5 top-up screen
 
