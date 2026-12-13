@@ -87,7 +87,7 @@ type Tool<A> = {
 ## Done means
 
 - [ ] Real questions on the preview bot (dev key): "what's my balance?", "how much I don make today?" (Pidgin reply), "show my last 3 payments", "cash out 5k" (draft + buttons)
-- [ ] Token use per turn measured and written in the PR and in AI_LAYER.md §9
+- [x] Token use per turn measured and written in the PR and in AI_LAYER.md §9 (1,724 a turn, 2 requests)
 - [x] All tests pass; nothing imports `groq-sdk` (`client.ts` calls Groq with fetch, the only file that does)
 - [x] `pnpm check` green; README status + CHANGELOG updated
 

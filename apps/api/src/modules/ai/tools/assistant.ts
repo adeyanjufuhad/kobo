@@ -8,7 +8,7 @@ import { ApiError } from "../../../lib/errors";
 import { openAllowanceSummary } from "../../allowances";
 import { getUser } from "../../auth";
 // drafts.ts directly, not the bot's index: the bot imports this module for free text.
-import { createPayoutDraft } from "../../bot/drafts";
+import { createPayoutDraft, MIN_PAYOUT_KOBO } from "../../bot/drafts";
 import { getPendingSyncCount, listPendingPayouts } from "../../bot/data";
 import { formatLagos as lagosText } from "../../bot/format";
 import { getBalances, type JournalKind } from "../../ledger";
@@ -302,10 +302,12 @@ const draftArgs = z.object({ amountKobo: z.number().int().positive() }).strict()
 export const draftPayoutTool: Tool<z.infer<typeof draftArgs>> = {
   name: "draft_payout",
   description:
-    "Prepare a cash-out of amountKobo to the person's saved bank. Nothing moves: they tap Confirm.",
+    "Prepare a cash-out to the person's saved bank (any other account is impossible). amountKobo is kobo: ₦13,000 is 1300000. For 'all my money', call get_balances and use walletKobo. Only after drafted: true do Confirm / Cancel buttons appear; never mention buttons otherwise.",
   parameters: {
     type: "object",
-    properties: { amountKobo: { type: "integer", description: "in kobo: ₦5,000 is 500000" } },
+    properties: {
+      amountKobo: { type: "integer", description: "kobo = naira × 100: ₦5,000 is 500000" },
+    },
     required: ["amountKobo"],
     additionalProperties: false,
   },
@@ -318,10 +320,21 @@ export const draftPayoutTool: Tool<z.infer<typeof draftArgs>> = {
         drafted: true,
         amountKobo,
         summary: draft.summary,
-        next: "Buttons appear under your reply. Tell them to tap Confirm to send it.",
+        next: "Confirm / Cancel buttons appear under your reply. Tell them to tap Confirm to send it.",
       };
     } catch (err) {
-      if (err instanceof ApiError) return { drafted: false, error: err.code, message: err.message };
+      if (err instanceof ApiError) {
+        // The asked amount and the wallet in ₦ let the model see a naira/kobo slip and retry.
+        const { walletKobo } = await getBalances(userId);
+        return {
+          drafted: false,
+          error: err.code,
+          message: err.message,
+          askedKobo: amountKobo,
+          walletKobo,
+          minimumKobo: MIN_PAYOUT_KOBO,
+        };
+      }
       throw err;
     }
   },

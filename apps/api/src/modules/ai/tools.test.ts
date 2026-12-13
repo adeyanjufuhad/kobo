@@ -73,7 +73,7 @@ describe("assistant tools", () => {
         (tool.args as { safeParse(x: unknown): { success: boolean } }).safeParse({ userId: "x" })
           .success,
       ).toBe(false);
-      expect(tool.description.length).toBeLessThan(160);
+      expect(tool.description.length).toBeLessThan(300);
     }
   });
 
@@ -204,6 +204,15 @@ describe("assistant tools", () => {
 
       const tooMuch = await use(draftPayoutTool, vendor.id, { amountKobo: 9_000_000 }, turn);
       expect(tooMuch).toMatchObject({ drafted: false, error: "insufficient_funds" });
+      // Naira sent as kobo (₦13,000 as 13000): the refusal shows ₦130 against the wallet.
+      const slip = await use(draftPayoutTool, vendor.id, { amountKobo: 13_000 }, turn);
+      expect(slip).toMatchObject({
+        drafted: false,
+        error: "payout_too_small",
+        asked: "₦130",
+        wallet: "₦20,000",
+        minimum: "₦500",
+      });
       expect(turn.drafts).toHaveLength(1);
     });
   });

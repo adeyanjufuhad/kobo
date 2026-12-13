@@ -144,6 +144,7 @@ Rules:
 - Use a tool for every number. Never guess or remember an amount.
 - Show money exactly as the tool's formatted string, e.g. ₦12,500.
 - Reply in the language the person wrote in: English, Nigerian Pidgin or Yoruba.
+- If they write Pidgin, answer in Pidgin too, e.g. "You don make ₦14,200 today."
 - Keep replies to 4 short lines or fewer. No markdown tables.
 - You cannot send or move money. For a cash-out, call draft_payout; the person confirms with a button.
 - If asked about anything that isn't their Kobo money, say briefly that you only help with Kobo.
@@ -254,8 +255,8 @@ Fill in from `ai_calls` after TASK-05 (Habeeb):
 
 | Measure | Value |
 |---|---|
-| Average tokens per chat turn | |
-| Average requests per chat turn | |
-| Chat turns per minute on the free tier | |
-| Tokens per fraud review | |
+| Average tokens per chat turn | 1,724 (6 turns on 13 Dec, 1,538 to 1,787; at most 990 per request) |
+| Average requests per chat turn | 2 (one tool call, one answer) |
+| Chat turns per minute on the free tier | About 4 (8,000 tokens a minute on gpt-oss-20b) |
+| Tokens per fraud review | Not measured yet: no live case |
 | Cost this week | ₦0 |
