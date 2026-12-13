@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Mon 14 December 2026
 
+- TASK-03 (David, built by Fuhad): log why a Novac account couldn't be made; DEPLOY.md §5 says to set `NOVAC_SECRET_KEY` on Vercel first. #28
 - TASK-03 (David, built by Fuhad): Novac top-ups: `novac.ts` client (payouts included), `virtual_accounts` and `novac_events`, `POST /v1/topups/account`, the webhook (credits only what Novac's verify confirms, once per reference) and admin replay; PAYMENTS.md §3.1 filled from the docs; `novacFake` for tests. #27
 - Docs (Fuhad): work split for the demo: Fuhad takes D-03 (Novac top-ups); David starts D-05 (payouts) now against the PAYMENTS.md §3.2 client contract; D-02 marked merged. #26
 - TASK-03 (Habeeb, built by Fuhad): done: Pidgin, balance, last payments and a 5k cash-out draft all answered on the production bot; draft_payout's hint is worded for the person, since the model repeats it. #25
