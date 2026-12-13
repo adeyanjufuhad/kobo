@@ -23,11 +23,33 @@ function caseId(raw: string): string {
 
 export const fraudRoutes = new Hono<AppEnv>();
 
+/** How long opening the Open list waits for pending reviews before answering anyway. */
+const LIST_RETRY_WAIT_MS = 15_000;
+
+/**
+ * On Vercel Hobby the retry cron runs only daily (DEPLOY.md §6), so opening the Open list also
+ * retries reviews that are still pending. Never fails the list.
+ */
+async function retryBeforeListing(): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const cap = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, LIST_RETRY_WAIT_MS);
+  });
+  const retry = retryPendingReviews().then(
+    () => undefined,
+    (err: unknown) =>
+      console.error("[fraud] retry on list failed", err instanceof Error ? err.message : err),
+  );
+  await Promise.race([retry, cap]);
+  clearTimeout(timer);
+}
+
 fraudRoutes.get("/admin/fraud-cases", ...admin, async (c) => {
   const status = c.req.query("status") ?? "open";
   if (status !== "open" && status !== "resolved") {
     throw new ApiError("invalid_input", 400, "Check status: use open or resolved.");
   }
+  if (status === "open") await retryBeforeListing();
   return c.json({ items: await listCases(status) } satisfies FraudCasesResponse, 200);
 });
 
@@ -55,6 +77,7 @@ fraudRoutes.post("/admin/fraud-cases/:id/resolve", ...admin, async (c) => {
   return c.json({ case: resolved } satisfies FraudCaseResponse, 200);
 });
 
-fraudRoutes.post("/cron/retry-fraud-reviews", requireCron, async (c) => {
+// Vercel Cron sends GET (DEPLOY.md §6); POST works too for running it by hand.
+fraudRoutes.on(["GET", "POST"], "/cron/retry-fraud-reviews", requireCron, async (c) => {
   return c.json(await retryPendingReviews(), 200);
 });

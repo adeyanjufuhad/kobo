@@ -13,6 +13,7 @@ import {
 } from "../../../test/fixtures";
 import { buildApp } from "../../app";
 import type { Tx } from "../../db/client";
+import { AiError, chat } from "../ai";
 import { getUser } from "../auth";
 import { settleTokens } from "../settlement/service";
 import { fraudCases } from "./schema";
@@ -201,6 +202,30 @@ describe("admin fraud API", () => {
       });
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ attempted: 0, reviewed: 0 });
+      // Vercel Cron sends GET (DEPLOY.md §6).
+      const get = await app.request(path, {
+        headers: { Authorization: "Bearer test-cron-secret" },
+      });
+      expect(get.status).toBe(200);
+      expect((await app.request(path)).status).toBe(401);
+    });
+  });
+
+  it("opening the Open list retries a pending review (Hobby crons run daily)", async () => {
+    await withTestTx(async (tx) => {
+      vi.mocked(chat).mockRejectedValueOnce(new AiError("rate_limited"));
+      const { caseId, admin } = await stageCase(tx);
+      const [before] = await tx.select().from(fraudCases).where(eq(fraudCases.id, caseId));
+      expect(before?.summary).toBeNull();
+
+      const list = FraudCasesResponse.parse(
+        await (await app.request("/v1/admin/fraud-cases?status=open", { headers: admin })).json(),
+      );
+      expect(list.items.find((i) => i.id === caseId)?.suggestedAction).toBe(
+        "unfreeze_with_warning",
+      );
+      const [after] = await tx.select().from(fraudCases).where(eq(fraudCases.id, caseId));
+      expect(after?.summary).toBe("Seq 1 signed twice.");
     });
   });
 });
