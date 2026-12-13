@@ -105,8 +105,8 @@ Build updates from JSON fixtures and run them through `bot.handleUpdate` with a 
 ## Done means
 
 - [ ] Linking works end to end with the web app's S17 screen on the preview deploy
-- [ ] All commands reply correctly with real data (or marked fakes for unmerged modules)
-- [ ] Cash-out only through the Confirm button; double tap pays once
+- [x] All commands reply correctly with real data (or marked fakes for unmerged modules)
+- [x] Cash-out only through the Confirm button; double tap pays once
 - [ ] Production webhook set (DEPLOY.md §5) after merge
 - [ ] `pnpm check` green; README status + CHANGELOG updated
 

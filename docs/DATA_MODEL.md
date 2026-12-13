@@ -204,7 +204,7 @@ payout_drafts (
   user_id      uuid not null references users(id),
   amount_kobo  bigint not null,
   status       text not null default 'open' check (status in ('open','confirmed','cancelled','expired')),
-  payout_id    uuid references payouts(id),
+  payout_id    uuid references payouts(id),   -- the foreign key is added with D-05 (payouts doesn't exist before it)
   created_at   timestamptz not null default now()
 );
 

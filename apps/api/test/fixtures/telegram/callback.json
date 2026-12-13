@@ -1,0 +1,16 @@
+{
+  "update_id": 1,
+  "callback_query": {
+    "id": "1",
+    "chat_instance": "1",
+    "from": { "id": 1, "is_bot": false, "first_name": "Tolu" },
+    "message": {
+      "message_id": 1,
+      "date": 1765890000,
+      "chat": { "id": 1, "type": "private", "first_name": "Tolu" },
+      "from": { "id": 9044000001, "is_bot": true, "first_name": "kobo" },
+      "text": "Cash out ₦14,129 to GTBank ••1234?"
+    },
+    "data": "pd:a"
+  }
+}
