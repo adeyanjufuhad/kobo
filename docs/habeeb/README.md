@@ -10,6 +10,6 @@ You own the AI layer (Telegram assistant, fraud review, nudges) and the infrastr
 | 02 | [Telegram bot, linking and commands](TASK-02-telegram-bot.md) | M | H-01, D-01 | Thu 10 | Merged (built by Fuhad, #14; real-phone linking test left) |
 | 03 | [The assistant agent](TASK-03-assistant-agent.md) | L | H-02 | Fri 11 | Not started |
 | 04 | [Fraud review agent and admin pages](TASK-04-fraud-review.md) | L | H-03 (stub on day 1) | Sat 12 | Not started |
-| 05 | [Nudges, demo data and evals](TASK-05-nudges-evals.md) | M | H-03, D-04 | Sun 13 | Not started |
+| 05 | [Nudges, demo data and evals](TASK-05-nudges-evals.md) | M | H-03, D-04 | Sun 13 | In progress (demo seed done by Fuhad; nudges and evals left) |
 
 Status values: Not started · In progress · In review · Merged.

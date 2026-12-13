@@ -75,7 +75,7 @@ PINs come from env `DEMO_PIN` (not committed). Print logins (phone + "PIN from D
 ## Done means
 
 - [ ] Nudges send on the preview with seeded users (screenshot of one, personal data hidden)
-- [ ] `DEMO_SEED=1 pnpm --filter api db:seed` builds the DEMO.md world on a fresh database
+- [x] `DEMO_SEED=1 pnpm --filter api db:seed` builds the DEMO.md world on a fresh database (built by Fuhad)
 - [ ] Evals ≥ 18/20 with the dev key; output in the PR
 - [ ] AI_LAYER.md §9 filled
 - [ ] `pnpm check` green; README status + CHANGELOG updated

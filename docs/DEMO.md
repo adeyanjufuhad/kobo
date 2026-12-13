@@ -14,11 +14,13 @@
 
 ## 2. Setup (night before)
 
-- Seed production with `DEMO_SEED=1 pnpm --filter api db:seed`:
-  - Tolu (student, phone A), wallet ₦5,000.
-  - Mama Tolu's Buttery (vendor, phone B), bank set, ₦0.
-  - Seun's Printing (vendor, phone C or the laptop browser), bank set.
-  - Admin account for Habeeb.
+- Seed production with `DEMO_SEED=1 DEMO_PIN=<4 digits> pnpm --filter api db:seed` (with `DATABASE_URL` set to production; running it again changes nothing):
+  - Tolu Adebayo (student, phone A, `+2348100000001`), wallet ₦5,000.
+  - Mama Tolu's Buttery (vendor, phone B, `+2348100000002`), bank set, 9 settled payments today (₦14,200, ₦14,129 after fees) so `/today` has a real day and the ₦5,000 cash-out at 4:10 is possible.
+  - Seun's Printing (vendor, phone C or the laptop browser, `+2348100000003`), bank set.
+  - Kemi Ade (student, `+2348100000004`), wallet ₦2,000, for the staged double spend.
+  - Kobo Admin (`+2348100000005`) for Habeeb.
+  - Everyone's PIN is `DEMO_PIN`. Seed the night before: the 9 payments count as "today" on the day the seed runs.
 - Phone A: Kobo installed to home screen, PIN set, Telegram linked.
 - Phone B: Kobo installed, signed in as the vendor.
 - Laptop: admin fraud list open, Telegram Web open, projector mirrored.
