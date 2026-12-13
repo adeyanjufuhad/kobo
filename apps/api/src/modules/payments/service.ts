@@ -90,11 +90,12 @@ export async function getOrCreateVirtualAccount(user: {
     // whose answer we lost.
     const raced = await storedAccount(user.id);
     if (raced) return raced;
+    // The reason, never the key or Novac's body (NovacError messages carry neither).
+    console.error("[payments] create virtual account failed", err.code, err.message);
     if (err.code === "unavailable") throw unavailable();
     try {
       account = await getVirtualAccount(virtualAccountReference(user.id));
     } catch {
-      console.error("[payments] create virtual account failed", err.code, err.message);
       throw unavailable();
     }
   }
