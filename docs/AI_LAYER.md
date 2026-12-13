@@ -255,7 +255,7 @@ Fill in from `ai_calls` after TASK-05 (Habeeb):
 
 | Measure | Value |
 |---|---|
-| Average tokens per chat turn | 1,724 (6 turns on 13 Dec, 1,538 to 1,787; at most 990 per request) |
+| Average tokens per chat turn | 1,773 (10 turns on 13–14 Dec; at most 1,118 in one request, under the 2,000 cap) |
 | Average requests per chat turn | 2 (one tool call, one answer) |
 | Chat turns per minute on the free tier | About 4 (8,000 tokens a minute on gpt-oss-20b) |
 | Tokens per fraud review | Not measured yet: no live case |
