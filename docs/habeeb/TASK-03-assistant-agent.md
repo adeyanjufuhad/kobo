@@ -88,8 +88,8 @@ type Tool<A> = {
 
 - [ ] Real questions on the preview bot (dev key): "what's my balance?", "how much I don make today?" (Pidgin reply), "show my last 3 payments", "cash out 5k" (draft + buttons)
 - [ ] Token use per turn measured and written in the PR and in AI_LAYER.md §9
-- [ ] All tests pass; no file but `client.ts` imports `groq-sdk`
-- [ ] `pnpm check` green; README status + CHANGELOG updated
+- [x] All tests pass; nothing imports `groq-sdk` (`client.ts` calls Groq with fetch, the only file that does)
+- [x] `pnpm check` green; README status + CHANGELOG updated
 
 ## Don't
 

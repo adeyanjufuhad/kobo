@@ -1,0 +1,13 @@
+# What `vercel deploy` from the repo root must never upload (kobo-web builds on Vercel from
+# apps/web). Secrets stay local (SEC-1); build caches are rebuilt there anyway.
+.env
+.env.*
+!.env.example
+.claude
+**/node_modules
+**/.next
+**/.vercel
+**/.turbo
+**/coverage
+**/test-results
+**/playwright-report
