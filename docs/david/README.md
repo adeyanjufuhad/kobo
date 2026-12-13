@@ -9,7 +9,7 @@ You own the money side of the API: auth, the ledger, Novac top-ups, allowances a
 | 01 | [Database, accounts and auth](TASK-01-db-and-auth.md) | L | F-01, Neon from H-01 | Wed 9 | In review |
 | 02 | [The ledger](TASK-02-ledger.md) | L | D-01 | Thu 10 | Not started |
 | 03 | [Novac top-ups and webhooks](TASK-03-novac-topups.md) | L | D-02 | Fri 11 | Not started |
-| 04 | [Allowances and settlement](TASK-04-allowances-settlement.md) | XL | D-02, F-02 | Sat 12 | Not started |
+| 04 | [Allowances and settlement](TASK-04-allowances-settlement.md) | XL | D-02, F-02 | Sat 12 | In progress (code merged in #12 by Fuhad; Milestone B left) |
 | 05 | [Payouts and vendor endpoints](TASK-05-payouts.md) | M | D-03, D-04 | Sun 13 | Not started |
 
 Agree the `onFraudDetected` signature with Habeeb on day 1 (it's in D-04 and H-04).
