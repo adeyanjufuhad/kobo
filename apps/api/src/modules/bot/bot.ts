@@ -32,7 +32,17 @@ function commandOf(ctx: BotContext): string | undefined {
 }
 
 export function createBot(token: string, botInfo?: BotFullInfo): Bot<BotContext> {
-  const bot = new Bot<BotContext>(token, botInfo ? { botInfo } : undefined);
+  const bot = new Bot<BotContext>(token, {
+    ...(botInfo ? { botInfo } : {}),
+    client: {
+      // grammY's default on Node is node-fetch with keep-alive sockets, which hung every call
+      // on Vercel (link-code timed out at 300 s). Node's own fetch works there, as it does for
+      // Groq; and no Telegram call may hold a request for more than 15 s.
+      fetch: globalThis.fetch as never,
+      baseFetchConfig: {},
+      timeoutSeconds: 15,
+    },
+  });
   const pm = bot.chatType("private");
 
   pm.use(async (ctx, next) => {
