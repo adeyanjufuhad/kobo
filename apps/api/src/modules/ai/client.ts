@@ -43,6 +43,8 @@ export interface ChatInput {
   responseFormat?: JsonSchemaFormat;
   maxCompletionTokens: number;
   temperature: number;
+  /** gpt-oss thinks before answering, inside max_completion_tokens. Default "low". */
+  reasoningEffort?: "low" | "medium" | "high";
 }
 
 export interface ChatResult {
@@ -90,6 +92,7 @@ async function attempt(input: ChatInput, model: string): Promise<ChatResult> {
     messages: input.messages,
     max_completion_tokens: input.maxCompletionTokens,
     temperature: input.temperature,
+    reasoning_effort: input.reasoningEffort ?? "low",
   };
   if (input.tools?.length) {
     body.tools = input.tools;
@@ -150,7 +153,10 @@ async function attempt(input: ChatInput, model: string): Promise<ChatResult> {
     latencyMs,
   });
   if (!message) throw new AiError("unavailable", "Groq answered without a message");
-  return { message: { ...message, role: "assistant" }, model, usage };
+  // Only what can be sent back next round: gpt-oss also returns its `reasoning`, which stays here.
+  const reply: ChatResult["message"] = { role: "assistant", content: message.content ?? null };
+  if (message.tool_calls?.length) reply.tool_calls = message.tool_calls;
+  return { message: reply, model, usage };
 }
 
 /**
