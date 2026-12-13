@@ -14,6 +14,8 @@ export function Dialog({
   onConfirm,
   onCancel,
   destructive = false,
+  className,
+  label,
 }: {
   open: boolean;
   title?: string;
@@ -23,6 +25,10 @@ export function Dialog({
   onConfirm?: () => void;
   onCancel: () => void;
   destructive?: boolean;
+  /** Extra classes, e.g. a sheet layout. */
+  className?: string;
+  /** The accessible name when there's no visible title. */
+  label?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -43,8 +49,8 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className="ui-dialog"
-      aria-label={title}
+      className={`ui-dialog ${className ?? ""}`}
+      aria-label={title ?? label}
       onCancel={(e) => {
         e.preventDefault();
         onCancel();

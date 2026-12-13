@@ -66,6 +66,7 @@ const Transaction = z.object({
   label: z.string(),
   status: z.string(),
   at: z.string(),
+  feeKobo: z.number().optional(),
 });
 export type Transaction = z.infer<typeof Transaction>;
 const Transactions = z.object({ items: z.array(Transaction), nextBefore: z.string().nullish() });

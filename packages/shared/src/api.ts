@@ -326,6 +326,8 @@ export const TransactionItem = z.object({
   label: z.string(),
   status: z.string(),
   at: z.string(),
+  /** A vendor's received payment: Kobo's fee, already taken from amountKobo (the net). */
+  feeKobo: z.number().int().nonnegative().optional(),
 });
 export type TransactionItem = z.infer<typeof TransactionItem>;
 

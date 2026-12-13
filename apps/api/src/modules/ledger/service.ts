@@ -310,8 +310,9 @@ function mapJournalToTransaction(row: {
   createdAt: Date;
   walletDelta: number;
   reservedDelta: number;
+  feeKobo: number;
 }): TransactionItem | null {
-  const { id, kind, meta, createdAt, walletDelta, reservedDelta } = row;
+  const { id, kind, meta, createdAt, walletDelta, reservedDelta, feeKobo } = row;
   const at = createdAt.toISOString();
   const status = readMetaString(meta, "status") ?? "settled";
 
@@ -402,6 +403,8 @@ function mapJournalToTransaction(row: {
       label,
       status,
       at,
+      // The fee is the vendor's to see: the payer paid the full amount.
+      ...(direction === "in" && feeKobo > 0 ? { feeKobo } : {}),
     };
   }
 
@@ -457,6 +460,8 @@ export async function listTransactions(
       createdAt: journals.createdAt,
       walletDelta: sql<string>`coalesce(sum(case when ${accounts.kind} = 'wallet' then ${postings.amountKobo} else 0 end), 0)::text`,
       reservedDelta: sql<string>`coalesce(sum(case when ${accounts.kind} = 'offline_reserved' then ${postings.amountKobo} else 0 end), 0)::text`,
+      // Kobo's fee on this journal (a settlement credits kobo_fees), for the vendor's receipt.
+      feeKobo: sql<string>`(select coalesce(sum(fp.amount_kobo), 0) from postings fp join accounts fa on fa.id = fp.account_id where fp.journal_id = ${journals.id} and fa.kind = 'kobo_fees')::text`,
     })
     .from(journals)
     .innerJoin(postings, eq(postings.journalId, journals.id))
@@ -475,6 +480,7 @@ export async function listTransactions(
       createdAt: row.createdAt,
       walletDelta: Number(row.walletDelta),
       reservedDelta: Number(row.reservedDelta),
+      feeKobo: Number(row.feeKobo),
     });
     if (mapped) items.push(mapped);
   }

@@ -15,6 +15,19 @@ export interface TxRow {
   at: number;
   /** Plain words for the detail sheet. */
   explain?: string;
+  /** What the receipt shows besides the above. */
+  receipt?: ReceiptInfo;
+}
+
+export interface ReceiptInfo {
+  /** "Payment received", "Top-up"… */
+  type: string;
+  /** The other side, when there is one. */
+  party?: { label: "From" | "To"; name: string };
+  method: string;
+  /** A vendor's received payment: Kobo's fee, already taken from amountKobo. */
+  feeKobo?: number;
+  reference: { label: string; value: string };
 }
 
 function Row({ row, onSelect }: { row: TxRow; onSelect?: (r: TxRow) => void }) {
