@@ -1,7 +1,8 @@
 // AI_LAYER.md §4.3: the assistant's six tools. All read-only except draft_payout, which only
 // makes a draft a person confirms with a button (AI-2). None takes a user id: run() gets the
 // linked chat's user from code (AI-8).
-import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, eq, gte, lt, sql } from "drizzle-orm";
+import type { TransactionItem } from "@kobo/shared/api";
 import { z } from "zod";
 import { getDb } from "../../../db/client";
 import { ApiError } from "../../../lib/errors";
@@ -11,8 +12,7 @@ import { getUser } from "../../auth";
 import { createPayoutDraft, MIN_PAYOUT_KOBO } from "../../bot/drafts";
 import { getPendingSyncCount, listPendingPayouts } from "../../bot/data";
 import { formatLagos as lagosText } from "../../bot/format";
-import { getBalances, type JournalKind } from "../../ledger";
-import { accounts, journals, postings } from "../../ledger/schema";
+import { getBalances, listTransactions } from "../../ledger";
 import { getVendorSummary, lagosToday } from "../../settlement";
 import { paymentTokens } from "../../settlement/schema";
 import type { Tool } from "../loop";
@@ -121,19 +121,18 @@ export const getSalesSummaryTool: Tool<z.infer<typeof summaryArgs>> = {
 
 // list_transactions -----------------------------------------------------------------------
 
-const KINDS = {
+const KINDS: Record<"all" | "payments" | "topups" | "payouts", readonly string[] | null> = {
   all: null,
-  payments: ["settlement", "settlement_conflict", "fraud_cover"],
+  payments: ["settlement", "fraud_cover"],
   topups: ["topup"],
   payouts: ["payout", "payout_failed"],
-} as const;
+};
 
 const LABEL: Record<string, string> = {
   topup: "Top-up",
   allowance_issue: "Loaded offline money",
   allowance_release: "Offline money back to wallet",
   settlement: "Offline payment",
-  settlement_conflict: "Offline payment (used twice)",
   fraud_cover: "Covered a payment used twice",
   payout: "Cash-out",
   payout_failed: "Cash-out returned",
@@ -146,65 +145,25 @@ const listArgs = z
   })
   .strict();
 
-interface TxRow {
-  ref: string;
-  kind: string;
-  meta: Record<string, unknown>;
-  at: Date;
-  netKobo: number;
-  grossKobo: number;
+/** How far back the assistant looks: the same rows as the web app's Activity. */
+const LOOKBACK = 100;
+
+/** The person's rows from the ledger's own list (the source Activity uses), newest first. */
+async function personTransactions(userId: string): Promise<TransactionItem[]> {
+  return listTransactions(userId, { limit: LOOKBACK });
 }
 
-/**
- * TODO(D-02): `ledger.listTransactions(userId, …)` once David's TASK-02 (#17) is merged. Until
- * then, the person's postings grouped by journal, read here.
- */
-async function personTransactions(
-  userId: string,
-  limit: number,
-  kinds: readonly JournalKind[] | null,
-  ref?: string,
-) {
-  const conditions = [eq(accounts.ownerId, userId)];
-  if (kinds) conditions.push(inArray(journals.kind, [...kinds]));
-  if (ref) conditions.push(eq(journals.id, ref));
-  return (await getDb()
-    .select({
-      ref: journals.id,
-      kind: journals.kind,
-      meta: journals.meta,
-      at: journals.createdAt,
-      netKobo: sql<number>`sum(${postings.amountKobo})::bigint`.mapWith(Number),
-      grossKobo: sql<number>`max(abs(${postings.amountKobo}))::bigint`.mapWith(Number),
-    })
-    .from(postings)
-    .innerJoin(accounts, eq(accounts.id, postings.accountId))
-    .innerJoin(journals, eq(journals.id, postings.journalId))
-    .where(and(...conditions))
-    .groupBy(journals.id)
-    .orderBy(desc(journals.createdAt))
-    .limit(limit)) as TxRow[];
-}
-
-function describe(row: TxRow, userId: string) {
-  const meta = row.meta;
-  const paid = meta.payerId === userId;
-  const other =
-    typeof meta.vendorName === "string" && paid
-      ? meta.vendorName
-      : typeof meta.payerName === "string" && meta.vendorId === userId
-        ? meta.payerName
-        : null;
-  // Moving money into offline money nets to zero for the person: show what moved.
-  const moved = row.netKobo === 0;
+function describe(item: TransactionItem) {
   return {
-    ref: row.ref,
-    at: lagosText(row.at),
-    what: LABEL[row.kind] ?? row.kind,
-    direction: moved ? "moved" : row.netKobo > 0 ? "in" : "out",
-    amountKobo: moved ? row.grossKobo : Math.abs(row.netKobo),
-    with: other,
-    status: "done",
+    ref: item.id,
+    at: lagosText(new Date(item.at)),
+    what: LABEL[item.kind] ?? item.kind,
+    direction: item.direction,
+    amountKobo: item.amountKobo,
+    // A payment's label is the other person; other kinds' labels are just the kind.
+    with: item.kind === "settlement" ? item.label : null,
+    ...(item.feeKobo ? { feeKobo: item.feeKobo } : {}),
+    status: item.status === "settled" ? "done" : item.status,
   };
 }
 
@@ -222,10 +181,13 @@ export const listTransactionsTool: Tool<z.infer<typeof listArgs>> = {
   },
   args: listArgs,
   async run(userId, { limit, kind }) {
-    const rows = await personTransactions(userId, limit, KINDS[kind]);
+    const wanted = KINDS[kind];
+    const rows = (await personTransactions(userId))
+      .filter((r) => !wanted || wanted.includes(r.kind))
+      .slice(0, limit);
     const user = await getUser(userId);
     return {
-      items: rows.map((r) => describe(r, userId)),
+      items: rows.map(describe),
       // Payments a vendor's phone holds but hasn't uploaded aren't in the list yet.
       waitingToSync: user?.role === "vendor" ? await getPendingSyncCount(userId) : null,
     };
@@ -261,7 +223,9 @@ export const explainTransactionTool: Tool<z.infer<typeof explainArgs>> = {
   },
   args: explainArgs,
   async run(userId, { ref }) {
-    const [row] = UUID.test(ref) ? await personTransactions(userId, 1, null, ref) : [];
+    const row = UUID.test(ref)
+      ? (await personTransactions(userId)).find((r) => r.id === ref)
+      : undefined;
     if (!row) {
       const user = await getUser(userId);
       return {
@@ -271,7 +235,7 @@ export const explainTransactionTool: Tool<z.infer<typeof explainArgs>> = {
         waitingToSync: user?.role === "vendor" ? await getPendingSyncCount(userId) : null,
       };
     }
-    return { found: true, ...describe(row, userId), reason: REASON[row.kind] ?? "Done." };
+    return { found: true, ...describe(row), reason: REASON[row.kind] ?? "Done." };
   },
 };
 
@@ -289,10 +253,35 @@ export const getPayoutStatusTool: Tool<z.infer<typeof payoutArgs>> = {
     additionalProperties: false,
   },
   args: payoutArgs,
-  // TODO(D-05): `payouts.getPayout` / `listPayouts` once David's TASK-05 is merged.
-  async run() {
-    return { payout: null, note: "No cash-outs yet." };
+  async run(userId, { payoutId }) {
+    // Imported when used: payouts imports the bot, which imports this module.
+    const { getPayout } = await import("../../payouts");
+    const payout = payoutId.trim()
+      ? await getPayout(userId, payoutId.trim())
+      : ((await getPayout(userId))[0] ?? null);
+    if (!payout) {
+      return {
+        payout: null,
+        note: payoutId.trim() ? "No cash-out with that id." : "No cash-outs yet.",
+      };
+    }
+    return {
+      payout: {
+        id: payout.id,
+        status: payout.status,
+        amountKobo: payout.amountKobo,
+        bank: `${payout.bankName} ••${payout.accountNumberLast4}`,
+        at: lagosText(new Date(payout.createdAt)),
+      },
+      note: PAYOUT_NOTE[payout.status],
+    };
   },
+};
+
+const PAYOUT_NOTE: Record<string, string> = {
+  pending: "Sent to the bank; it usually lands within minutes.",
+  succeeded: "Paid into the bank account.",
+  failed: "The bank didn't accept it. The money is back in the Kobo wallet.",
 };
 
 // draft_payout ----------------------------------------------------------------------------

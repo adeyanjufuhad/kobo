@@ -21,6 +21,7 @@ import {
   ASSISTANT_TOOLS,
   draftPayoutTool,
   explainTransactionTool,
+  getPayoutStatusTool,
   getBalancesTool,
   getSalesSummaryTool,
   listTransactionsTool,
@@ -28,6 +29,10 @@ import {
 } from "./tools/assistant";
 
 vi.mock("../fraud", () => ({ onFraudDetected: vi.fn(async () => {}) }));
+vi.mock("../payments/novac", async (orig) => ({
+  ...(await orig<typeof import("../payments/novac")>()),
+  ...(await import("../../../test/fakes/novac")).novacFakeModule,
+}));
 afterAll(async () => closeTestDb());
 
 /** What the model would see: the tool's result after trim(). */
@@ -169,6 +174,34 @@ describe("assistant tools", () => {
       });
       expect(await use(explainTransactionTool, payer.id, { ref: "abc" })).toMatchObject({
         found: false,
+      });
+    });
+  });
+
+  it("get_payout_status reads the person's real cash-outs, latest first", async () => {
+    await withTestTx(async (tx) => {
+      const vendor = await createUser(tx, { role: "vendor", phone: uniquePhone() });
+      expect(await use(getPayoutStatusTool, vendor.id, { payoutId: "" })).toMatchObject({
+        payout: null,
+        note: "No cash-outs yet.",
+      });
+      await fundWallet(tx, vendor.id, 200_000);
+      await setBankDetails(vendor.id, {
+        bankCode: "058",
+        bankName: "GTBank",
+        accountNumber: "0123451234",
+        accountName: "MAMA TOLU",
+      });
+      const { requestPayout } = await import("../payouts");
+      const made = await requestPayout(vendor.id, 60_000, crypto.randomUUID());
+      const r = await use(getPayoutStatusTool, vendor.id, { payoutId: "" });
+      expect(r).toMatchObject({
+        payout: { id: made.id, status: "pending", bank: "GTBank ••1234", amount: "₦600" },
+      });
+      // Another person can't see it by id.
+      const other = await createUser(tx, { role: "vendor", phone: uniquePhone() });
+      expect(await use(getPayoutStatusTool, other.id, { payoutId: made.id })).toMatchObject({
+        payout: null,
       });
     });
   });
