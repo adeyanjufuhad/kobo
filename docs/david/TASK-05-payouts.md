@@ -72,11 +72,11 @@ Habeeb's bot calls `requestPayout(userId, draft.amountKobo, draft.id)`; the draf
 
 ## Done means
 
-- [ ] All "Money out" endpoints match API.md
+- [x] All "Money out" endpoints match API.md
 - [ ] A real test-mode payout reaches Novac (reference in the PR, no personal data)
-- [ ] PAYMENTS.md §9.10 proven
+- [x] PAYMENTS.md §9.10 proven
 - [ ] Habeeb's confirm button pays out once when tapped twice (test together)
-- [ ] `pnpm check` green; README status + CHANGELOG updated
+- [x] `pnpm check` green; README status + CHANGELOG updated
 
 ## Don't
 
