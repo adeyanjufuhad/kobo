@@ -162,21 +162,49 @@ function toVirtualAccount(data: unknown): VirtualAccount {
 /** Our reference for a person's permanent account: one per user, so a retry can't make two. */
 export const virtualAccountReference = (userId: string) => `kobo-va-${userId}`;
 
-/** A permanent ("reserved") account in the person's name. Only the name leaves Kobo. */
+/**
+ * The bank Novac opens accounts at: the first from its list (GET /virtual-accounts/bank-list).
+ * Without a bankCode Novac answers "Unable to generate virtual account" (test call, 14 Dec).
+ */
+let accountBankCode: string | null = null;
+async function virtualAccountBank(): Promise<string> {
+  if (accountBankCode) return accountBankCode;
+  const data = await request("GET", "/api/v1/virtual-accounts/bank-list?currency=NGN");
+  const first = Array.isArray(data) ? data[0] : undefined;
+  if (!first) throw new NovacError("invalid_response", "Novac listed no banks for accounts");
+  accountBankCode = str(record(first), "bankCode");
+  return accountBankCode;
+}
+
+/** Novac requires an email; Kobo collects none, so it gets one that can never be delivered. */
+export const placeholderEmail = (userId: string) => `u-${userId}@kobo.invalid`;
+
+/** A permanent ("reserved") account in the person's name. Only the name leaves Kobo (SEC-2). */
 export async function createVirtualAccount(user: {
   id: string;
   name: string;
   phone: string;
 }): Promise<VirtualAccount> {
   const [firstName, ...rest] = user.name.trim().split(/\s+/);
+  // Every field below was needed in a real test-mode call: without customerEmail Novac
+  // answers "One or more required value is missing" (PAYMENTS.md §3.1).
   const data = await request("POST", "/api/v1/virtual-account", {
     reference: virtualAccountReference(user.id),
+    amount: 0,
     accountType: "reserved",
     accountName: user.name.trim(),
+    bankCode: await virtualAccountBank(),
     firstName: firstName ?? user.name,
     lastName: rest.join(" ") || firstName || user.name,
+    customerEmail: placeholderEmail(user.id),
+    expiryInMinutes: 0,
   });
   return toVirtualAccount(data);
+}
+
+/** Tests only: forget the cached bank code. */
+export function resetNovacCache(): void {
+  accountBankCode = null;
 }
 
 export async function getVirtualAccount(reference: string): Promise<VirtualAccount> {

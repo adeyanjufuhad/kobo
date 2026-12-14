@@ -1,0 +1,14 @@
+{
+  "status": true,
+  "message": "Available Banks retrieved",
+  "data": [
+    {
+      "bankCode": "000004",
+      "bankName": "United Bank for Africa "
+    },
+    {
+      "bankCode": "000036",
+      "bankName": "Optimus Bank"
+    }
+  ]
+}

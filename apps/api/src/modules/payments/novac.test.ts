@@ -1,6 +1,7 @@
 // TASK-03 §5 novac.test.ts: the client maps Novac's shapes to ours, converts amounts only here,
 // and fails as NovacError without leaking the key. fetch is stubbed (TEST-2).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import vaBanks from "./fixtures/virtual-account-banks.json";
 import createVA from "./fixtures/create-virtual-account.json";
 import error401 from "./fixtures/error-401.json";
 import getTransferFx from "./fixtures/get-transfer.json";
@@ -19,6 +20,7 @@ import {
   listPayoutBanks,
   NovacError,
   parseWebhook,
+  resetNovacCache,
   resolveAccountName,
   toKobo,
   toNaira,
@@ -47,6 +49,7 @@ beforeEach(() => {
   process.env.NOVAC_SECRET_KEY = KEY;
   process.env.NOVAC_BASE_URL = "https://novac.test/";
   fetchMock.mockReset();
+  resetNovacCache();
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => {
@@ -70,6 +73,7 @@ describe("amounts (MONEY-5)", () => {
 
 describe("requests", () => {
   it("creates a permanent account and maps it to our shape", async () => {
+    answer(200, vaBanks);
     answer(200, createVA);
     const account = await createVirtualAccount({
       id: "00000000-0000-7000-8000-000000000001",
@@ -86,12 +90,21 @@ describe("requests", () => {
     expect(call.url).toBe("https://novac.test/api/v1/virtual-account");
     expect(call.method).toBe("POST");
     expect(call.headers.Authorization).toBe(`Bearer ${KEY}`);
-    expect(call.body).toMatchObject({
+    // Novac refuses without bankCode and customerEmail (real test-mode calls, 14 Dec).
+    expect(call.body).toEqual({
       reference: "kobo-va-00000000-0000-7000-8000-000000000001",
+      amount: 0,
       accountType: "reserved",
+      accountName: "Tolu Adebayo",
+      bankCode: "000004",
       firstName: "Tolu",
       lastName: "Adebayo",
+      customerEmail: "u-00000000-0000-7000-8000-000000000001@kobo.invalid",
+      expiryInMinutes: 0,
     });
+    expect(fetchMock.mock.calls[0]![0]).toBe(
+      "https://novac.test/api/v1/virtual-accounts/bank-list?currency=NGN",
+    );
     // SEC-2: only the name leaves Kobo.
     expect(JSON.stringify(call.body)).not.toContain("+234");
   });
@@ -173,6 +186,7 @@ describe("failures", () => {
   });
 
   it("a refusal is rejected, and no error message carries the key", async () => {
+    answer(200, vaBanks);
     answer(401, error401);
     const err = await createVirtualAccount({ id: "u", name: "Tolu", phone: "+2348000000001" })
       .then(() => null)
