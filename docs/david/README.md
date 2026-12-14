@@ -9,7 +9,7 @@ You own the money side of the API: auth, the ledger, Novac top-ups, allowances a
 | 01 | [Database, accounts and auth](TASK-01-db-and-auth.md) | L | F-01, Neon from H-01 | Wed 9 | Merged (#8) |
 | 02 | [The ledger](TASK-02-ledger.md) | L | D-01 | Thu 10 | Merged (#22) |
 | 03 | [Novac top-ups and webhooks](TASK-03-novac-topups.md) | L | D-02 | Fri 11 | Code merged (#27, **built by Fuhad**); top-up e2e verified in `payments/e2e.test.ts` (real test-mode top-up and dashboard webhook still manual). `novac.ts` and `test/fakes/novac.ts` are ready for D-05. |
-| 04 | [Allowances and settlement](TASK-04-allowances-settlement.md) | XL | D-02, F-02 | Sat 12 | Merged (#12 by Fuhad); Milestone B proven in a local test (`settlement/milestone-b.test.ts`), the live two-phone run is left |
+| 04 | [Allowances and settlement](TASK-04-allowances-settlement.md) | XL | D-02, F-02 | Sat 12 | Merged (#12 by Fuhad); Milestone B passed live on two phones (15 Dec) |
 | 05 | [Payouts and vendor endpoints](TASK-05-payouts.md) | M | D-03, D-04 | Sun 13 | Merged (#29, reviewed after merge in #31); cash-out e2e verified in `payouts/e2e.test.ts` (real test-mode payout still manual) |
 
 ## Work split (Mon 14 December)
