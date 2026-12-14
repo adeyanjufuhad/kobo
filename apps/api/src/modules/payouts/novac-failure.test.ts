@@ -78,6 +78,46 @@ describe("payouts/novac-failure", () => {
     });
   });
 
+  it("an unclear error after Novac accepted the transfer never refunds (no double pay)", async () => {
+    await withTestTx(async (tx) => {
+      const vendor = await createUser(tx, { role: "vendor", phone: uniquePhone() });
+      await fundWallet(tx, vendor.id, 120_000);
+      await setBankDetails(vendor.id, {
+        bankCode: "058",
+        bankName: "GTBank",
+        accountNumber: "0123456789",
+        accountName: "MAMA TOLU FOODS",
+      });
+      // Novac took the transfer, then its gateway answered 502.
+      novacFake.initiateTransfer.mockImplementationOnce(async (input) => {
+        novacFake.setTransfer(input.reference, "pending");
+        throw new NovacError("unavailable", "/api/v1/transfers answered 502");
+      });
+
+      const payout = await requestPayout(vendor.id, 80_000, uuidv7());
+      expect(payout.status).toBe("pending");
+      expect((await getBalances(vendor.id, tx)).walletKobo).toBe(40_000);
+
+      // And if Novac already finished it, that result is applied once.
+      const vendor2 = await createUser(tx, { role: "vendor", phone: uniquePhone() });
+      await fundWallet(tx, vendor2.id, 120_000);
+      await setBankDetails(vendor2.id, {
+        bankCode: "058",
+        bankName: "GTBank",
+        accountNumber: "0123456780",
+        accountName: "SEUN PRINTING",
+      });
+      novacFake.initiateTransfer.mockImplementationOnce(async (input) => {
+        novacFake.setTransfer(input.reference, "succeeded");
+        throw new NovacError("unavailable", "/api/v1/transfers unreachable");
+      });
+      const done = await requestPayout(vendor2.id, 50_000, uuidv7());
+      expect(done.status).toBe("succeeded");
+      expect((await getBalances(vendor2.id, tx)).walletKobo).toBe(70_000);
+      expect((await ledgerCheck(tx)).ok).toBe(true);
+    });
+  });
+
   it("keeps payout pending on initiateTransfer timeout, then pollPendingPayouts settles it", async () => {
     await withTestTx(async (tx) => {
       const vendor = await createUser(tx, { role: "vendor", phone: uniquePhone() });
