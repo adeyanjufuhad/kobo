@@ -73,6 +73,7 @@ All with `novacFake`; no network (TEST-2).
 
 - [x] PAYMENTS.md §3.1 fully filled with sources (from the docs; no real test-mode call yet)
 - [ ] A real test-mode transfer credits a wallet on the preview deploy (screenshot of the balance in the PR, with personal data hidden)
+- [x] Full top-up flow e2e proven against local Postgres with `novacFake` (`payments/e2e.test.ts`)
 - [ ] Webhook URL set in the Novac dashboard, steps written in DEPLOY.md §5 (steps written; the dashboard is Fuhad's to set)
 - [x] Tests pass; `novacFake` used by others (`test/fakes/novac.ts`, ready for D-05)
 - [x] No Novac call outside `novac.ts` (grep for the base URL)
