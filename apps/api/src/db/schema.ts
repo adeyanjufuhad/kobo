@@ -7,3 +7,4 @@ export * from "../modules/bot/schema";
 export * from "../modules/ai/schema";
 export * from "../modules/fraud/schema";
 export * from "../modules/payments/schema";
+export * from "../modules/payouts/schema";
