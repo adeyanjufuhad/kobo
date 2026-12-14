@@ -245,18 +245,34 @@ export async function requestPayout(
 
     return toPublicPayout(row);
   } catch (err) {
-    if (err instanceof NovacError) {
-      // Timeout: Novac may still be processing the transfer; stay pending for webhook/poll.
-      if (/timed out/i.test(err.message)) {
-        console.warn(`[payouts] initiateTransfer timed out for ${row.id}; keeping pending`);
-        return toPublicPayout(row);
-      }
-      // Novac refused or couldn't be reached before transfer started: return money and 503.
-      console.error(`[payouts] initiateTransfer failed (${err.code}) for ${row.id}`);
+    if (!(err instanceof NovacError)) throw err;
+    console.error(`[payouts] initiateTransfer failed (${err.code}) for ${row.id}`);
+    // Only a clear refusal, or Novac confirming it never saw the transfer, returns the money.
+    // A 5xx, dropped connection or timeout may come after Novac accepted it: refunding then
+    // could pay the vendor twice, so it stays pending for the webhook or the poll (MONEY-3).
+    // After a timeout Novac may still be working on it, so even "not found" can't be trusted.
+    const timedOut = /timed out/i.test(err.message);
+    if (err.code === "rejected" || (!timedOut && (await novacNeverSaw(row.id)))) {
       await handlePayoutResult(row.id, "failed", `novac_${err.code}`);
       throw new ApiError("novac_unavailable", 503);
     }
-    throw err;
+    return toPublicPayout((await getPayoutRowById(row.id)) ?? row);
+  }
+}
+
+/**
+ * After an unclear initiate failure: true only if Novac says it has no such transfer. If it has
+ * one, its final status is applied now; if Novac can't be asked, the payout stays pending.
+ */
+async function novacNeverSaw(reference: string): Promise<boolean> {
+  try {
+    const transfer = await getTransfer(reference);
+    if (transfer.status !== "pending") await handlePayoutResult(reference, transfer.status);
+    return false;
+  } catch (lookup) {
+    if (lookup instanceof NovacError && lookup.code === "not_found") return true;
+    console.warn(`[payouts] couldn't ask Novac about ${reference}; keeping pending`);
+    return false;
   }
 }
 
