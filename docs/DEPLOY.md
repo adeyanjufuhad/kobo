@@ -86,21 +86,17 @@ Check with `getWebhookInfo`. For local work use long polling: `pnpm --filter api
 
 ## 6. Crons
 
-`apps/api/vercel.json`:
+The crons are written into `.vercel/output/config.json` by `apps/api/scripts/build-vercel.mjs` (there is no `vercel.json`). We're on the Vercel Hobby plan, which allows daily crons only:
 
-```json
-{
-  "crons": [
-    { "path": "/v1/cron/release-allowances", "schedule": "0 2 * * *" },
-    { "path": "/v1/cron/nudges", "schedule": "0 6 * * *" },
-    { "path": "/v1/cron/cleanup", "schedule": "30 2 * * *" },
-    { "path": "/v1/cron/poll-payouts", "schedule": "*/5 * * * *" },
-    { "path": "/v1/cron/retry-fraud-reviews", "schedule": "*/15 * * * *" }
-  ]
-}
-```
+| Path | Schedule (UTC) | Notes |
+|---|---|---|
+| `/v1/cron/release-allowances` | `0 2 * * *` | |
+| `/v1/cron/cleanup` | `30 2 * * *` | |
+| `/v1/cron/retry-fraud-reviews` | `45 2 * * *` | Opening the admin Open list also retries pending reviews |
+| `/v1/cron/poll-payouts` | `0 3 * * *` | Payouts settle by Novac's webhook; this daily poll only catches one Novac never sent |
+| `/v1/cron/nudges` | not scheduled | Habeeb's H-05 isn't built |
 
-Times are UTC (06:00 UTC = 07:00 Lagos). The Vercel Hobby plan only allows daily crons; if we're on Hobby, poll-payouts and retry-fraud-reviews also run when someone opens the vendor screen or the admin list (the routes call the same functions), and we trigger them by hand during the demo. Vercel Cron sends `GET`; the cron routes accept both `GET` and `POST`.
+Times are UTC (06:00 UTC = 07:00 Lagos). Vercel Cron sends `GET`; the cron routes accept both `GET` and `POST` with `Authorization: Bearer <CRON_SECRET>`, so any of them can be run by hand during the demo.
 
 ## 7. Release and rollback
 

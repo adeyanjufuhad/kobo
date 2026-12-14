@@ -2,6 +2,10 @@
 
 One line per merged PR, newest first, under the day it merged. Format: `- TASK-NN (Name): what changed. #PR`
 
+## Tue 15 December 2026
+
+- Fuhad: the assistant's payout status reads real cash-outs; its payment list and explanations use the ledger's `listTransactions` (the same rows as Activity); a student's `/today` shows real payments; the payout poll runs daily; DEPLOY.md §6 matches the real crons. #32
+
 ## Mon 14 December 2026
 
 - TASK-05 (David; review by Fuhad): an unclear Novac error no longer refunds a payout Novac may have sent (it asks Novac first; timeouts stay pending); the bot's Confirm now pays out through `requestPayout`. #31

@@ -84,6 +84,24 @@ describe("commands", () => {
     });
   });
 
+  it("/today for a student shows today's payments", async () => {
+    await withTestTx(async (tx) => {
+      const vendor = await createUser(tx, { role: "vendor", phone: uniquePhone() });
+      const a = await issueTestAllowance(tx);
+      const chat = newChatId();
+      await setTelegramChat(a.payer.id, chat);
+      const t = fakeBot();
+      await t.bot.handleUpdate(textUpdate(chat, "/today"));
+      expect(t.lastReply()).toBe("No payments yet today.");
+
+      const first = payOffline(a.state, a.device.privateKey, vendor, 80_000);
+      const second = payOffline(first.state, a.device.privateKey, vendor, 60_000);
+      await settleTokens([first.token, second.token], { userId: vendor.id });
+      await t.bot.handleUpdate(textUpdate(chat, "/today"));
+      expect(t.lastReply()).toBe("Today so far\n2 payments · ₦1,400");
+    });
+  });
+
   it("a frozen user gets the frozen reply, except for /help and /balance", async () => {
     await withTestTx(async (tx) => {
       const user = await createUser(tx, { role: "vendor", frozen: true, phone: uniquePhone() });
