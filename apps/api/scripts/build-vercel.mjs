@@ -50,6 +50,8 @@ writeFileSync(
         { path: "/v1/cron/cleanup", schedule: "30 2 * * *" },
         // Hobby allows daily crons only; opening the admin Open list also retries (DEPLOY.md §6).
         { path: "/v1/cron/retry-fraud-reviews", schedule: "45 2 * * *" },
+        // Payouts settle by webhook; this daily poll only catches one Novac never sent.
+        { path: "/v1/cron/poll-payouts", schedule: "0 3 * * *" },
       ],
     },
     null,

@@ -2,9 +2,11 @@
 // which task replaces it; nothing outside the bot module imports this file.
 import type { ErrorCode } from "@kobo/shared/errors";
 import { ApiError } from "../../lib/errors";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { users } from "../../db/schema";
+import { lagosToday } from "../settlement";
+import { paymentTokens } from "../settlement/schema";
 
 // TODO(D-01): ask David for `auth.getTelegramChat(userId)` so this read moves into auth.
 export async function getTelegramChatId(userId: string): Promise<number | null> {
@@ -75,11 +77,26 @@ export async function listPendingPayouts(userId: string): Promise<{ amountKobo: 
 }
 
 /**
- * TODO(D-02): a student's payments today from `ledger.listTransactions`, once David's TASK-02 is
- * merged. Until then the bot says the list is coming rather than showing made-up numbers (UI-12).
+ * A student's offline payments today (Lagos day), by when they paid: the same count the
+ * assistant's get_sales_summary gives, so /today and a question agree.
  */
 export async function getStudentToday(
-  _userId: string,
+  userId: string,
+  now: Date = new Date(),
 ): Promise<{ count: number; totalKobo: number } | null> {
-  return null;
+  const from = new Date(`${lagosToday(now)}T00:00:00+01:00`);
+  const [row] = await getDb()
+    .select({
+      count: sql<number>`count(*)::int`,
+      total: sql<number>`coalesce(sum(${paymentTokens.amountKobo}), 0)::bigint`,
+    })
+    .from(paymentTokens)
+    .where(
+      and(
+        eq(paymentTokens.payerId, userId),
+        gte(paymentTokens.createdAtDevice, from),
+        lt(paymentTokens.createdAtDevice, new Date(from.getTime() + 86_400_000)),
+      ),
+    );
+  return { count: Number(row?.count ?? 0), totalKobo: Number(row?.total ?? 0) };
 }
