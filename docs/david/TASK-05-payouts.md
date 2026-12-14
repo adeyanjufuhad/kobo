@@ -75,7 +75,7 @@ Habeeb's bot calls `requestPayout(userId, draft.amountKobo, draft.id)`; the draf
 - [x] All "Money out" endpoints match API.md
 - [ ] A real test-mode payout reaches Novac (reference in the PR, no personal data)
 - [x] PAYMENTS.md §9.10 proven
-- [ ] Habeeb's confirm button pays out once when tapped twice (test together)
+- [x] Habeeb's confirm button pays out once when tapped twice (`payouts/bot-confirm.test.ts`, #31)
 - [x] `pnpm check` green; README status + CHANGELOG updated
 
 ## Don't

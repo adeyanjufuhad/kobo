@@ -10,7 +10,7 @@ You own the money side of the API: auth, the ledger, Novac top-ups, allowances a
 | 02 | [The ledger](TASK-02-ledger.md) | L | D-01 | Thu 10 | Merged (#22) |
 | 03 | [Novac top-ups and webhooks](TASK-03-novac-topups.md) | L | D-02 | Fri 11 | Code merged (#27, **built by Fuhad**); a real test-mode top-up and the dashboard webhook are left. `novac.ts` and `test/fakes/novac.ts` are ready for D-05. |
 | 04 | [Allowances and settlement](TASK-04-allowances-settlement.md) | XL | D-02, F-02 | Sat 12 | In progress (code merged in #12 by Fuhad; Milestone B left) |
-| 05 | [Payouts and vendor endpoints](TASK-05-payouts.md) | M | D-03, D-04 | Sun 13 | In review |
+| 05 | [Payouts and vendor endpoints](TASK-05-payouts.md) | M | D-03, D-04 | Sun 13 | Merged (#29, reviewed after merge in #31); a real test-mode payout is left |
 
 ## Work split (Mon 14 December)
 

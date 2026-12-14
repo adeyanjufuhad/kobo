@@ -102,7 +102,10 @@ export const novacFakeModule = {
   ),
   getTransfer: vi.fn(async (reference: string) => {
     await maybeFail("getTransfer");
-    return { status: transfers.get(reference) ?? ("pending" as TransferStatus) };
+    // Like Novac: a reference it never received is not found.
+    const status = transfers.get(reference);
+    if (!status) throw new (await actual()).NovacError("not_found", "fake: no such transfer");
+    return { status };
   }),
 };
 
