@@ -102,7 +102,7 @@ Ledger check in `afterEach` (11).
 
 - [x] All endpoints in API.md "Offline" plus the release cron work (built by Fuhad in #12, on a temporary ledger until TASK-02)
 - [x] PAYMENTS.md §9 items 6–9 and 11 proven by named tests (`settle`, `double-spend`, `order`, `parallel`, `allowances` and `summary` tests; invariants checked after every test)
-- [x] Milestone B on the preview deploy: Fuhad's offline payment settles and the vendor's balance goes up (offline flow e2e proven against local Postgres in `settlement/milestone-b.test.ts`)
+- [ ] Milestone B on the preview deploy: Fuhad's offline payment settles and the vendor's balance goes up (the flow is proven against local Postgres in `settlement/milestone-b.test.ts`; the live run with two phones is still to do)
 - [ ] `onFraudDetected` called with the agreed shape; Habeeb confirms (called as in §3; `fraud/index.ts` is a stub until Habeeb's TASK-04)
 - [x] `pnpm check` green; README status + CHANGELOG updated
 
