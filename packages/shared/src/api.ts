@@ -299,6 +299,70 @@ export type FraudCasesResponse = z.infer<typeof FraudCasesResponse>;
 export const FraudCaseResponse = z.object({ case: FraudCase });
 export type FraudCaseResponse = z.infer<typeof FraudCaseResponse>;
 
+// Money out: banks and payouts (API.md §3–§4) -------------------------------
+
+export const Bank = z.object({
+  code: z.string(),
+  name: z.string(),
+});
+export type Bank = z.infer<typeof Bank>;
+
+export const BanksResponse = z.object({
+  banks: z.array(Bank),
+});
+export type BanksResponse = z.infer<typeof BanksResponse>;
+
+export const SetVendorBankRequest = z.object({
+  bankCode: z.string().trim().min(1, "pick a bank"),
+  accountNumber: z
+    .string()
+    .trim()
+    .regex(/^\d{10}$/, "must be a 10-digit account number"),
+});
+export type SetVendorBankRequest = z.infer<typeof SetVendorBankRequest>;
+
+export const VendorBankResponse = z.object({
+  bankCode: z.string(),
+  bankName: z.string(),
+  accountNumberLast4: z.string().length(4),
+  accountName: z.string().nullable(),
+});
+export type VendorBankResponse = z.infer<typeof VendorBankResponse>;
+
+export const PayoutStatus = z.enum(["pending", "succeeded", "failed"]);
+export type PayoutStatus = z.infer<typeof PayoutStatus>;
+
+export const Payout = z.object({
+  id: z.string(),
+  status: PayoutStatus,
+  amountKobo: z.number().int().positive(),
+  bankName: z.string(),
+  accountNumberLast4: z.string().length(4),
+  createdAt: z.string(),
+});
+export type Payout = z.infer<typeof Payout>;
+
+export const CreatePayoutRequest = z.object({
+  amountKobo: z.number().int().positive("must be more than ₦0"),
+});
+export type CreatePayoutRequest = z.infer<typeof CreatePayoutRequest>;
+
+export const PayoutResponse = z.object({
+  payout: Payout,
+});
+export type PayoutResponse = z.infer<typeof PayoutResponse>;
+
+export const PayoutsListResponse = z.object({
+  items: z.array(Payout),
+});
+export type PayoutsListResponse = z.infer<typeof PayoutsListResponse>;
+
+export const PollPayoutsResponse = z.object({
+  checked: z.number().int().nonnegative(),
+  changed: z.number().int().nonnegative(),
+});
+export type PollPayoutsResponse = z.infer<typeof PollPayoutsResponse>;
+
 export const ResolveFraudCaseRequest = z.object({
   action: FraudResolution,
   note: z.string().trim().min(5).max(500),

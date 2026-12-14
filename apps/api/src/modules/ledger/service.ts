@@ -537,8 +537,9 @@ export async function ledgerCheck(tx?: DbOrTx): Promise<{ ok: boolean; problems:
   const { allowanceCheck } = await import("../allowances");
   problems.push(...(await allowanceCheck(tx as Tx | undefined)));
 
-  // 5. TODO(TASK-05): verify payout_clearing balance equals sum of pending payouts
-  //    via the payouts module's index.ts.
+  // 5. Payouts invariant: payout_clearing matches pending payouts and none stuck > 24h.
+  const { payoutCheck } = await import("../payouts");
+  problems.push(...(await payoutCheck(tx)));
 
   return { ok: problems.length === 0, problems };
 }
