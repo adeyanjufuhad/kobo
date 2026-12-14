@@ -9,6 +9,7 @@ import { botRoutes } from "./modules/bot";
 import { fraudRoutes } from "./modules/fraud/routes";
 import { ledgerRoutes } from "./modules/ledger";
 import { paymentsRoutes } from "./modules/payments";
+import { payoutRoutes } from "./modules/payouts";
 import { settlementRoutes } from "./modules/settlement";
 
 export function buildApp() {
@@ -28,6 +29,7 @@ export function buildApp() {
   app.route("/", botRoutes);
   app.route("/", fraudRoutes);
   app.route("/", paymentsRoutes);
+  app.route("/", payoutRoutes);
 
   return app;
 }
