@@ -45,10 +45,15 @@ class RollbackSentinel extends Error {
 export async function withTestTx<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   const db = getTestDb();
   try {
-    await db.transaction(async (tx) => {
-      const value = await runWithDb(tx, () => fn(tx));
-      throw new RollbackSentinel(value);
-    });
+    // REPEATABLE READ freezes the snapshot at transaction start so parallel `withCommittedTestDb`
+    // tests committing/deleting postings cannot shift system-account baselines mid-test.
+    await db.transaction(
+      async (tx) => {
+        const value = await runWithDb(tx, () => fn(tx));
+        throw new RollbackSentinel(value);
+      },
+      { isolationLevel: "repeatable read" },
+    );
   } catch (err) {
     if (err instanceof RollbackSentinel) {
       return err.value as T;
