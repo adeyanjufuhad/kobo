@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Mon 14 December 2026
 
+- TASK-03 (David, built by Fuhad): Novac needs `bankCode` and `customerEmail` to open an account (found by test-mode calls; the docs don't say), so top-up accounts now send both. #30
 - TASK-05 (David): vendor payouts and bank endpoints: `payouts` schema + migration `0007_payouts`, 24h cached `GET /v1/banks`, `PUT /v1/vendor/bank` (account verification, last-4-only response), idempotent `POST /v1/payouts` (wallet → `payout_clearing` inside tx, Novac transfer outside tx), `GET /v1/payouts` & `GET /v1/payouts/:id`, `handlePayoutResult` wired via `onPayoutResult` with Telegram alerts, `GET`/`POST /v1/cron/poll-payouts`, and `payoutCheck` invariant in `ledgerCheck`.
 - TASK-03 (David, built by Fuhad): log why a Novac account couldn't be made; DEPLOY.md §5 says to set `NOVAC_SECRET_KEY` on Vercel first. #28
 - TASK-03 (David, built by Fuhad): Novac top-ups: `novac.ts` client (payouts included), `virtual_accounts` and `novac_events`, `POST /v1/topups/account`, the webhook (credits only what Novac's verify confirms, once per reference) and admin replay; PAYMENTS.md §3.1 filled from the docs; `novacFake` for tests. #27
