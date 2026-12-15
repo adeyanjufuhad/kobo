@@ -78,7 +78,7 @@ export async function scan(page: Page, text: string): Promise<void> {
   await page.evaluate((code) => window.__koboTestScan?.(code), text);
 }
 
-/** Phone, then the 4-digit PIN on the keypad. */
+/** Phone, then the 4-digit PIN on the keypad. Waits for S3 device setup to finish too. */
 export async function logIn(page: Page, phone: string, pin: string): Promise<void> {
   await page.goto("/app/login");
   await page.getByPlaceholder("803 123 4567").fill(phone);
@@ -86,4 +86,5 @@ export async function logIn(page: Page, phone: string, pin: string): Promise<voi
   await expect(page.getByRole("status", { name: /Your PIN/ })).toBeVisible();
   await page.keyboard.type(pin);
   await page.waitForURL(/\/app\/?$/);
+  await expect(page.getByRole("link", { name: "Settings" })).toBeVisible({ timeout: 15_000 });
 }
