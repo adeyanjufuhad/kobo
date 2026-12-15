@@ -12,7 +12,7 @@ On the Obafemi Awolowo University (OAU) campus, small daily payments fail even w
 
 ## What Kobo does
 
-Kobo is an offline-first campus wallet built as an installable PWA for OAU. Students top up online, move up to ₦5,000 onto their phone as signed offline money for 72 hours, and pay vendors in airplane mode with QR codes. The vendor's phone verifies the payment locally in under a second with no network. When either phone reconnects, the payment settles in Kobo's double-entry ledger (0.5% vendor fee, ₦0 for students). Vendors cash out to their bank through Novac and check sales or draft cash-outs on Telegram.
+Kobo is an offline-first campus wallet built as an installable PWA for OAU. Students top up online, move up to ₦5,000 onto their phone as signed offline money for 72 hours, and pay vendors in airplane mode with QR codes. The vendor's phone verifies the payment locally, in seconds, with no network. When either phone reconnects, the payment settles in Kobo's double-entry ledger (0.5% vendor fee, ₦0 for students). Vendors cash out to their bank through Novac and check sales or draft cash-outs on Telegram.
 
 ![Kobo mobile view showing the wallet dashboard](docs/screens/landing-360.png)
 
@@ -75,7 +75,7 @@ Requires Node 22 and pnpm 9. Full setup notes are in [`docs/DEVELOPMENT.md`](doc
 pnpm install
 cp .env.example .env                 # fill in local env values
 pnpm --filter api db:migrate
-DEMO_SEED=1 pnpm --filter api db:seed
+DEMO_SEED=1 DEMO_PIN=<4 digits> pnpm --filter api db:seed
 pnpm dev                             # web on :3000, api on :8787
 pnpm check                           # typecheck, lint, engine purity check, and tests
 ```
