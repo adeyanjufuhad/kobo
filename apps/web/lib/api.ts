@@ -3,7 +3,12 @@
 //
 // Schemas follow docs/API.md. They live here until David's tasks export
 // <Name>Request/<Name>Response from @kobo/shared/api; then this file imports those instead.
-import { FraudCaseResponse, FraudCasesResponse, type FraudResolution } from "@kobo/shared/api";
+import {
+  CardTopupResponse,
+  FraudCaseResponse,
+  FraudCasesResponse,
+  type FraudResolution,
+} from "@kobo/shared/api";
 import { ERROR_CODES, type ErrorCode } from "@kobo/shared/errors";
 import { z } from "zod";
 import { reportNetwork } from "./online";
@@ -269,6 +274,8 @@ export const api = {
     call("POST", "/devices", { body, schema: z.object({ deviceId: z.string() }) }),
 
   topupAccount: () => call("POST", "/topups/account", { schema: TopupAccount }),
+  cardTopup: (amountKobo: number) =>
+    call("POST", "/topups/card", { body: { amountKobo }, schema: CardTopupResponse }),
   transactions: (limit = 20) =>
     call("GET", `/transactions?limit=${limit}`, { schema: Transactions }),
 

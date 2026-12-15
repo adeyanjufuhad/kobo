@@ -1,0 +1,43 @@
+{
+  "notify": "transaction",
+  "notifyType": "successful",
+  "data": {
+    "id": 2111347,
+    "card": {
+      "type": "MasterCard",
+      "token": "",
+      "issuer": "TEST BANK",
+      "country": "NG",
+      "last4Digits": "4444",
+      "first6Digits": "555555"
+    },
+    "amount": 1000,
+    "domain": "test",
+    "status": "successful",
+    "channel": "card",
+    "currency": "NGN",
+    "customer": {
+      "id": 1,
+      "name": "Tolu",
+      "email": "u-1@kobo.invalid",
+      "customerCode": "NCS_TEST"
+    },
+    "chargedAmount": 1000,
+    "transactionFee": 0,
+    "transferDetail": {
+      "bankCode": "",
+      "bankName": "",
+      "sessionId": "",
+      "accountNumber": "",
+      "originatorName": "",
+      "creditAccountName": "",
+      "originatorAccountNumber": ""
+    },
+    "checkoutMetadata": "{}",
+    "authorizationCode": "",
+    "paymentDescriptor": "NOVAC",
+    "gatewayResponseCode": "00",
+    "transactionReference": "kobo-ct-00000000-0000-7000-8000-000000000001",
+    "gatewayResponseMessage": "Transaction successful"
+  }
+}

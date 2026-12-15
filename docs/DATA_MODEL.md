@@ -84,6 +84,13 @@ virtual_accounts (
   created_at      timestamptz not null default now()
 );
 
+card_topups (                                -- who a card payment is for, saved before Novac sees it
+  reference     text primary key,            -- ours, kobo-ct-<uuid>
+  user_id       uuid not null references users(id),
+  amount_kobo   bigint not null check (amount_kobo > 0),
+  created_at    timestamptz not null default now()
+);
+
 novac_events (
   id            uuid primary key,
   event_key     text not null unique,        -- type + Novac reference

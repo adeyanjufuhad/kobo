@@ -406,3 +406,22 @@ export const LedgerCheckResponse = z.object({
   problems: z.array(z.string()),
 });
 export type LedgerCheckResponse = z.infer<typeof LedgerCheckResponse>;
+
+// Card top-ups (API.md "Money in") --------------------------------------------
+
+export const MIN_CARD_TOPUP_KOBO = 10_000;
+export const MAX_CARD_TOPUP_KOBO = 5_000_000;
+
+/** POST /v1/topups/card: start a card payment on Novac's own page. */
+export const CardTopupRequest = z.object({
+  amountKobo: z
+    .number()
+    .int()
+    .min(MIN_CARD_TOPUP_KOBO, "top up at least ₦100")
+    .max(MAX_CARD_TOPUP_KOBO, "the most you can top up by card is ₦50,000"),
+});
+export type CardTopupRequest = z.infer<typeof CardTopupRequest>;
+
+/** Where to send the person to pay. Money shows up only once Novac's webhook confirms it. */
+export const CardTopupResponse = z.object({ reference: z.string(), checkoutUrl: z.string().url() });
+export type CardTopupResponse = z.infer<typeof CardTopupResponse>;

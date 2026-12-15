@@ -109,7 +109,7 @@ const KIND_TITLES: Partial<Record<Transaction["kind"], string>> = {
 };
 
 const KIND_EXPLAIN: Partial<Record<Transaction["kind"], string>> = {
-  topup: "Money you sent to your Kobo account.",
+  topup: "Money you added to your wallet.",
   allowance_issue: "Moved from your wallet to offline money on this phone.",
   allowance_release: "Offline money you didn't spend, back in your wallet.",
   settlement: "A payment Kobo has settled.",
@@ -137,7 +137,8 @@ export function transactionRows(items: Transaction[]): TxRow[] {
         t.kind === "settlement"
           ? { label: t.direction === "in" ? ("From" as const) : ("To" as const), name: t.label }
           : undefined,
-      method: RECEIPT_TYPE[t.kind].method,
+      method:
+        t.kind === "topup" && t.label === "Card top-up" ? "Card" : RECEIPT_TYPE[t.kind].method,
       feeKobo: t.feeKobo,
       reference: { label: "Reference", value: t.id.toUpperCase() },
     },

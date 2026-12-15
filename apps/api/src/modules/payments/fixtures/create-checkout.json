@@ -1,0 +1,13 @@
+{
+  "status": true,
+  "message": "Transaction Initialized successfully",
+  "data": {
+    "transactionReference": "kobo-ct-00000000-0000-7000-8000-000000000001",
+    "amount": 1000,
+    "statusCode": "01",
+    "statusMessage": "Transaction initiated successfully",
+    "publicKey": "nc_testpk_FAKE",
+    "paymentRedirectUrl": "https://checkout.novacpayment.com/pay/payments?reference=kobo-ct-00000000-0000-7000-8000-000000000001",
+    "collectionPaymentOptions": "CARD"
+  }
+}
