@@ -72,11 +72,19 @@ export async function closeTestDb(): Promise<void> {
 }
 
 /**
- * Run `fn` with `getDb()` bound to the test database itself, no wrapping transaction, so rows
- * commit. Only for tests that need real concurrent transactions (they can't share one); the
- * test database is rebuilt at the start of every run. Never touches DATABASE_URL.
+ * Run `fn` with `getDb()` bound to the test database itself, outside any test's transaction.
+ *
+ * In a `*.committed.test.ts` file rows really commit, for tests that need real concurrent
+ * transactions (they can't share one). Those files run alone, after all the others
+ * (vitest.config.ts), because ledgerCheck totals the whole database and would see their rows.
+ * Everywhere else this is read only, so a stray write fails at once instead of making some
+ * other file fail now and then. Never touches DATABASE_URL.
  */
 export async function withCommittedTestDb<T>(fn: (db: Db) => Promise<T>): Promise<T> {
   const db = getTestDb();
-  return runWithDb(db, () => fn(db));
+  if (process.env.KOBO_TEST_COMMITS === "1") return runWithDb(db, () => fn(db));
+  return db.transaction((tx) => runWithDb(tx, () => fn(tx as unknown as Db)), {
+    isolationLevel: "repeatable read",
+    accessMode: "read only",
+  });
 }

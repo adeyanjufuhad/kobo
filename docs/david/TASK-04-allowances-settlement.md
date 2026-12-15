@@ -93,7 +93,7 @@ Vendor summary per PAYMENTS.md §5 "Vendor summary" and `GET /v1/vendor/summary`
 | `settle.test.ts` | happy path pays vendor P − fee and fee account; payer and vendor upload the same token → settles once (6); tampered → invalid; unknown allowance; too late |
 | `double-spend.test.ts` | two tokens same seq for two vendors: both paid, payer frozen, cover from wallet then `fraud_loss` exactly, `onFraudDetected` called once even if re-uploaded (7); overspend past allowance handled the same; token with seq above `closing_seq` after close is fraud (9) |
 | `order.test.ts` | the same 6 tokens uploaded in 5 random orders give identical final balances (8) |
-| `parallel.test.ts` | 10 parallel uploads of overlapping batches: no double credit, invariants hold |
+| `parallel.committed.test.ts` | 10 parallel uploads of overlapping batches: no double credit, invariants hold |
 | `summary.test.ts` | Lagos day boundaries (23:30 and 00:30 Lagos) |
 
 Ledger check in `afterEach` (11).

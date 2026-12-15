@@ -1,4 +1,4 @@
-// TASK-04 §6 parallel.test.ts: 10 parallel uploads of overlapping batches. These run on the
+// TASK-04 §6 parallel.committed.test.ts: 10 parallel uploads of overlapping batches. These run on the
 // test database without a rolled-back transaction (rows commit), because concurrent transactions can't share a rolled-back one;
 // the test database is rebuilt at the start of every run.
 import { afterAll, describe, expect, it, vi } from "vitest";
