@@ -83,8 +83,14 @@ interface Envelope {
   data?: unknown;
 }
 
+/** Novac's message for our logs, without keys, account numbers or phone numbers (SEC-2). */
 const safeMessage = (m: unknown) =>
-  typeof m === "string" ? m.replace(/[A-Za-z0-9_-]{24,}/g, "…").slice(0, 160) : undefined;
+  typeof m === "string"
+    ? m
+        .replace(/[A-Za-z0-9_-]{24,}/g, "…")
+        .replace(/\d{6,}/g, "…")
+        .slice(0, 160)
+    : undefined;
 
 async function request(
   method: "GET" | "POST",
