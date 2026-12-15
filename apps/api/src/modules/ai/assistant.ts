@@ -9,7 +9,7 @@ import { lagosToday } from "../settlement";
 import { AiError } from "./client";
 import { overDailyCap } from "./limits";
 import { runAgent, type AgentReply } from "./loop";
-import { ASSISTANT_PROMPT, contextLine } from "./prompts/assistant";
+import { ASSISTANT_PROMPT, contextLine, detectLanguage } from "./prompts/assistant";
 import { ASSISTANT_TOOLS } from "./tools/assistant";
 
 const MEMORY_MS = 24 * 3_600_000;
@@ -62,6 +62,7 @@ export async function answerFreeText(
         name: user.name.split(/\s+/)[0] ?? user.name,
         role: user.role,
         today: lagosToday(now),
+        replyIn: detectLanguage(said),
       })}\n${said}`,
     });
   } catch (err) {

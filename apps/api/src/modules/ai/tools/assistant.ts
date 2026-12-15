@@ -11,11 +11,12 @@ import { getUser } from "../../auth";
 // drafts.ts directly, not the bot's index: the bot imports this module for free text.
 import { createPayoutDraft, MIN_PAYOUT_KOBO } from "../../bot/drafts";
 import { getPendingSyncCount, listPendingPayouts } from "../../bot/data";
-import { formatLagos as lagosText } from "../../bot/format";
+import { formatLagos as lagosText, text } from "../../bot/format";
 import { getBalances, listTransactions } from "../../ledger";
 import { getVendorSummary, lagosToday } from "../../settlement";
 import { paymentTokens } from "../../settlement/schema";
 import type { Tool } from "../loop";
+import { formatKobo } from "@kobo/shared/money";
 
 const DAY_MS = 86_400_000;
 const lagosMidnight = (date: string) => new Date(`${date}T00:00:00+01:00`);
@@ -274,6 +275,8 @@ export const getPayoutStatusTool: Tool<z.infer<typeof payoutArgs>> = {
         at: lagosText(new Date(payout.createdAt)),
       },
       note: PAYOUT_NOTE[payout.status],
+      // Worded for the person, with the amount: the model tends to repeat this line as it is.
+      sayNext: `Your ${formatKobo(payout.amountKobo)} cash-out to ${payout.bankName} ••${payout.accountNumberLast4}: ${PAYOUT_NOTE[payout.status]}`,
     };
   },
 };
@@ -313,6 +316,9 @@ export const draftPayoutTool: Tool<z.infer<typeof draftArgs>> = {
         sayNext: "Tap Confirm below to send it, or Cancel to stop.",
       };
     } catch (err) {
+      if (err instanceof ApiError && err.code === "forbidden") {
+        return { drafted: false, error: "vendors_only", sayNext: text.cashoutVendorsOnly };
+      }
       if (err instanceof ApiError) {
         // The asked amount and the wallet in ₦ let the model see a naira/kobo slip and retry.
         const { walletKobo } = await getBalances(userId);

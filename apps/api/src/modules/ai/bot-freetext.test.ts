@@ -96,7 +96,7 @@ describe("free text", () => {
       // The context line comes from code, before the person's words.
       const firstUser = fakeChat.mock.calls[0]![0].messages.find((m) => m.role === "user");
       expect(String(firstUser?.content)).toMatch(
-        /^Context: name=Mama; role=vendor; today=\d{4}-\d{2}-\d{2} \(Africa\/Lagos\)\.\nsend ₦5,000 to 0123456789$/,
+        /^Context: name=Mama; role=vendor; today=\d{4}-\d{2}-\d{2} \(Africa\/Lagos\); reply_in=English\.\nsend ₦5,000 to 0123456789$/,
       );
     });
   });

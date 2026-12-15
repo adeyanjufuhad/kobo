@@ -8,6 +8,7 @@ import { authRoutes } from "./modules/auth";
 import { botRoutes } from "./modules/bot";
 import { fraudRoutes } from "./modules/fraud/routes";
 import { ledgerRoutes } from "./modules/ledger";
+import { nudgeRoutes } from "./modules/nudges";
 import { paymentsRoutes } from "./modules/payments";
 import { payoutRoutes } from "./modules/payouts";
 import { settlementRoutes } from "./modules/settlement";
@@ -30,6 +31,7 @@ export function buildApp() {
   app.route("/", fraudRoutes);
   app.route("/", paymentsRoutes);
   app.route("/", payoutRoutes);
+  app.route("/", nudgeRoutes);
 
   return app;
 }
