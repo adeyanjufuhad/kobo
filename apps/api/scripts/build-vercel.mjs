@@ -52,6 +52,8 @@ writeFileSync(
         { path: "/v1/cron/retry-fraud-reviews", schedule: "45 2 * * *" },
         // Payouts settle by webhook; this daily poll only catches one Novac never sent.
         { path: "/v1/cron/poll-payouts", schedule: "0 3 * * *" },
+        // 07:00 Lagos: one short Telegram nudge per person when a rule matches (no model call).
+        { path: "/v1/cron/nudges", schedule: "0 6 * * *" },
       ],
     },
     null,

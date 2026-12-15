@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Tue 15 December 2026
 
+- TASK-05 (Habeeb, built by Fuhad): daily Telegram nudges at 07:00 Lagos (four rules, one per person per day, no model call) and `pnpm --filter api eval`, 20 assistant cases at 18/20 with the dev key; the assistant now gets the reply language from code. #35
 - TASK-04 (David): Milestone B passed live on production: an ₦800 offline QR payment settled after the vendor's phone synced (₦14,129 → ₦14,925). #34
 - TASK-03/04/05 (David): end-to-end Postgres tests proving Milestone B offline settlement (`settlement/milestone-b.test.ts`), vendor cash-out + Novac webhook (`payouts/e2e.test.ts`), and virtual-account top-up + funded webhook (`payments/e2e.test.ts`).
 - Fuhad: the assistant's payout status reads real cash-outs; its payment list and explanations use the ledger's `listTransactions` (the same rows as Activity); a student's `/today` shows real payments; the payout poll runs daily; DEPLOY.md §6 matches the real crons. #32

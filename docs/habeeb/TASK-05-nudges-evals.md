@@ -16,17 +16,17 @@ Three things that make the demo land. Nudges: a daily cron sends one short, usef
 
 ## 1. Files you own (and the only files you change)
 
-| Path | What |
-|---|---|
-| `apps/api/src/modules/nudges/schema.ts` | `nudges_sent` |
-| `apps/api/src/modules/nudges/rules.ts` | pure rule functions + templates |
-| `apps/api/src/modules/nudges/service.ts` | `runNudges(now)` |
-| `apps/api/src/modules/nudges/routes.ts` | `POST /v1/cron/nudges` |
-| `apps/api/src/modules/nudges/*.test.ts` | tests |
-| `apps/api/drizzle/0009_*.sql` | generated |
-| `apps/api/src/db/seed-demo.ts` | demo users and history, run when `DEMO_SEED=1` (David's `seed.ts` calls it) |
-| `apps/api/src/modules/ai/evals/assistant.cases.json`, `run.ts` | evals; script `pnpm --filter api eval` |
-| `docs/AI_LAYER.md` §9 | measured numbers |
+| Path                                                           | What                                                                        |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `apps/api/src/modules/nudges/schema.ts`                        | `nudges_sent`                                                               |
+| `apps/api/src/modules/nudges/rules.ts`                         | pure rule functions + templates                                             |
+| `apps/api/src/modules/nudges/service.ts`                       | `runNudges(now)`                                                            |
+| `apps/api/src/modules/nudges/routes.ts`                        | `POST /v1/cron/nudges`                                                      |
+| `apps/api/src/modules/nudges/*.test.ts`                        | tests                                                                       |
+| `apps/api/drizzle/0009_*.sql`                                  | generated                                                                   |
+| `apps/api/src/db/seed-demo.ts`                                 | demo users and history, run when `DEMO_SEED=1` (David's `seed.ts` calls it) |
+| `apps/api/src/modules/ai/evals/assistant.cases.json`, `run.ts` | evals; script `pnpm --filter api eval`                                      |
+| `docs/AI_LAYER.md` §9                                          | measured numbers                                                            |
 
 ## 2. Setup
 
@@ -47,13 +47,13 @@ git switch -c habeeb/task-05-nudges-evals
 
 `seed-demo.ts` creates, idempotently (fixed uuids):
 
-| Who | Role | State |
-|---|---|---|
-| Tolu Adebayo | student | wallet ₦5,000 via a `topup` journal with ref `seed-topup-1`; no allowance (loaded live) |
-| Mama Tolu's Buttery | vendor | bank set (test bank), 9 settled payments today from seeded students |
-| Seun's Printing | vendor | bank set |
-| Kemi (cheater) | student | wallet ₦2,000, for the staged double spend |
-| Admin | admin | for Habeeb |
+| Who                 | Role    | State                                                                                   |
+| ------------------- | ------- | --------------------------------------------------------------------------------------- |
+| Tolu Adebayo        | student | wallet ₦5,000 via a `topup` journal with ref `seed-topup-1`; no allowance (loaded live) |
+| Mama Tolu's Buttery | vendor  | bank set (test bank), 9 settled payments today from seeded students                     |
+| Seun's Printing     | vendor  | bank set                                                                                |
+| Kemi (cheater)      | student | wallet ₦2,000, for the staged double spend                                              |
+| Admin               | admin   | for Habeeb                                                                              |
 
 PINs come from env `DEMO_PIN` (not committed). Print logins (phone + "PIN from DEMO_PIN") at the end. Historic payments are made with the engine and `settleTokens`, not by inserting journals, so the history is real.
 
@@ -66,19 +66,19 @@ PINs come from env `DEMO_PIN` (not committed). Print logins (phone + "PIN from D
 
 ## 6. Tests
 
-| File | Cases |
-|---|---|
-| `rules.test.ts` | each rule's true and false edges (e.g. ₦499 vs ₦500, 23h vs 25h); priority order |
+| File                 | Cases                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| `rules.test.ts`      | each rule's true and false edges (e.g. ₦499 vs ₦500, 23h vs 25h); priority order         |
 | `run-nudges.test.ts` | one per user per day even if run twice; frozen and unlinked skipped; no Groq call (AI-3) |
-| `seed.test.ts` | running the seed twice gives the same balances; ledger check ok |
+| `seed.test.ts`       | running the seed twice gives the same balances; ledger check ok                          |
 
 ## Done means
 
 - [ ] Nudges send on the preview with seeded users (screenshot of one, personal data hidden)
 - [x] `DEMO_SEED=1 pnpm --filter api db:seed` builds the DEMO.md world on a fresh database (built by Fuhad)
-- [ ] Evals ≥ 18/20 with the dev key; output in the PR
-- [ ] AI_LAYER.md §9 filled
-- [ ] `pnpm check` green; README status + CHANGELOG updated
+- [x] Evals ≥ 18/20 with the dev key; output in the PR (built by Fuhad: 18/20 twice on 15 Dec)
+- [x] AI_LAYER.md §9 filled
+- [x] `pnpm check` green; README status + CHANGELOG updated
 
 ## Don't
 

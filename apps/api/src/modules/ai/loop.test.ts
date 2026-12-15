@@ -155,3 +155,14 @@ describe("runAgent", () => {
     expect(sent(0).map((m) => m.content)).toEqual(["SYSTEM", "m2", "m3", "m4", "m5", "next"]);
   });
 });
+
+describe("detectLanguage", () => {
+  it("finds Yoruba, Pidgin, or falls back to English", async () => {
+    const { detectLanguage } = await import("./prompts/assistant");
+    expect(detectLanguage("Ẹ jọ̀ọ́, mélòó ni owó mi?")).toBe("yo");
+    expect(detectLanguage("How much I don make today?")).toBe("pcm");
+    expect(detectLanguage("Abeg wetin remain for my wallet?")).toBe("pcm");
+    expect(detectLanguage("What's my balance?")).toBe("en");
+    expect(detectLanguage("Send 5k to my GTB")).toBe("en");
+  });
+});
