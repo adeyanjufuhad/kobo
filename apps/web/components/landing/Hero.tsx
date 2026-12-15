@@ -33,7 +33,7 @@ export function Hero() {
             pixelSize={3}
             waveSpeed={0.035}
             waveFrequency={2.4}
-            waveAmplitude={0.2}
+            waveAmplitude={0.26}
             mouseEffect="ripple"
             mouseRadius={0.35}
           />

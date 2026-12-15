@@ -74,8 +74,8 @@
   --gold-700: #a07a1f;    /* dim gold specks */
   --gold-50: #fdf6e6;     /* hero's rotating word */
   --sky-0: #1f8a5b;       /* top of the hero band */
-  --sky-deep: #24905f;    /* hero dither, dark */
-  --sky-soft: #37a474;    /* hero dither, light */
+  --sky-deep: #1f8256;    /* hero dither, dark */
+  --sky-soft: #3da97a;    /* hero dither, light */
   --shade: #002814;       /* shadows on the brand band */
   --shade-deep: #001e0f;  /* shadows under the dark phone */
   --black: #000000;       /* hairline shadows in device art */
