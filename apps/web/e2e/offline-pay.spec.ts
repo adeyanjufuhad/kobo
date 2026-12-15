@@ -1,14 +1,14 @@
 // TESTING.md §6: a student pays a vendor with both phones offline, then both settle online.
-// Needs the API on localhost:8787 with the test database and the two users below seeded with
-// these PINs, the student holding at least ₦2,000. Until the API has auth and payments, this
-// test skips itself with the reason.
+// Runs against the local API on localhost:8787 backed by TEST_DATABASE_URL with the demo users
+// seeded (apps/api/src/db/seed-demo.ts).
 import { expect, request, test } from "@playwright/test";
 import { cutApi, logIn, qrText, restoreApi, scan } from "./helpers";
 
 const API = "http://localhost:8787/v1";
-// Must match the e2e users in the API's test seed (raised with David in TASK-05's PR).
-const STUDENT = { phone: "8030000001", pin: "1357" };
-const VENDOR = { phone: "8030000002", pin: "2468" };
+const PIN = process.env.DEMO_PIN?.trim() || "1357";
+// Demo users from apps/api/src/db/seed-demo.ts (Tolu student with ₦5,000; Mama Tolu vendor).
+const STUDENT = { phone: "8100000001", pin: PIN };
+const VENDOR = { phone: "8100000002", pin: PIN };
 
 test.beforeAll(async () => {
   const api = await request.newContext();
@@ -38,14 +38,16 @@ test("pays ₦800 with both phones offline, then settles", async ({ browser }) =
   const a = await student.newPage();
   const b = await vendor.newPage();
 
-  // 1. Both sign in.
+  // 1. Both sign in (and finish one-time S3 device registration before going offline).
   await logIn(a, STUDENT.phone, STUDENT.pin);
   await logIn(b, VENDOR.phone, VENDOR.pin);
 
   // 2. A loads ₦2,000 offline money.
   await a.goto("/app/load");
-  await a.getByRole("button", { name: "₦2,000", exact: true }).click();
-  await a.getByRole("button", { name: "Load ₦2,000" }).click();
+  const chip = a.getByRole("button", { name: "₦2,000", exact: true });
+  await expect(chip).toBeEnabled();
+  await chip.click();
+  await a.getByRole("button", { name: /^(Load ₦2,000|Renew offline money)$/ }).click();
   await a.waitForURL(/\/app\/?$/);
 
   // 3. Both phones lose the network: nothing reaches the API. (The pages themselves loading
@@ -61,6 +63,7 @@ test("pays ₦800 with both phones offline, then settles", async ({ browser }) =
 
   // 5. A confirms with the PIN and shows the token; B scans it and sees Paid.
   await a.waitForURL(/\/app\/pay\/confirm/);
+  await expect(a.getByRole("status", { name: /Your PIN/ })).toBeVisible();
   await a.keyboard.type(STUDENT.pin);
   await a.waitForURL(/\/app\/pay\/show/);
   const token = await qrText(a);
@@ -69,13 +72,28 @@ test("pays ₦800 with both phones offline, then settles", async ({ browser }) =
   await scan(b, token);
   await expect(b.getByRole("status", { name: "Paid ₦800" })).toBeVisible();
 
-  // 6. Back online: within 10 seconds both see it settled.
+  // 6. Back online: within 10 seconds A's history and B's history/summary show it settled.
+  //    Vendor nets ₦796 on an ₦800 payment (0.5% fee, PAYMENTS.md §8).
   await restoreApi(student);
   await restoreApi(vendor);
-  for (const page of [a, b]) {
-    await page.goto("/app/history");
-    await expect(page.getByText("Settled").first()).toBeVisible({ timeout: 10_000 });
-  }
+  await a.goto("/app/history");
+  await expect(
+    a.locator("li", { hasText: "₦800" }).filter({ hasText: "Settled" }).first(),
+  ).toBeVisible({ timeout: 10_000 });
+
+  await b.goto("/app/history");
+  await expect(
+    b
+      .locator("li", { hasText: "Tolu Adebayo" })
+      .filter({ hasText: "+₦796" })
+      .filter({ hasText: "Settled" })
+      .first(),
+  ).toBeVisible({ timeout: 10_000 });
+
+  await b.goto("/app");
+  await expect(
+    b.locator("li", { hasText: "+₦800" }).filter({ hasText: "Settled" }).first(),
+  ).toBeVisible({ timeout: 10_000 });
 
   await student.close();
   await vendor.close();
