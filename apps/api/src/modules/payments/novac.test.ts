@@ -10,9 +10,11 @@ import verifyAccount from "./fixtures/account-verify.json";
 import banks from "./fixtures/payout-banks.json";
 import verifyTx from "./fixtures/verify-transaction.json";
 import funded from "./fixtures/webhook-funded.json";
+import checkout from "./fixtures/create-checkout.json";
 import payoutFailed from "./fixtures/webhook-payout-failed.json";
 import payoutOk from "./fixtures/webhook-payout-successful.json";
 import {
+  createCardCheckout,
   createVirtualAccount,
   fetchTransaction,
   getTransfer,
@@ -57,6 +59,7 @@ afterEach(() => {
   process.env.NOVAC_BASE_URL = "";
   process.env.NOVAC_WEBHOOK_SECRET = "";
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("amounts (MONEY-5)", () => {
@@ -152,6 +155,37 @@ describe("requests", () => {
         narration: "x",
       }),
     ).rejects.toMatchObject({ code: "rejected" });
+  });
+
+  it("opens a card checkout with the public key and only trusts Novac's address", async () => {
+    vi.stubEnv("NOVAC_PUBLIC_KEY", "nc_testpk_FAKE");
+    const input = {
+      reference: "kobo-ct-00000000-0000-7000-8000-000000000001",
+      amountKobo: 100_050,
+      redirectUrl: "https://kobo.test/app/topup",
+      user: { id: "00000000-0000-7000-8000-000000000001", name: "Tolu Adebayo" },
+    };
+    answer(200, checkout);
+    expect(await createCardCheckout(input)).toEqual({ url: checkout.data.paymentRedirectUrl });
+    const call = lastCall();
+    expect(call.url).toBe("https://novac.test/api/v1/initiate");
+    expect(call.headers.Authorization).toBe("Bearer nc_testpk_FAKE");
+    expect(call.body).toMatchObject({
+      transactionReference: input.reference,
+      amount: 1000.5,
+      currency: "NGN",
+      allowedPaymentOptions: "CARD",
+      redirectUrl: input.redirectUrl,
+    });
+    for (const paymentRedirectUrl of [
+      "https://evil.test/novacpayment.com",
+      "https://evilnovacpayment.com/pay",
+      "javascript:alert(1)",
+      "not a url",
+    ]) {
+      answer(200, { ...checkout, data: { ...checkout.data, paymentRedirectUrl } });
+      await expect(createCardCheckout(input)).rejects.toMatchObject({ code: "invalid_response" });
+    }
   });
 
   it("lists banks and resolves an account name", async () => {

@@ -32,6 +32,7 @@ export type NovacEvent =
       amountKobo: number;
       paidAt: string;
     }
+  | { type: "card_paid"; reference: string; amountKobo: number }
   | { type: "transfer_succeeded" | "transfer_failed"; reference: string }
   | { type: "other"; raw: unknown };
 
@@ -89,9 +90,10 @@ async function request(
   method: "GET" | "POST",
   path: string,
   body?: Record<string, unknown>,
+  keyName: "NOVAC_SECRET_KEY" | "NOVAC_PUBLIC_KEY" = "NOVAC_SECRET_KEY",
 ): Promise<unknown> {
-  const key = process.env.NOVAC_SECRET_KEY || env.NOVAC_SECRET_KEY;
-  if (!key) throw new NovacError("unavailable", "NOVAC_SECRET_KEY is not set");
+  const key = process.env[keyName] || env[keyName];
+  if (!key) throw new NovacError("unavailable", `${keyName} is not set`);
 
   let res: Response;
   try {
@@ -213,6 +215,52 @@ export async function getVirtualAccount(reference: string): Promise<VirtualAccou
   );
 }
 
+// Card checkout ----------------------------------------------------------------------------
+
+const CARD_PREFIX = "kobo-ct-";
+/** Our reference for one card payment (Novac takes 16 to 50 characters). */
+export const cardReference = (id: string) => `${CARD_PREFIX}${id}`;
+
+/**
+ * Open a card payment on Novac's hosted page; the card is typed there and never reaches Kobo.
+ * This one call takes the public key: with the secret key Novac answers 403 "only public key
+ * can be used" (test call, 15 Dec).
+ */
+export async function createCardCheckout(input: {
+  reference: string;
+  amountKobo: number;
+  redirectUrl: string;
+  user: { id: string; name: string };
+}): Promise<{ url: string }> {
+  const [firstName, ...rest] = input.user.name.trim().split(/\s+/);
+  const data = record(
+    await request(
+      "POST",
+      "/api/v1/initiate",
+      {
+        transactionReference: input.reference,
+        amount: toNaira(input.amountKobo),
+        currency: "NGN",
+        redirectUrl: input.redirectUrl,
+        allowedPaymentOptions: "CARD",
+        checkoutCustomerData: {
+          email: placeholderEmail(input.user.id),
+          firstName: firstName || "Kobo",
+          lastName: rest.join(" ") || firstName || "Kobo",
+        },
+      },
+      "NOVAC_PUBLIC_KEY",
+    ),
+  );
+  const url = str(data, "paymentRedirectUrl");
+  // We send people to this address, so it has to be Novac's.
+  const { protocol, hostname } = URL.canParse(url) ? new URL(url) : { protocol: "", hostname: "" };
+  if (protocol !== "https:" || !/(^|\.)novacpayment\.com$/.test(hostname)) {
+    throw new NovacError("invalid_response", "Novac's checkout address isn't Novac's");
+  }
+  return { url };
+}
+
 // Webhooks ---------------------------------------------------------------------------------
 
 /** The caller's address as Vercel reports it (Vercel sets these; a client can't). */
@@ -252,6 +300,19 @@ export function verifyWebhook(rawBody: string, headers: Headers, url?: string): 
   return ip !== null && NOVAC_WEBHOOK_IPS.includes(ip);
 }
 
+/** Set on stored events in place of the card details, which we never keep. */
+export const CARD_SEEN = "cardSeen";
+
+/** True when Novac's payment record shows a card paid, not just that the checkout closed. */
+export function usedCard(data: Record<string, unknown> | undefined): boolean {
+  const card = data?.card as Record<string, unknown> | undefined;
+  return (
+    data?.[CARD_SEEN] === true ||
+    optStr(card, "last4Digits") !== null ||
+    optStr(data, "channel")?.toLowerCase() === "card"
+  );
+}
+
 /** Our shape for a webhook body; anything we don't act on is `other`. */
 export function parseWebhook(rawBody: string): NovacEvent | null {
   let body: unknown;
@@ -279,10 +340,23 @@ export function parseWebhook(rawBody: string): NovacEvent | null {
     return { type: "other", raw: body };
   }
 
+  const reference = optStr(data, "transactionReference");
+  if (reference?.startsWith(CARD_PREFIX)) {
+    // A real card payment says so. Without that sign it isn't credited, whatever it claims:
+    // in test mode Novac also sends "successful" for a checkout that was only looked up.
+    if (kind !== "transaction" || outcome !== "successful" || !usedCard(data)) {
+      return { type: "other", raw: body };
+    }
+    try {
+      return { type: "card_paid", reference, amountKobo: toKobo(data?.amount) };
+    } catch {
+      return { type: "other", raw: body };
+    }
+  }
+
   // Money into a virtual account arrives as a bank-transfer collection.
   const transfer = data?.transferDetail as Record<string, unknown> | undefined;
   const accountNumber = optStr(transfer, "accountNumber");
-  const reference = optStr(data, "transactionReference");
   if (
     ["transaction", "wallet_funding", "banktransfer"].includes(kind) &&
     outcome === "successful" &&

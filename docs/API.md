@@ -79,6 +79,8 @@ Rules: phone normalised to `+234…` (accepts `0803…`, `803…`, `+234803…`)
 
 **`POST /v1/topups/account`** (not frozen) → `200 { bankName, accountNumber, accountName }`. Creates the Novac virtual account the first time. Errors: `503 novac_unavailable`.
 
+**`POST /v1/topups/card`** (not frozen) `{ amountKobo }` (10,000 to 5,000,000) → `200 { reference, checkoutUrl }`. Send the person to `checkoutUrl` (Novac's page); the wallet goes up once Novac's webhook confirms it, so watch `GET /v1/me`. Errors: `400 invalid_input`, `503 novac_unavailable`. See [PAYMENTS.md](PAYMENTS.md) §3.4.
+
 **`POST /v1/webhooks/novac`** (public; signature checked) → always `200` once the signature is valid; `401` if not. See [PAYMENTS.md](PAYMENTS.md) §3.3.
 
 **`GET /v1/transactions?limit=20&before=<iso>`** →

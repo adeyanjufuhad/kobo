@@ -4,10 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { Banner } from "../../../components/ui/Banner";
 import { Card } from "../../../components/ui/Card";
 import { Skeleton } from "../../../components/ui/Skeleton";
+import { CardTopup, takePendingTopup } from "../../../components/wallet/CardTopup";
 import { TopBar } from "../../../components/wallet/TopBar";
 import { useWallet } from "../../../components/wallet/WalletProvider";
 import { api, ApiError, type TopupAccount } from "../../../lib/api";
 import * as store from "../../../lib/store";
+
+/** Novac sends people back with `?reference=…&status=…`. It only picks the words: never money. */
+type Return = "none" | "checking" | "slow" | "failed";
 
 /** S5 */
 export default function TopUp() {
@@ -17,7 +21,26 @@ export default function TopUp() {
   const [copied, setCopied] = useState(false);
   const [added, setAdded] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const [back, setBack] = useState<Return>("none");
   const start = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    if (!query.has("reference")) return;
+    const before = takePendingTopup();
+    if (before !== undefined) start.current = before;
+    const ok = !/fail|abandon|cancel/i.test(query.get("status") ?? "");
+    const shown = setTimeout(() => {
+      setBack(ok ? "checking" : "failed");
+      // A reload shouldn't say "checking" again.
+      window.history.replaceState(null, "", window.location.pathname);
+    }, 0);
+    const slow = setTimeout(() => setBack((b) => (b === "checking" ? "slow" : b)), 60_000);
+    return () => {
+      clearTimeout(shown);
+      clearTimeout(slow);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,13 +83,26 @@ export default function TopUp() {
     <main className="w-page">
       <TopBar title="Top up" />
       {added > 0 && <Banner tone="success">{formatKobo(added)} added.</Banner>}
+      {added === 0 && back === "checking" && (
+        <Banner tone="warn">Checking your payment. This takes a few seconds.</Banner>
+      )}
+      {added === 0 && back === "slow" && (
+        <Banner tone="warn">
+          We haven&apos;t heard from Novac yet. Your money will show up here once they confirm it.
+        </Banner>
+      )}
+      {added === 0 && back === "failed" && (
+        <Banner tone="danger">That payment didn&apos;t go through. You can try again.</Banner>
+      )}
       {error && (
         <Banner tone="danger" onRetry={() => setAttempt((a) => a + 1)}>
           {error}
         </Banner>
       )}
 
-      <p className="w-eyebrow">Your Kobo account</p>
+      <CardTopup walletKobo={wallet} frozen={w.user.frozen} />
+
+      <p className="w-eyebrow">Or send from your bank</p>
       <Card className="w-bank">
         {account ? (
           <>
