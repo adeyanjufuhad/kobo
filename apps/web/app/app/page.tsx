@@ -196,9 +196,11 @@ function StudentHome() {
   const card =
     ready > 0
       ? {
-          label: "Next payment",
-          title: "Scan the vendor's code",
-          sub: `Up to ${formatKobo(maxPay)} in one payment`,
+          label: frozen ? "Account paused" : "Next payment",
+          title: frozen ? "Payments are on hold" : "Scan the vendor's code",
+          sub: frozen
+            ? "Check Telegram or contact us."
+            : `Up to ${formatKobo(maxPay)} in one payment`,
           action: (
             <ButtonLink href="/app/pay/scan" disabled={frozen} size="small">
               <Icon icon={QrCodeIcon} size={18} strokeWidth={2} /> Pay
@@ -207,9 +209,11 @@ function StudentHome() {
         }
       : (wallet ?? 0) > 0
         ? {
-            label: "Before you go offline",
-            title: "Load offline money",
-            sub: `Up to ${formatKobo(MAX_ALLOWANCE_KOBO)} for 3 days`,
+            label: frozen ? "Account paused" : "Before you go offline",
+            title: frozen ? "Payments are on hold" : "Load offline money",
+            sub: frozen
+              ? "Check Telegram or contact us."
+              : `Up to ${formatKobo(MAX_ALLOWANCE_KOBO)} for 3 days`,
             action: (
               <ButtonLink href="/app/load" needsData disabled={frozen} size="small">
                 Load
@@ -217,9 +221,9 @@ function StudentHome() {
             ),
           }
         : {
-            label: "Start here",
-            title: "Add money to start",
-            sub: "It takes a minute.",
+            label: frozen ? "Account paused" : "Start here",
+            title: frozen ? "Payments are on hold" : "Add money to start",
+            sub: frozen ? "Check Telegram or contact us." : "It takes a minute.",
             action: (
               <ButtonLink href="/app/topup" needsData disabled={frozen} size="small">
                 Top up
@@ -244,9 +248,11 @@ function StudentHome() {
         kicker={kicker}
         kobo={ready}
         sub={
-          ready > 0
-            ? "Ready to spend at any Kobo vendor, with no data."
-            : "Load some from your wallet to pay with no data."
+          frozen
+            ? "Your account is paused while a person checks."
+            : ready > 0
+              ? "Ready to spend at any Kobo vendor, with no data."
+              : "Load some from your wallet to pay with no data."
         }
         card={card}
       />
@@ -339,7 +345,11 @@ function VendorHome() {
       <Hero
         kicker={`Today · ${count === 1 ? "1 payment" : `${count} payments`}`}
         kobo={total}
-        sub="Payments save on this phone and sync when you're online."
+        sub={
+          w.user.frozen
+            ? "Your account is paused while a person checks."
+            : "Payments save on this phone and sync when you're online."
+        }
         card={{
           label: "Next customer",
           title: "Type the amount, show your code",
