@@ -3,6 +3,7 @@
 import type { User } from "@kobo/shared/api";
 import { ERROR_CODES } from "@kobo/shared/errors";
 import { InlineKeyboard, type Context } from "grammy";
+import type { BotCommand } from "grammy/types";
 import { ApiError } from "../../lib/errors";
 import { openAllowanceSummary } from "../allowances";
 import { getBankDetails } from "../auth";
@@ -24,6 +25,62 @@ export function keyboard(rows: { text: string; data: string }[][]): InlineKeyboa
   );
 }
 
+/** Shortcut buttons shown under /menu, /help, /start and "You're connected". */
+export function menuButtons(role: User["role"]): { text: string; data: string }[][] {
+  return [
+    [
+      { text: "Balance", data: "m:balance" },
+      { text: "Today", data: "m:today" },
+    ],
+    ...(role === "vendor" ? [[{ text: "Cash out", data: "m:cashout" }]] : []),
+    [
+      { text: "Ask a question", data: "m:ask" },
+      { text: "Help", data: "m:help" },
+    ],
+  ];
+}
+
+function menuMarkup(role: User["role"]) {
+  return { reply_markup: keyboard(menuButtons(role)) };
+}
+
+/** Chat-scoped command menu for vendors (default private-chat menu is set once per DEPLOY.md §5). */
+export const VENDOR_COMMANDS: readonly BotCommand[] = [
+  { command: "menu", description: "Show quick buttons" },
+  { command: "balance", description: "Check your balance" },
+  { command: "today", description: "Payments today" },
+  { command: "cashout", description: "Move money to your bank" },
+  { command: "help", description: "What I can do" },
+  { command: "link", description: "Connect your Kobo account" },
+  { command: "unlink", description: "Disconnect this chat" },
+];
+
+async function setVendorMenu(ctx: BotContext): Promise<void> {
+  try {
+    await ctx.api.setMyCommands(VENDOR_COMMANDS, {
+      scope: { type: "chat", chat_id: ctx.chat!.id },
+    });
+  } catch (err) {
+    console.error(
+      `[bot] setMyCommands for ${ctx.kobo.user?.id ?? "unknown"} failed`,
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
+async function clearChatMenu(ctx: BotContext): Promise<void> {
+  try {
+    await ctx.api.deleteMyCommands({
+      scope: { type: "chat", chat_id: ctx.chat!.id },
+    });
+  } catch (err) {
+    console.error(
+      `[bot] deleteMyCommands for ${ctx.kobo.user?.id ?? "unknown"} failed`,
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 /** `/start [code]` and `/link [code]`, for linked and unlinked chats alike. */
 export async function linkCommand(ctx: BotContext): Promise<void> {
   const chatId = ctx.chat!.id;
@@ -31,7 +88,12 @@ export async function linkCommand(ctx: BotContext): Promise<void> {
   const isStart = ctx.message?.text?.startsWith("/start") ?? false;
   if (!code) {
     if (ctx.kobo.user) {
-      await ctx.reply(isStart ? text.help(ctx.kobo.user.role) : text.linkHow);
+      if (isStart) {
+        if (ctx.kobo.user.role === "vendor") await setVendorMenu(ctx);
+        await ctx.reply(text.help(ctx.kobo.user.role), menuMarkup(ctx.kobo.user.role));
+      } else {
+        await ctx.reply(text.linkHow);
+      }
     } else if (!isThrottled(chatId)) {
       await ctx.reply(text.instructions);
     }
@@ -44,15 +106,32 @@ export async function linkCommand(ctx: BotContext): Promise<void> {
     return;
   }
   ctx.kobo.user = user;
-  await ctx.reply(text.linked(user.name));
+  if (user.role === "vendor") {
+    await setVendorMenu(ctx);
+  } else {
+    await clearChatMenu(ctx);
+  }
+  await ctx.reply(text.linked(user.name), menuMarkup(user.role));
+}
+
+export async function menuCommand(ctx: BotContext): Promise<void> {
+  const user = ctx.kobo.user!;
+  if (user.role === "vendor") await setVendorMenu(ctx);
+  await ctx.reply(text.menu, menuMarkup(user.role));
+}
+
+export async function askCommand(ctx: BotContext): Promise<void> {
+  await ctx.reply(text.ask(ctx.kobo.user!.role));
 }
 
 export async function helpCommand(ctx: BotContext): Promise<void> {
-  await ctx.reply(text.help(ctx.kobo.user!.role));
+  const role = ctx.kobo.user!.role;
+  await ctx.reply(text.help(role), menuMarkup(role));
 }
 
 export async function unlinkCommand(ctx: BotContext): Promise<void> {
   await unlinkUser(ctx.kobo.user!.id);
+  await clearChatMenu(ctx);
   await ctx.reply(text.unlinked);
 }
 

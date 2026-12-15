@@ -30,12 +30,23 @@ export const text = {
   help: (role: "student" | "vendor" | "admin") =>
     [
       "Here's what I can do:",
+      "/menu  show quick buttons",
       "/balance  your wallet and offline money",
       "/today  today's payments",
       ...(role === "vendor" ? ["/cashout  move money to your bank"] : []),
       "/unlink  disconnect this chat",
       "",
       'You can also ask me things like "How much did I make today?"',
+    ].join("\n"),
+
+  menu: "What would you like to do?",
+
+  ask: (role: "student" | "vendor" | "admin") =>
+    [
+      "Just type your question in English, Pidgin or Yoruba. Try:",
+      role === "vendor" ? '"How much did I make today?"' : '"How much did I spend today?"',
+      '"Show my last 5 payments"',
+      ...(role === "vendor" ? ['"Did my last cash-out go through?"'] : []),
     ].join("\n"),
 
   linked: (name: string) => `You're connected, ${firstName(name)}. Try /balance.`,

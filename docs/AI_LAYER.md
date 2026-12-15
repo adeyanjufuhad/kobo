@@ -108,14 +108,19 @@ return FALLBACK_TEXT                            // "I couldn't finish that. Try 
 
 ### 4.2 Commands (no model)
 
-| Command                   | Who     | Reply                                                                                 |
-| ------------------------- | ------- | ------------------------------------------------------------------------------------- |
-| `/start`, `/help`         | all     | What Kobo's bot can do, the commands, one example question                            |
-| `/balance`                | all     | Wallet, offline money (and when it expires), pending payouts                          |
-| `/today`                  | vendor  | Today's sales count, total, fees, net; "You have 3 payments waiting to sync" if known |
-| `/today`                  | student | Today's payments and total                                                            |
-| `/cashout`                | vendor  | Wallet balance and buttons **Cash out ₦X** / **Choose amount** / **Cancel**           |
-| `/link <code>`, `/unlink` | all     | Linking                                                                               |
+| Command                   | Who     | Reply                                                                                                  |
+| ------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `/menu`                   | all     | "What would you like to do?" with inline shortcut buttons                                              |
+| `/start`, `/help`         | all     | What Kobo's bot can do, the commands, one example question, and the shortcut buttons                   |
+| `/balance`                | all     | Wallet, offline money (and when it expires), pending payouts                                           |
+| `/today`                  | vendor  | Today's sales count, total, fees, net; "You have 3 payments waiting to sync" if known                  |
+| `/today`                  | student | Today's payments and total                                                                             |
+| `/cashout`                | vendor  | Wallet balance and buttons **Cash out ₦X** / **Choose amount** / **Cancel**                            |
+| `/link <code>`, `/unlink` | all     | Linking (successful link also shows the shortcut buttons)                                              |
+
+Shortcut buttons (**Balance**, **Today**, **Ask a question**, **Help**, plus **Cash out** for vendors) appear under `/menu`, `/help`, `/start` for linked users, and the "You're connected" reply. None call the model (AI-3); **Cash out** creates a draft only (AI-1); **Ask a question** replies with fixed example questions; paused accounts can still use **Balance** and **Help**.
+
+Telegram's built-in command menu uses `menu`, `balance`, `today`, `help`, `link`, and `unlink` as the default for all private chats (set once per [DEPLOY.md](DEPLOY.md) §5). Vendor chats get `cashout` added via chat-scoped `setMyCommands` on link, `/start`, and `/menu`; linking a non-vendor or running `/unlink` calls `deleteMyCommands` for that chat so it falls back to the default. Menu errors are logged and never block a reply.
 
 ### 4.3 Free text (model)
 
