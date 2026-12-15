@@ -87,3 +87,34 @@ The `/dev/cheat` page is excluded from production builds unless `NEXT_PUBLIC_DEM
 4. Safety: the double-spend story in four boxes.
 5. Agents: assistant, fraud review, nudges, and what they can't do.
 6. Business: fee, campus rollout, ask.
+
+## 8. Demo video
+
+Target length: **3 minutes**. Record at 1080p with clear narration and both phones visible when switching to airplane mode and scanning QR codes.
+
+Each Telegram account links to only one Kobo account, so use two separate Telegram accounts during filming: one linked to **Mama Tolu's Buttery**, and a second linked to **Kemi**.
+
+### 3-minute shot list
+
+| Time | What is on screen | Exact words to say | Who does it |
+| --- | --- | --- | --- |
+| 0:00-0:20 | Landing page at `https://kobo-vert.vercel.app`, then a quick shot of two phones side by side. | "On the OAU campus, students have money in the bank and still can't pay for lunch. Data runs out, the network drops in hostels and lecture halls, and vendors hate waiting on pending transfers. We built Kobo, a campus wallet that works in airplane mode." | Fuhad |
+| 0:20-0:40 | Phone A (Tolu) on `/app/topup` showing the Novac virtual account details in test mode, then returning to Home showing the funded wallet. | "Money enters Kobo through Novac. Every user gets a reserved Novac virtual account in test mode, and webhooks verify each transfer before our double-entry ledger credits the wallet." | Fuhad |
+| 0:40-0:55 | Phone A on `/app/load`. Tolu picks ₦2,000, taps **Load**, and returns to Home showing ₦2,000 offline money ready for 3 days. | "While online, Tolu loads ₦2,000 onto the phone as offline money. Kobo signs a 72-hour allowance to this device key, capped at ₦5,000 total and ₦2,000 per payment." | Fuhad |
+| 0:55-1:35 | Pull down quick settings on Phone A and Phone B (Mama Tolu's Buttery) to turn on airplane mode on both phones. Phone B opens **Receive**, enters ₦800, and shows the request QR. Phone A scans it, checks Mama Tolu's Buttery and ₦800, enters the PIN, and shows the payment QR. Phone B scans it and shows the green **Paid ₦800** screen. | "Now both phones go into airplane mode. No data, no Wi-Fi. Mama Tolu types ₦800 and shows her code. Tolu scans, confirms with a 4-digit PIN, and shows a signed payment code. Mama Tolu scans it and her phone checks both signatures locally with no network. Paid ₦800 in under two seconds." | David (Phone B) and Fuhad (Phone A, narrating) |
+| 1:35-1:55 | Turn airplane mode off on Phone B. Tap sync or wait a moment as the waiting payment switches to **Settled** and Mama Tolu's wallet rises by ₦796. | "As soon as either phone gets signal again, the payment uploads and settles on its own. Mama Tolu gets ₦796 after Kobo's 0.5% vendor fee. Students pay nothing." | David (Phone B, narrating) |
+| 1:55-2:25 | Laptop showing the demo-only `/dev/cheat` build signed in as Kemi spending the same ₦2,000 twice (at Mama Tolu's Buttery and Seun's Printing), then syncing both. Switch to `/admin/fraud` showing the open case, both payments side by side, Kobo covering ₦2,000, and the AI review summary. Show Kemi's Telegram account receiving the paused message, and Kemi's home screen with the paused notice and disabled Pay button. | "What if someone cheats offline? Here Kemi spends the same ₦2,000 twice at two vendors. At sync, Kobo catches the duplicate sequence number immediately. Both honest vendors still get paid, Kobo covers the shortfall, Kemi's account pauses automatically, and our fraud review agent writes this summary for a human admin to decide." | Habeeb |
+| 2:25-2:50 | Switch to Mama Tolu's Telegram account (the second Telegram account). Send `how much did I make today?` and show the assistant's reply with today's sales. Send `cash out ₦5,000`, show the draft with **Confirm** and **Cancel** buttons, tap **Confirm**, and show the cash-out recorded for Novac test payout. | "Vendors also manage their money on Telegram. Mama Tolu asks, 'how much did I make today?' and the assistant reads today's sales with a tool. When she asks to cash out ₦5,000, the model can only create a draft. It never moves money on its own. Her tap on Confirm sends the payout through Novac." | Habeeb |
+| 2:50-3:00 | Back to `https://kobo-vert.vercel.app` with both phones held beside the screen. | "Kobo works where the network doesn't. You pay offline by QR and settle through Novac when you're back online. Built for OAU, ready for any campus." | Fuhad |
+
+### Checklist before filming
+
+- [ ] Seed production with `DEMO_SEED=1` on the day of filming so Mama Tolu's 9 seeded payments count as today.
+- [ ] Open `/admin/ledger` as Kobo Admin and confirm it shows **All balanced**.
+- [ ] Confirm Kemi is unfrozen with a ₦2,000 wallet balance, Tolu has wallet funds ready, and Mama Tolu's bank account is saved with enough balance for a ₦5,000 cash-out.
+- [ ] Link two separate Telegram accounts before recording: Account 1 linked to **Mama Tolu's Buttery**, Account 2 linked to **Kemi** (one Telegram account links to only one Kobo account).
+- [ ] Install Kobo on Phone A (Tolu) and Phone B (Mama Tolu's Buttery), open each once while online so the service worker caches every screen, turn on Do Not Disturb, and raise screen brightness so QR codes scan cleanly on camera.
+- [ ] On the laptop, open four clean windows or tabs: `https://kobo-vert.vercel.app`, the local `NEXT_PUBLIC_DEMO=1` build signed in as Kemi at `/dev/cheat` (plus Seun's Printing for syncing the second token), `/admin/fraud` signed in as Kobo Admin, and both Telegram chats.
+- [ ] Check every browser tab, phone screen, and notification tray so no real phone numbers, PINs, API keys, or personal chats appear in the recording.
+- [ ] Test the microphone, screen capture at 1080p, and phone camera framing so airplane-mode icons and QR screens are sharp and readable.
+- [ ] Do one timed rehearsal from 0:00 to 3:00 before the final take.

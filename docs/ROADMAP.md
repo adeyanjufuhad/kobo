@@ -1,6 +1,6 @@
 # Roadmap
 
-**Owner:** Fuhad. The Jam runs 7–15 December 2026. Confirm the exact submission time and demo format on build.gdgoau.com and write it here: **Submission: ____**.
+**Owner:** Fuhad. The Jam runs 7–15 December 2026. **Submission: Wed 16 Dec 2026, 11:59 PM.**
 
 ---
 

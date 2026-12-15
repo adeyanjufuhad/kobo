@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Tue 15 December 2026
 
+- Fuhad: submission pack for judges (`README.md`, `docs/SUBMISSION.md`, 3-minute demo video shot list in `docs/DEMO.md`, submission time in `docs/ROADMAP.md`) and calm paused-account copy on the wallet home screen with tests.
 - Fuhad: API tests no longer fail now and then on the ledger check. Tests that save rows live in `*.committed.test.ts` and run last, one at a time; everywhere else the shared test database is read only. #38
 - TASK-04 (Habeeb, fixed by Fuhad): the fraud review says whose money really paid the vendors (code writes the sentence), instead of always saying Kobo covered the loss; DEMO.md §4 has the amounts to use. #37
 - TASK-05 (Habeeb, built by Fuhad): daily Telegram nudges at 07:00 Lagos (four rules, one per person per day, no model call) and `pnpm --filter api eval`, 20 assistant cases at 18/20 with the dev key; the assistant now gets the reply language from code. #36
