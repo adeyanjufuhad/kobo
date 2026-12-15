@@ -16,7 +16,7 @@
 
 - Seed production with `DEMO_SEED=1 DEMO_PIN=<4 digits> pnpm --filter api db:seed` (with `DATABASE_URL` set to production; running it again changes nothing):
   - Tolu Adebayo (student, phone A, `+2348100000001`), wallet ₦5,000.
-  - Mama Tolu's Buttery (vendor, phone B, `+2348100000002`), bank set, 9 settled payments today (₦14,200, ₦14,129 after fees) so `/today` has a real day and the ₦5,000 cash-out at 4:10 is possible.
+  - Mama Tolu's Buttery (vendor, phone B, `+2348100000002`), bank set, 9 settled payments today (₦14,200, ₦14,129 after fees) so `/today` has a real day and the ₦200 cash-out at 4:10 is possible (₦200 is Novac's test-mode maximum).
   - Seun's Printing (vendor, phone C or the laptop browser, `+2348100000003`), bank set.
   - Kemi Ade (student, `+2348100000004`), wallet ₦2,000, for the staged double spend.
   - Kobo Admin (`+2348100000005`) for Habeeb.
@@ -40,7 +40,7 @@
 | 2:05 | David | Phone B scans: "Paid ₦800" | "Checked on the phone, with no network, in two seconds." |
 | 2:20 | David | Airplane mode off on B; summary shows settled | "When either phone sees the internet, it settles." |
 | 2:40 | Habeeb | Laptop: staged double spend uploads; admin shows the case; Telegram shows the frozen message | "Someone tried to spend the same money twice. Both vendors still got paid, Kobo covered it, the account is paused, and our review agent wrote this summary." |
-| 3:30 | Habeeb | Telegram: "how much did I spend this week?" then "cash out ₦5,000" → Confirm button | "The assistant can read and draft. It can't move money without your tap." |
+| 3:30 | Habeeb | Telegram: "how much did I spend this week?" then "cash out ₦200" → Confirm button | "The assistant can read and draft. It can't move money without your tap." |
 | 4:10 | David | Cash-out lands in Novac test dashboard | "Vendors cash out to any bank through Novac." |
 | 4:30 | Fuhad | Close | "Kobo works where the network doesn't. OAU first, then every campus with a slow network." |
 
@@ -113,7 +113,7 @@ Each Telegram account links to only one Kobo account, so use two separate Telegr
 - [ ] Open `/admin/ledger` as Kobo Admin and confirm it shows **All balanced**.
 - [ ] Confirm Kemi is unfrozen with a ₦2,000 wallet balance, Tolu has wallet funds ready, and Mama Tolu's bank account is saved.
 - [ ] Do one ₦1,000 card top-up as Tolu on Phone A with Novac's test card and time it. On 15 December Novac confirmed the payment 37 seconds after its page was opened, so plan to cut the wait in the edit.
-- [ ] Do one ₦200 cash-out and see it reach Novac's test dashboard. Novac caps test cash-outs at ₦200 and takes a ₦50 fee from our test balance (₦700 on 15 December); a test-card top-up refills it.
+- [ ] Check Novac's test balance is at least ₦250 for the ₦200 cash-out: Novac caps test cash-outs at ₦200 and takes a ₦50 fee. On 15 December a live ₦200 cash-out was confirmed in 3 seconds.
 - [ ] Link two separate Telegram accounts before recording: Account 1 linked to **Mama Tolu's Buttery**, Account 2 linked to **Kemi** (one Telegram account links to only one Kobo account).
 - [ ] Install Kobo on Phone A (Tolu) and Phone B (Mama Tolu's Buttery), open each once while online so the service worker caches every screen, turn on Do Not Disturb, and raise screen brightness so QR codes scan cleanly on camera.
 - [ ] On the laptop, open four clean windows or tabs: `https://kobo-vert.vercel.app`, the local `NEXT_PUBLIC_DEMO=1` build signed in as Kemi at `/dev/cheat` (plus Seun's Printing for syncing the second token), `/admin/fraud` signed in as Kobo Admin, and both Telegram chats.
