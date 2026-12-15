@@ -57,6 +57,13 @@
       "when": 1797232154640,
       "tag": "0007_payouts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797292612371,
+      "tag": "0008_nudges",
+      "breakpoints": true
     }
   ]
 }

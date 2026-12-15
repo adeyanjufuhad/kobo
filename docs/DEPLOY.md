@@ -8,10 +8,10 @@ Two Vercel projects from one repo, one Neon database with branches, Vercel Cron 
 
 ## 1. Projects
 
-| Vercel project | Root directory | Framework | Domain |
-|---|---|---|---|
-| `kobo-web` | `apps/web` | Next.js | `kobo-<team>.vercel.app` (or a custom domain if we get one) |
-| `kobo-api` | `apps/api` | Other: prebuilt with the Build Output API (see below) | `kobo-api-chi.vercel.app` |
+| Vercel project | Root directory | Framework                                             | Domain                                                      |
+| -------------- | -------------- | ----------------------------------------------------- | ----------------------------------------------------------- |
+| `kobo-web`     | `apps/web`     | Next.js                                               | `kobo-<team>.vercel.app` (or a custom domain if we get one) |
+| `kobo-api`     | `apps/api`     | Other: prebuilt with the Build Output API (see below) | `kobo-api-chi.vercel.app`                                   |
 
 Both: install command `pnpm install --frozen-lockfile` at the repo root, Node 22. Turn on "Include files outside the root directory" so workspace packages build.
 
@@ -29,28 +29,28 @@ vercel deploy --prebuilt --prod   # apps/api is linked to the kobo-api project
 
 ## 2. Environments
 
-| | Local | Preview (every PR) | Production (`main`) |
-|---|---|---|---|
-| Database | your own Neon branch or Docker | Neon branch `preview` (shared) | Neon `main` |
-| Novac | test keys | test keys | test keys (we stay in test mode for the Jam) |
-| Groq | dev key | dev key | prod key |
-| Telegram | your own test bot (BotFather) | none (webhook not set) | `@KoboCampusBot` (name to confirm) |
-| Crons | run by hand with curl | off | on |
+|          | Local                          | Preview (every PR)             | Production (`main`)                          |
+| -------- | ------------------------------ | ------------------------------ | -------------------------------------------- |
+| Database | your own Neon branch or Docker | Neon branch `preview` (shared) | Neon `main`                                  |
+| Novac    | test keys                      | test keys                      | test keys (we stay in test mode for the Jam) |
+| Groq     | dev key                        | dev key                        | prod key                                     |
+| Telegram | your own test bot (BotFather)  | none (webhook not set)         | `@KoboCampusBot` (name to confirm)           |
+| Crons    | run by hand with curl          | off                            | on                                           |
 
 ## 3. Environment variables
 
-| Variable | kobo-api | kobo-web | Notes |
-|---|---|---|---|
-| `DATABASE_URL` | ✔ | | pooled Neon URL |
-| `JWT_SECRET` | ✔ | | 32+ random bytes |
-| `ISSUER_PRIVATE_KEY` | ✔ | | 64 hex, Production and Preview different |
-| `NEXT_PUBLIC_ISSUER_PUBLIC_KEY` | | ✔ | must match the API's private key |
-| `API_URL` | | ✔ | used by the rewrite |
-| `WEB_URL` | ✔ | | for links in bot messages |
-| `NOVAC_PUBLIC_KEY`, `NOVAC_SECRET_KEY`, `NOVAC_WEBHOOK_SECRET`, `NOVAC_BASE_URL` | ✔ | | test mode |
-| `GROQ_API_KEY`, `AI_MODEL_CHAT`, `AI_MODEL_FRAUD`, `AI_DAILY_MESSAGE_LIMIT` | ✔ | | |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | ✔ | | |
-| `CRON_SECRET` | ✔ | | Vercel sends it as `Authorization: Bearer` |
+| Variable                                                                         | kobo-api | kobo-web | Notes                                      |
+| -------------------------------------------------------------------------------- | -------- | -------- | ------------------------------------------ |
+| `DATABASE_URL`                                                                   | ✔        |          | pooled Neon URL                            |
+| `JWT_SECRET`                                                                     | ✔        |          | 32+ random bytes                           |
+| `ISSUER_PRIVATE_KEY`                                                             | ✔        |          | 64 hex, Production and Preview different   |
+| `NEXT_PUBLIC_ISSUER_PUBLIC_KEY`                                                  |          | ✔        | must match the API's private key           |
+| `API_URL`                                                                        |          | ✔        | used by the rewrite                        |
+| `WEB_URL`                                                                        | ✔        |          | for links in bot messages                  |
+| `NOVAC_PUBLIC_KEY`, `NOVAC_SECRET_KEY`, `NOVAC_WEBHOOK_SECRET`, `NOVAC_BASE_URL` | ✔        |          | test mode                                  |
+| `GROQ_API_KEY`, `AI_MODEL_CHAT`, `AI_MODEL_FRAUD`, `AI_DAILY_MESSAGE_LIMIT`      | ✔        |          |                                            |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`                                  | ✔        |          |                                            |
+| `CRON_SECRET`                                                                    | ✔        |          | Vercel sends it as `Authorization: Bearer` |
 
 The API validates its env with zod at startup (`apps/api/src/env.ts`) and refuses to boot with a missing or malformed value.
 
@@ -88,13 +88,13 @@ Check with `getWebhookInfo`. For local work use long polling: `pnpm --filter api
 
 The crons are written into `.vercel/output/config.json` by `apps/api/scripts/build-vercel.mjs` (there is no `vercel.json`). We're on the Vercel Hobby plan, which allows daily crons only:
 
-| Path | Schedule (UTC) | Notes |
-|---|---|---|
-| `/v1/cron/release-allowances` | `0 2 * * *` | |
-| `/v1/cron/cleanup` | `30 2 * * *` | |
-| `/v1/cron/retry-fraud-reviews` | `45 2 * * *` | Opening the admin Open list also retries pending reviews |
-| `/v1/cron/poll-payouts` | `0 3 * * *` | Payouts settle by Novac's webhook; this daily poll only catches one Novac never sent |
-| `/v1/cron/nudges` | not scheduled | Habeeb's H-05 isn't built |
+| Path                           | Schedule (UTC) | Notes                                                                                |
+| ------------------------------ | -------------- | ------------------------------------------------------------------------------------ |
+| `/v1/cron/release-allowances`  | `0 2 * * *`    |                                                                                      |
+| `/v1/cron/cleanup`             | `30 2 * * *`   |                                                                                      |
+| `/v1/cron/retry-fraud-reviews` | `45 2 * * *`   | Opening the admin Open list also retries pending reviews                             |
+| `/v1/cron/poll-payouts`        | `0 3 * * *`    | Payouts settle by Novac's webhook; this daily poll only catches one Novac never sent |
+| `/v1/cron/nudges`              | `0 6 * * *`    | 07:00 Lagos; one nudge per person per day, no model call                             |
 
 Times are UTC (06:00 UTC = 07:00 Lagos). Vercel Cron sends `GET`; the cron routes accept both `GET` and `POST` with `Authorization: Bearer <CRON_SECRET>`, so any of them can be run by hand during the demo.
 
