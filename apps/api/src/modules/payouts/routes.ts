@@ -13,6 +13,7 @@ import type { z } from "zod";
 import { requireCron } from "../../lib/cron";
 import { ApiError } from "../../lib/errors";
 import type { AppEnv } from "../../lib/hono-env";
+import { payoutLimits } from "../../lib/payout-limits";
 import { rateLimit, rejectFrozen, requireAuth, requireRole } from "../auth";
 import { getPayout, listBanks, pollPendingPayouts, requestPayout, setVendorBank } from "./service";
 
@@ -75,7 +76,7 @@ payoutRoutes.post(
 
 payoutRoutes.get("/payouts", requireAuth, standardRateLimit, async (c) => {
   const items = await getPayout(c.var.user.id);
-  return c.json({ items } satisfies PayoutsListResponse, 200);
+  return c.json({ items, limits: payoutLimits() } satisfies PayoutsListResponse, 200);
 });
 
 payoutRoutes.get("/payouts/:id", requireAuth, standardRateLimit, async (c) => {

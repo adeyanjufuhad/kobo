@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Tue 15 December 2026
 
+- Fuhad: cash-outs fit Novac's test mode, which refuses anything above ₦200: ₦100 to ₦200 per cash-out on test keys in the app, the bot and the assistant, unchanged on live keys. A refusal now says so instead of "try again in a minute".
 - Fuhad: README rewritten for judges (screenshots of the main screens, Mermaid architecture, payment and double-spend diagrams), a Settings tab in the wallet's bottom bar, and a bolder dither on the landing page.
 - Fuhad: a cash-out Novac refuses now logs Novac's own reason, with account numbers and phone numbers hidden (SEC-2). Two live ₦500 test cash-outs were refused and the money went straight back to the wallet.
 - Fuhad: Telegram bot shortcut menu (`/menu`, inline quick buttons under `/menu`, `/help`, `/start` and link confirmation, plus per-chat vendor command menu via `setMyCommands` / `deleteMyCommands`, no model calls).

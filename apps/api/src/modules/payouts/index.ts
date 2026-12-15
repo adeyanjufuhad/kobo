@@ -13,7 +13,6 @@ export {
   handlePayoutResult,
   listBanks,
   listPendingPayouts,
-  MIN_PAYOUT_KOBO,
   payoutCheck,
   pollPendingPayouts,
   requestPayout,

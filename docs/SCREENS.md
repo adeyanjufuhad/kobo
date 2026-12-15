@@ -106,7 +106,7 @@ Common to every wallet screen:
 
 ### S16 Bank and cash out: `/app/cashout`
 - No bank yet: bank picker (search list from `GET /v1/banks`), account number, then the resolved name "Is this you? ADEBAYO TOLU" → `Save bank`.
-- With bank: wallet `₦14,129`, `To GTBank ••42`, amount field (default the whole balance), primary `Cash out ₦14,129`.
+- With bank: wallet `₦14,129`, `To GTBank ••42`, amount field (default the whole balance, or ₦200 in test mode, with the line "Kobo is in test mode, so each cash-out is ₦100 to ₦200."), primary `Cash out ₦14,129`.
 - Payout list with `Pending` / `Sent` / `Failed, money returned` pills.
 - Errors: `payout_too_small` → "The smallest cash-out is ₦500."
 

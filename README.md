@@ -10,7 +10,7 @@ An offline-first campus wallet for Obafemi Awolowo University (OAU), with money 
 
 [**Open the live app**](https://kobo-vert.vercel.app) · [Try it in 2 minutes](#try-it-in-2-minutes) · [How it works](#how-an-offline-payment-works) · [Architecture](#system-architecture) · [Novac](#how-we-use-novac)
 
-![Next.js 16](https://img.shields.io/badge/Next.js-16-0b6e4f) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-0b6e4f) ![Payments: Novac](https://img.shields.io/badge/Payments-Novac-0b6e4f) ![Tests: 354 passing](https://img.shields.io/badge/tests-354_passing-0b6e4f)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-0b6e4f) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-0b6e4f) ![Payments: Novac](https://img.shields.io/badge/Payments-Novac-0b6e4f) ![Tests: 360 passing](https://img.shields.io/badge/tests-360_passing-0b6e4f)
 
 <img src="docs/screens/landing.webp" alt="Kobo landing page: Pay without data. Even in airplane mode." width="100%" />
 
@@ -198,7 +198,7 @@ flowchart LR
 | --- | --- | --- |
 | **Card top-up** | Hosted checkout and transaction verify | **Proven on the live app:** a ₦1,000 test-card payment was credited exactly once |
 | **Bank-transfer top-up** | Virtual accounts, one per user | Accounts created in Novac's test mode; the funding step is covered by tests |
-| **Vendor cash-out** | Banks, account-name check, transfers | Novac's test API completed our transfer; the live app's first attempts were refused and the money returned to the wallet automatically |
+| **Vendor cash-out** | Banks, account-name check, transfers | Novac's test API completed our transfer; not yet completed from the live app. Test mode allows ₦100 to ₦200 per cash-out, which is Novac's limit |
 | **Webhooks** | Collections and payouts | Live for card payments: checked, de-duplicated and verified with Novac before any credit |
 
 **How we keep it safe:**
@@ -262,7 +262,7 @@ cp .env.example .env          # fill in your values
 pnpm --filter api db:migrate
 DEMO_SEED=1 DEMO_PIN=<4 digits> pnpm --filter api db:seed
 pnpm dev                      # web on :3000, API on :8787
-pnpm check                    # types, lint and all 354 tests
+pnpm check                    # types, lint and all 360 tests
 ```
 
 More in [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).

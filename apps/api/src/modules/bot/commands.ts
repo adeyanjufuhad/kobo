@@ -1,16 +1,16 @@
 // The fixed commands (AI_LAYER.md §4.2). None of them calls the model (AI-3); every number comes
 // from a module contract or a marked adapter in data.ts.
 import type { User } from "@kobo/shared/api";
-import { ERROR_CODES } from "@kobo/shared/errors";
 import { InlineKeyboard, type Context } from "grammy";
 import type { BotCommand } from "grammy/types";
 import { ApiError } from "../../lib/errors";
+import { checkPayoutAmount, payoutLimits, testModeNote } from "../../lib/payout-limits";
 import { openAllowanceSummary } from "../allowances";
 import { getBankDetails } from "../auth";
 import { getBalances } from "../ledger";
 import { getVendorSummary, lagosToday } from "../settlement";
 import { getPendingSyncCount, getStudentToday, listPendingPayouts } from "./data";
-import { createPayoutDraft, draftButtons, MIN_PAYOUT_KOBO } from "./drafts";
+import { createPayoutDraft, draftButtons } from "./drafts";
 import { parseNairaAmount, text } from "./format";
 import { isThrottled, linkChat, unlinkUser } from "./linking";
 
@@ -183,7 +183,7 @@ export async function cashoutCommand(ctx: BotContext): Promise<void> {
 
 /**
  * Makes a draft and shows it with Confirm / Cancel / Choose amount. `amountKobo` null means the
- * whole wallet. Refusals the payout would give are explained here instead.
+ * whole wallet, or as much of it as one cash-out can be. Refusals the payout would give are explained here instead.
  */
 export async function offerDraft(ctx: BotContext, amountKobo: number | null): Promise<void> {
   const user = ctx.kobo.user!;
@@ -192,11 +192,17 @@ export async function offerDraft(ctx: BotContext, amountKobo: number | null): Pr
     return;
   }
   const { walletKobo } = await getBalances(user.id);
-  const amount = amountKobo ?? walletKobo;
-  if (amount < MIN_PAYOUT_KOBO) {
-    await ctx.reply(
-      amountKobo === null ? text.cashoutTooLittle(walletKobo) : ERROR_CODES.payout_too_small,
-    );
+  const { minKobo, maxKobo } = payoutLimits();
+  const amount = amountKobo ?? Math.min(walletKobo, maxKobo ?? walletKobo);
+  if (amountKobo === null && amount < minKobo) {
+    await ctx.reply(text.cashoutTooLittle(walletKobo, minKobo));
+    return;
+  }
+  try {
+    checkPayoutAmount(amount);
+  } catch (err) {
+    if (!(err instanceof ApiError)) throw err;
+    await ctx.reply(err.message);
     return;
   }
   if (amount > walletKobo) {
@@ -209,7 +215,8 @@ export async function offerDraft(ctx: BotContext, amountKobo: number | null): Pr
   }
   try {
     const draft = await createPayoutDraft(user.id, amount);
-    await ctx.reply(draft.summary, { reply_markup: keyboard(draftButtons(draft.draftId)) });
+    const note = maxKobo === null ? "" : `\n${testModeNote(maxKobo)}`;
+    await ctx.reply(draft.summary + note, { reply_markup: keyboard(draftButtons(draft.draftId)) });
   } catch (err) {
     if (err instanceof ApiError) {
       await ctx.reply(err.message);
