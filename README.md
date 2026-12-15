@@ -198,8 +198,8 @@ flowchart LR
 | --- | --- | --- |
 | **Card top-up** | Hosted checkout and transaction verify | **Proven on the live app:** a ₦1,000 test-card payment was credited exactly once |
 | **Bank-transfer top-up** | Virtual accounts, one per user | Accounts created in Novac's test mode; the funding step is covered by tests |
-| **Vendor cash-out** | Banks, account-name check, transfers | Novac's test API completed our transfer; not yet completed from the live app. Test mode allows ₦100 to ₦200 per cash-out, which is Novac's limit |
-| **Webhooks** | Collections and payouts | Live for card payments: checked, de-duplicated and verified with Novac before any credit |
+| **Vendor cash-out** | Banks, account-name check, transfers | **Proven on the live app:** a ₦200 test-mode cash-out was confirmed by Novac's webhook 3 seconds after the tap. Test mode allows ₦100 to ₦200 per cash-out, which is Novac's limit |
+| **Webhooks** | Collections and payouts | Live for card payments and cash-outs. Card payments are checked, de-duplicated and verified with Novac before any credit |
 
 **How we keep it safe:**
 
