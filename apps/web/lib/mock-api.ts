@@ -310,6 +310,27 @@ export const handlers: RequestHandler[] = [
     });
   }),
 
+  // No Novac page in the mock: the card "pays" at once and the person comes straight back.
+  http.post(`${BASE}/topups/card`, async ({ request }) => {
+    const w = load();
+    const user = authed(w, request);
+    if (!user) return fail("unauthenticated", 401);
+    if (user.frozen) return fail("account_frozen", 403);
+    const { amountKobo } = (await request.json()) as { amountKobo: number };
+    const reference = `kobo-ct-${uuid()}`;
+    wallet(w, user.id).walletKobo += amountKobo;
+    journal(w, {
+      userId: user.id,
+      kind: "topup",
+      direction: "in",
+      amountKobo,
+      label: "Card top-up",
+    });
+    save(w);
+    const back = new URL(`/app/topup?reference=${reference}&status=successful`, location.origin);
+    return HttpResponse.json({ reference, checkoutUrl: back.href });
+  }),
+
   http.get(`${BASE}/transactions`, ({ request }) => {
     const w = load();
     const user = authed(w, request);

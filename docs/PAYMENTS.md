@@ -140,7 +140,10 @@ Filled on Mon 14 Dec from Novac's developer docs (TASK-03, built by Fuhad). The 
 | Initiate transfer: our reference field | `reference`, 10 to 50 characters | [Initiate transfer](https://developer.novacpayment.com/api-reference/payouts/initiate-transfer.md) |
 | Transfer: status values; how to fetch final status | `GET /api/v1/transfers/{reference}`; status ∈ `pending`, `successful`, `failed` (webhook adds `reversed`, which we treat as failed). Live payouts need our server IP whitelisted by Novac support | [Transfer status](https://developer.novacpayment.com/api-reference/payouts/retrieve-bank-transaction.md), [Make payout](https://developer.novacpayment.com/docs/make-payment/make-payout.md) |
 | Amount unit in requests and responses (kobo or naira) | **Naira**, as a decimal number (examples: `amount: 300`, `"500.00"`, `10.5`). novac.ts converts with `toKobo`/`toNaira`; nothing else sees naira (MONEY-5) | [Webhooks](https://developer.novacpayment.com/docs/api-basics/webhooks.md), [Verify](https://developer.novacpayment.com/docs/accept-payment/manage-payment/verify-transaction.md) |
-| Test-mode way to simulate a funding | **Not documented.** No simulate endpoint or dashboard button in the docs; test cards only. To check with Novac support | [Testing](https://developer.novacpayment.com/docs/api-basics/testing.md) |
+| Open a card checkout | `POST /api/v1/initiate` with `{ transactionReference (16 to 50 characters), amount, currency, redirectUrl, allowedPaymentOptions: "CARD", checkoutCustomerData: { email, firstName, lastName } }` → `data.paymentRedirectUrl` on `checkout.novacpayment.com`. **Takes the public key:** with the secret key it answers 403 "only public key can be used". Confirmed by test-mode calls on 15 Dec | Test-mode calls; [Initiate checkout](https://developer.novacpayment.com/api-reference/checkout/initiate-checkout.md) |
+| Verify in test mode | **Don't trust it alone.** For a checkout nobody paid, both verify endpoints answer `successful`, code `00`, with an empty `channel` and `card`, and a `successful` webhook follows. A checkout we never verified sent nothing. So we never verify before Novac's webhook arrives, and a card webhook must show a card was used (§3.4) | Test-mode calls, 15 Dec |
+| Webhook for a paid card checkout | `notify: "transaction"`, `notifyType: "successful"`, `data: { channel: "card", transactionType: "sale", amount, chargedAmount, transactionFee, transactionReference, … }`. `amount` is what we asked for; Novac's fee (₦7.50 on ₦500) is separate and Kobo carries it. Confirmed by a real test-card payment on 15 Dec | Test-mode payment, 15 Dec |
+| Test-mode way to simulate a funding | **Not documented** for transfers: no simulate endpoint or dashboard button. Card checkout takes Novac's published test cards | [Testing](https://developer.novacpayment.com/docs/api-basics/testing.md) |
 
 ### 3.2 The client: `payments/novac.ts`
 
@@ -155,6 +158,7 @@ The only file that calls Novac. Every function:
 ```ts
 createVirtualAccount(user: { id: string; name: string; phone: string }): Promise<VirtualAccount>
 getVirtualAccount(reference: string): Promise<VirtualAccount>
+createCardCheckout(input: { reference: string; amountKobo: number; redirectUrl: string; user: { id: string; name: string } }): Promise<{ url: string }>
 verifyWebhook(rawBody: string, headers: Headers, url?: string): boolean   // url carries ?key= when NOVAC_WEBHOOK_SECRET is set
 parseWebhook(rawBody: string): NovacEvent | null          // our own shape
 fetchTransaction(reference: string): Promise<NovacTransaction | null>   // if Novac supports it
@@ -164,7 +168,7 @@ initiateTransfer(input: { reference: string; amountKobo: number; bankCode: strin
 getTransfer(reference: string): Promise<{ status: "pending" | "succeeded" | "failed" }>
 ```
 
-`NovacEvent` is our union: `{ type: "virtual_account_funded"; reference; accountNumber; amountKobo; paidAt }`, `{ type: "transfer_succeeded" | "transfer_failed"; reference }`, or `{ type: "other"; raw }`.
+`NovacEvent` is our union: `{ type: "virtual_account_funded"; reference; accountNumber; amountKobo; paidAt }`, `{ type: "card_paid"; reference; amountKobo }`, `{ type: "transfer_succeeded" | "transfer_failed"; reference }`, or `{ type: "other"; raw }`.
 
 ### 3.3 The webhook
 
@@ -175,9 +179,21 @@ getTransfer(reference: string): Promise<{ status: "pending" | "succeeded" | "fai
 3. `parseWebhook`, then insert into `novac_events (event_key, type, payload, received_at)` with `on conflict (event_key) do nothing`. If it already existed and was processed, return `200` immediately.
 4. Process by type in a transaction:
    - `virtual_account_funded`: find the virtual account → user; if Novac lets us, `fetchTransaction` and use its amount and status (MONEY-4); `postJournal('topup', reference, …)`.
+   - `card_paid`: credit a card top-up (§3.4).
    - `transfer_succeeded`/`failed`: hand to payouts (`handlePayoutResult`).
    - `other`: ignore.
 5. Set `processed_at`, or `error` if processing threw. **Always answer `200`** once the signature is good, so Novac doesn't retry forever; a failed event is replayed by `POST /v1/admin/novac-events/:id/replay` (admin).
+
+### 3.4 Card top-ups
+
+`POST /v1/topups/card { amountKobo }` (₦100 to ₦50,000, not frozen):
+
+1. Save `card_topups (reference, user_id, amount_kobo)` with our own reference, `kobo-ct-<uuid>`.
+2. `createCardCheckout` and return Novac's page address, checked to be `https` on `novacpayment.com`. The card is typed there; Kobo never sees it.
+3. Novac sends the person back to `/app/topup?reference=…&status=…`. That address only picks the words on screen. It never credits anything (MONEY-4).
+4. The wallet is credited only when Novac's webhook arrives for a reference we saved, shows a card was used (`channel: "card"` or card digits), and a verify call then agrees on status, currency and the exact amount. `postJournal('topup', reference, …)` makes it once only.
+
+A webhook that says `successful` with no sign of a card is stored as `other` and ignored; a later genuine one still credits. We drop card details before storing an event and keep only `cardSeen: true`, so a replay still works.
 
 ## 4. Allowances
 

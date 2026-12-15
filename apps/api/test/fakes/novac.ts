@@ -26,6 +26,7 @@ const actual = () =>
   );
 
 type Fn =
+  | "createCardCheckout"
   | "createVirtualAccount"
   | "getVirtualAccount"
   | "fetchTransaction"
@@ -58,6 +59,19 @@ function accountFor(reference: string): VirtualAccount {
 const created = new Map<string, VirtualAccount>();
 
 export const novacFakeModule = {
+  createCardCheckout: vi.fn(
+    async (input: {
+      reference: string;
+      amountKobo: number;
+      redirectUrl: string;
+      user: { id: string; name: string };
+    }) => {
+      await maybeFail("createCardCheckout");
+      return {
+        url: `https://checkout.novacpayment.com/pay/payments?reference=${input.reference}`,
+      };
+    },
+  ),
   createVirtualAccount: vi.fn(async (user: { id: string; name: string; phone: string }) => {
     await maybeFail("createVirtualAccount");
     const reference = `kobo-va-${user.id}`;
