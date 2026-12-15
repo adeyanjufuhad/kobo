@@ -232,6 +232,10 @@ describe("failures", () => {
     answer(400, { status: false, message: `bad key ${KEY}` });
     const echoed = (await listPayoutBanks().catch((e: unknown) => e)) as NovacError;
     expect(echoed.message).not.toContain(KEY);
+    // Account and phone numbers never reach our logs (SEC-2); the reason does.
+    answer(400, { success: false, message: "Can't pay 0123456789: limit is 500" });
+    const refused = (await listPayoutBanks().catch((e: unknown) => e)) as NovacError;
+    expect(refused.message).toBe("Can't pay …: limit is 500");
   });
 
   it("without a key it never calls out", async () => {
