@@ -27,6 +27,7 @@ Kobo is an offline-first campus wallet built as an installable PWA for OAU. Stud
 Novac (in test mode) is the only way money enters or leaves Kobo, isolated to `apps/api/src/modules/payments/novac.ts`:
 
 - **Virtual accounts:** `POST /v1/topups/account` fetches Novac's NGN bank list and opens a permanent reserved virtual account per user (confirmed against Novac's test API).
+- **Card checkout:** `POST /v1/topups/card` opens Novac's hosted payment page and credits the wallet when the webhook for that payment arrives.
 - **Webhooks:** `POST /v1/webhooks/novac` checks the webhook URL secret or Novac's documented IP, deduplicates events in `novac_events`, re-verifies collections via Novac's verify endpoint, and credits the wallet with an idempotent ledger journal.
 - **Payouts:** Vendors pick a bank from `GET /v1/banks`, verify their account name via `PUT /v1/vendor/bank`, and cash out with `POST /v1/payouts` (with idempotency keys, webhook updates, and a daily poll cron at `/v1/cron/poll-payouts`).
 
@@ -34,7 +35,14 @@ Virtual account creation was confirmed with test-mode Novac calls; top-up webhoo
 
 ## Try a Novac payment
 
-TODO(card top-up)
+Kobo runs on Novac's **test mode**, so no real money moves. It takes about two minutes:
+
+1. Open <https://kobo-vert.vercel.app/app/register> and create a student account.
+2. Tap **Top up**, pick an amount and tap **Top up ₦1,000**. Novac's own payment page opens.
+3. Pay with [Novac's published test card](https://developer.novacpayment.com/docs/api-basics/testing): `5555 5555 5555 4444`, expiry `12/30`, CVC `123`, PIN `1234`, and any 6 digits if it asks for an OTP.
+4. You come back to Kobo and the wallet goes up once Novac's webhook confirms the payment.
+
+Kobo never sees the card. Coming back from Novac's page credits nothing by itself: only a checked webhook does, once per payment and only for the exact amount.
 
 ## What the AI can and can't do
 

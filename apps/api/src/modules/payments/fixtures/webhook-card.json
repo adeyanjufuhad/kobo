@@ -23,7 +23,7 @@
       "customerCode": "NCS_TEST"
     },
     "chargedAmount": 1000,
-    "transactionFee": 0,
+    "transactionFee": 15,
     "transferDetail": {
       "bankCode": "",
       "bankName": "",
@@ -38,6 +38,9 @@
     "paymentDescriptor": "NOVAC",
     "gatewayResponseCode": "00",
     "transactionReference": "kobo-ct-00000000-0000-7000-8000-000000000001",
-    "gatewayResponseMessage": "Transaction successful"
+    "gatewayResponseMessage": "Transaction successful",
+    "transactionType": "sale",
+    "expectedSettlementAmount": 0,
+    "isIpoPurchase": false
   }
 }
