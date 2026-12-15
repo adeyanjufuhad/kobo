@@ -42,6 +42,8 @@ No Docker? Create a separate Neon branch named `test-<yourname>` and use its URL
 
 Each test file wraps its tests in a transaction rolled back after each test (`withTestTx` helper), so tests are isolated and fast.
 
+A few tests need several real transactions at once, which can't share a rolled-back one. Put those in a file named `*.committed.test.ts` and use `withCommittedTestDb`: their rows really commit. `vitest.config.ts` runs these files last and one at a time, because `ledgerCheck` totals the whole database and would see their rows. In any other file `withCommittedTestDb` is read only, so a write there fails at once.
+
 ## 3. Fixtures
 
 `apps/api/test/fixtures.ts`:
