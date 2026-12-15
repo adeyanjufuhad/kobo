@@ -246,7 +246,7 @@ export async function requestPayout(
     return toPublicPayout(row);
   } catch (err) {
     if (!(err instanceof NovacError)) throw err;
-    console.error(`[payouts] initiateTransfer failed (${err.code}) for ${row.id}`);
+    console.error(`[payouts] initiateTransfer failed (${err.code}) for ${row.id}: ${err.message}`);
     // Only a clear refusal, or Novac confirming it never saw the transfer, returns the money.
     // A 5xx, dropped connection or timeout may come after Novac accepted it: refunding then
     // could pay the vendor twice, so it stays pending for the webhook or the poll (MONEY-3).
