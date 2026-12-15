@@ -8,11 +8,13 @@ import { ApiError } from "../../lib/errors";
 import { answerFreeText } from "../ai";
 import { getUserByTelegramChat } from "../auth";
 import {
+  askCommand,
   balanceCommand,
   cashoutCommand,
   helpCommand,
   keyboard,
   linkCommand,
+  menuCommand,
   offerDraft,
   todayCommand,
   unlinkCommand,
@@ -25,6 +27,9 @@ import { ERROR_CODES } from "@kobo/shared/errors";
 
 /** Commands a frozen user can still use. */
 const FROZEN_ALLOWED = new Set(["/help", "/balance"]);
+
+/** Shortcut buttons a frozen user can still tap. */
+const FROZEN_ALLOWED_CALLBACKS = new Set(["m:help", "m:balance"]);
 
 function commandOf(ctx: BotContext): string | undefined {
   const first = ctx.message?.text?.split(/\s/)[0];
@@ -63,6 +68,8 @@ export function createBot(token: string, botInfo?: BotFullInfo): Bot<BotContext>
     if (!ctx.kobo.user!.frozen) return next();
     const command = commandOf(ctx);
     if (command && FROZEN_ALLOWED.has(command)) return next();
+    const data = ctx.callbackQuery?.data;
+    if (data && FROZEN_ALLOWED_CALLBACKS.has(data)) return next();
     if (ctx.callbackQuery) {
       await ctx.answerCallbackQuery({ text: text.frozen, show_alert: true });
       return;
@@ -70,11 +77,38 @@ export function createBot(token: string, botInfo?: BotFullInfo): Bot<BotContext>
     await ctx.reply(text.frozen);
   });
 
+  pm.command("menu", menuCommand);
   pm.command("help", helpCommand);
   pm.command("balance", balanceCommand);
   pm.command("today", todayCommand);
   pm.command("cashout", cashoutCommand);
   pm.command("unlink", unlinkCommand);
+
+  pm.callbackQuery("m:balance", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await balanceCommand(ctx);
+  });
+
+  pm.callbackQuery("m:today", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await todayCommand(ctx);
+  });
+
+  pm.callbackQuery("m:cashout", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    // Call offerDraft directly: in a callback, ctx.match is the button data, not an amount.
+    await offerDraft(ctx, null);
+  });
+
+  pm.callbackQuery("m:ask", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await askCommand(ctx);
+  });
+
+  pm.callbackQuery("m:help", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await helpCommand(ctx);
+  });
 
   pm.callbackQuery(/^pd:c:(.+)$/, async (ctx) => {
     const outcome = await confirmDraft(ctx.match[1]!, ctx.kobo.user!.id);
