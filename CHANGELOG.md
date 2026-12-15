@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Tue 15 December 2026
 
+- Fuhad: README rewritten for judges (screenshots of the main screens, Mermaid architecture, payment and double-spend diagrams), a Settings tab in the wallet's bottom bar, and a bolder dither on the landing page.
 - Fuhad: a cash-out Novac refuses now logs Novac's own reason, with account numbers and phone numbers hidden (SEC-2). Two live ₦500 test cash-outs were refused and the money went straight back to the wallet.
 - Fuhad: Telegram bot shortcut menu (`/menu`, inline quick buttons under `/menu`, `/help`, `/start` and link confirmation, plus per-chat vendor command menu via `setMyCommands` / `deleteMyCommands`, no model calls).
 - Fuhad: card top-up passed live on production: a ₦1,000 Novac test-card payment was credited once by the webhook (₦3,000 → ₦4,000). README, submission text and video script now show it. #41

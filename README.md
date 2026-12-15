@@ -136,7 +136,7 @@ sequenceDiagram
   participant K as Kobo API
   participant N as Novac
 
-  rect rgb(227, 244, 236)
+  rect rgba(46, 160, 110, 0.15)
   Note over S,N: Before, with data
   S->>K: Top up
   K->>N: Open a card checkout
@@ -145,7 +145,7 @@ sequenceDiagram
   K-->>S: Allowance signed by Kobo, valid for 72 hours
   end
 
-  rect rgb(253, 243, 215)
+  rect rgba(230, 170, 40, 0.18)
   Note over S,V: At the counter, both phones in airplane mode
   V->>S: Request QR: Mama Tolu, ₦800
   S->>S: PIN, then sign payment number 1
@@ -153,7 +153,7 @@ sequenceDiagram
   V->>V: Check both signatures, then show Paid
   end
 
-  rect rgb(227, 244, 236)
+  rect rgba(46, 160, 110, 0.15)
   Note over S,N: After, when either phone is online
   V->>K: Upload the payment
   K->>K: Check it again and pay the vendor ₦796
