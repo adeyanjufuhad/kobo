@@ -5,6 +5,7 @@ import {
   Home01Icon,
   MoneyReceive01Icon,
   QrCodeIcon,
+  Settings01Icon,
 } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -37,6 +38,12 @@ export function AppHeader() {
         }
       : { href: "/app/pay/scan", label: "Pay", icon: QrCodeIcon, on: path.startsWith("/app/pay") },
     { href: "/app/history", label: "Activity", icon: Clock01Icon, on: path === "/app/history" },
+    {
+      href: "/app/settings",
+      label: "Settings",
+      icon: Settings01Icon,
+      on: path === "/app/settings" || path === "/app/telegram",
+    },
   ];
   const initial = (vendor ? (user.businessName ?? user.name) : user.name)
     .trim()
@@ -49,7 +56,7 @@ export function AppHeader() {
       <TabPill tabs={tabs} />
       <span className="w-bar-right">
         <OfflinePill readyKobo={readyKobo} />
-        <Link href="/app/settings" className="w-avatar" aria-label="Settings">
+        <Link href="/app/settings" className="w-avatar" aria-label="Your account">
           {initial || "K"}
         </Link>
       </span>

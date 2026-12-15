@@ -1,104 +1,289 @@
+<div align="center">
+
+<img src="apps/web/public/brand/kobo-logo.png" alt="Kobo logo" width="88" />
+
 # Kobo
 
-**Payments that don't need data.**
+**Pay without data. Even in airplane mode.**
 
-**Live app:** <https://kobo-vert.vercel.app>
+An offline-first campus wallet for Obafemi Awolowo University (OAU), with money in and out through Novac.
 
-![Kobo landing page on desktop](docs/screens/landing-1280.png)
+[**Open the live app**](https://kobo-vert.vercel.app) · [Try it in 2 minutes](#try-it-in-2-minutes) · [How it works](#how-an-offline-payment-works) · [Architecture](#system-architecture) · [Novac](#how-we-use-novac)
+
+![Next.js 16](https://img.shields.io/badge/Next.js-16-0b6e4f) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-0b6e4f) ![Payments: Novac](https://img.shields.io/badge/Payments-Novac-0b6e4f) ![Tests: 354 passing](https://img.shields.io/badge/tests-354_passing-0b6e4f)
+
+<img src="docs/screens/landing.webp" alt="Kobo landing page: Pay without data. Even in airplane mode." width="100%" />
+
+</div>
 
 ## The problem
 
-On the Obafemi Awolowo University (OAU) campus, small daily payments fail even when students have money in the bank. Data runs out mid-week. Network signal drops inside lecture theatres, hostels, and during power outages. Bank transfers hang on pending, and vendors have been burnt by fake transfer screenshots. Cash is scarce, POS agents charge fees, and vendors rarely have change. Every payment app assumes both phones are online at the counter.
+A student has ₦20,000 in the bank and can't pay for ₦800 of rice, because their data finished this morning.
 
-## What Kobo does
+On campus, small payments fail for reasons that have nothing to do with money:
 
-Kobo is an offline-first campus wallet built as an installable PWA for OAU. Students top up online, move up to ₦5,000 onto their phone as signed offline money for 72 hours, and pay vendors in airplane mode with QR codes. The vendor's phone verifies the payment locally, in seconds, with no network. When either phone reconnects, the payment settles in Kobo's double-entry ledger (0.5% vendor fee, ₦0 for students). Vendors cash out to their bank through Novac and check sales or draft cash-outs on Telegram.
+| What goes wrong | What it looks like at the counter |
+| --- | --- |
+| **Data runs out** | The bank app won't open, so the student owes or goes without |
+| **The network drops** | Lecture theatres, hostels and power cuts leave transfers stuck on "pending" |
+| **Alerts are slow or fake** | Vendors wait 20 minutes for an alert, or get shown a fake screenshot |
+| **Cash is scarce** | POS agents charge a fee, and vendors have no change |
 
-![Kobo mobile view showing the wallet dashboard](docs/screens/landing-360.png)
+Every payment app assumes both people are online. On campus, often neither is.
+
+## The solution
+
+Kobo moves the internet part of a payment to **before** and **after** the counter. Students load money onto their phone while they have data. At the counter, two QR codes do the rest, with **no network on either phone**.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screens/step-1-request.webp" alt="Vendor's phone showing a QR code for ₦800" /><br /><b>1. Vendor asks</b><br />Types ₦800 and shows a QR code</td>
+    <td align="center" width="25%"><img src="docs/screens/step-2-confirm.webp" alt="Student's phone asking for a PIN to pay Mama Tolu's Buttery ₦800" /><br /><b>2. Student confirms</b><br />Scans it, checks the name, enters a PIN</td>
+    <td align="center" width="25%"><img src="docs/screens/step-3-show.webp" alt="Student's phone showing the signed payment QR code" /><br /><b>3. Student shows</b><br />The phone signs the payment as a QR code</td>
+    <td align="center" width="25%"><img src="docs/screens/step-4-paid.webp" alt="Vendor's phone showing Paid ₦800" /><br /><b>4. Vendor is paid</b><br />The phone checks the signatures itself</td>
+  </tr>
+</table>
+
+When either phone is back online, the payment settles by itself and the vendor can cash out to their bank.
+
+## A look inside
+
+**The student's dashboard:** offline money first, then the wallet, sync status and recent payments.
+
+<img src="docs/screens/dashboard.webp" alt="Student dashboard with ₦1,200 of offline money ready and ₦3,000 in the wallet" width="100%" />
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screens/topup.webp" alt="Top up screen with card amounts and a Novac account number" /><br /><b>Top up</b><br />By card or bank transfer, through Novac</td>
+    <td align="center" width="25%"><img src="docs/screens/load.webp" alt="Load offline money screen" /><br /><b>Load offline money</b><br />Up to ₦5,000, good for 3 days</td>
+    <td align="center" width="25%"><img src="docs/screens/home-vendor.webp" alt="Vendor home showing ₦15,000 from 10 payments today" /><br /><b>Vendor home</b><br />Today's sales, then cash out</td>
+    <td align="center" width="25%"><img src="docs/screens/activity.webp" alt="Activity list with settled payments" /><br /><b>Activity</b><br />Every payment and whether it has settled</td>
+  </tr>
+</table>
+
+<sub>Screenshots come from a local copy with demo accounts. The account number on the top-up screen is a sample.</sub>
+
+## Try it in 2 minutes
+
+Kobo runs on Novac's **test mode**, so no real money moves.
+
+1. Open **<https://kobo-vert.vercel.app/app/register>** and create a student account.
+2. Tap **Top up**, pick an amount, then tap **Top up ₦1,000**. Novac's own payment page opens.
+3. Pay with [Novac's published test card](https://developer.novacpayment.com/docs/api-basics/testing):
+
+   | Card number | Expiry | CVC | PIN | OTP |
+   | --- | --- | --- | --- | --- |
+   | `5555 5555 5555 4444` | `12/30` | `123` | `1234` | any 6 digits |
+
+4. You return to Kobo, and the wallet goes up once Novac confirms the payment.
+
+**To see an offline payment,** use two phones. Register a vendor on the second one, tap **Load offline money** on the first, then switch both to airplane mode and pay.
+
+## System architecture
+
+```mermaid
+flowchart TB
+  subgraph campus["At the counter: no network needed"]
+    direction LR
+    S["Student's phone<br/>signs payments"]
+    V["Vendor's phone<br/>checks signatures"]
+    V -- "1. request QR" --> S
+    S -- "2. signed payment QR" --> V
+  end
+
+  subgraph vercel["Vercel"]
+    WEB["Web app<br/>Next.js PWA, works offline"]
+    API["API<br/>Hono"]
+    MONEY["Money<br/>ledger, offline money, settlement, cash-outs"]
+    AI["Assistant<br/>Telegram bot, fraud review, nudges"]
+    WEB -- "/api" --> API
+    API --> MONEY
+    API --> AI
+    AI -- "reads balances, drafts cash-outs" --> MONEY
+  end
+
+  campus -- "syncs when either phone is online" --> WEB
+
+  MONEY <--> DB[("Postgres on Neon<br/>double-entry ledger")]
+  MONEY <-- "top-ups, webhooks, cash-outs" --> NOVAC["Novac"]
+  NOVAC <--> BANK["Cards and Nigerian banks"]
+  AI <--> TG["Telegram"]
+  AI <--> GROQ["Groq<br/>open AI models"]
+
+  classDef phone fill:#e3f4ec,stroke:#0b6e4f,color:#05301f
+  classDef kobo fill:#0b6e4f,stroke:#05301f,color:#ffffff
+  classDef outside fill:#fdf3d7,stroke:#b7791f,color:#3d2a05
+  class S,V phone
+  class WEB,API,MONEY,AI,DB kobo
+  class NOVAC,BANK,TG,GROQ outside
+```
+
+Three choices shape everything else:
+
+- **The same code checks a payment on the phone and on the server.** The offline engine (`packages/engine`) is pure TypeScript with no network, clock or storage of its own.
+- **Balances are never stored.** Every balance is the sum of double-entry ledger rows, so money can't appear or vanish unnoticed.
+- **Novac is the only door for money.** All Novac calls live in one file, `apps/api/src/modules/payments/novac.ts`.
+
+The full design is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## How an offline payment works
 
-1. **Load offline money while online.** The server moves up to ₦5,000 from the student's wallet to `offline_reserved` and signs a 72-hour Ed25519 allowance tied to the phone's device key (max ₦2,000 per payment).
-2. **Pay in airplane mode.** The vendor enters an amount and shows a request QR. The student scans it, checks the name and amount, confirms with a 4-digit PIN, saves the next sequence number to IndexedDB first, and shows a numbered Ed25519 payment token QR. The vendor scans it and verifies both signatures locally against the cached issuer public key: **Paid**.
-3. **Sync and settle automatically.** Whichever phone regains signal first uploads the token to `/v1/settlements`. The server re-verifies both signatures with `@kobo/engine` and posts an idempotent double-entry journal paying the vendor minus the 0.5% fee. An ₦800 offline QR payment has settled end to end on production.
+```mermaid
+sequenceDiagram
+  autonumber
+  participant S as Student's phone
+  participant V as Vendor's phone
+  participant K as Kobo API
+  participant N as Novac
+
+  rect rgba(46, 160, 110, 0.15)
+  Note over S,N: Before, with data
+  S->>K: Top up
+  K->>N: Open a card checkout
+  N-->>K: Webhook: payment confirmed
+  S->>K: Load ₦2,000 of offline money
+  K-->>S: Allowance signed by Kobo, valid for 72 hours
+  end
+
+  rect rgba(230, 170, 40, 0.18)
+  Note over S,V: At the counter, both phones in airplane mode
+  V->>S: Request QR: Mama Tolu, ₦800
+  S->>S: PIN, then sign payment number 1
+  S->>V: Payment QR
+  V->>V: Check both signatures, then show Paid
+  end
+
+  rect rgba(46, 160, 110, 0.15)
+  Note over S,N: After, when either phone is online
+  V->>K: Upload the payment
+  K->>K: Check it again and pay the vendor ₦796
+  V->>K: Cash out
+  K->>N: Transfer to the vendor's bank
+  end
+```
+
+Each payment carries two Ed25519 signatures: Kobo's on the offline money, and the phone's on the payment itself. That's why a vendor can trust it without calling anyone.
+
+## What if someone cheats?
+
+No offline system can stop a copied phone from spending the same money twice while everyone is disconnected. Kobo limits the damage, then **proves the cheating** when the payments sync.
+
+```mermaid
+flowchart LR
+  A["Payment uploaded"] --> B{"Both signatures<br/>valid?"}
+  B -- "No" --> R["Rejected"]
+  B -- "Yes" --> C{"Payment number<br/>seen before?"}
+  C -- "No" --> P["Vendor paid"]
+  C -- "Yes, identical" --> D["Harmless repeat,<br/>nothing moves"]
+  C -- "Yes, but different" --> F["Double spend proven"]
+  F --> G["Honest vendor<br/>still paid"]
+  F --> H["Cheater's<br/>account paused"]
+  F --> I["Case opened for<br/>a person to review"]
+
+  classDef good fill:#e3f4ec,stroke:#0b6e4f,color:#05301f
+  classDef bad fill:#fde2e0,stroke:#b3261e,color:#410e0b
+  class P,D,G good
+  class R,F,H,I bad
+```
+
+- **The loss is capped:** ₦5,000 of offline money per phone and ₦2,000 per payment, expiring after 72 hours.
+- **The vendor never loses out.** Any shortfall comes from the cheater's wallet first, then from Kobo.
+- **A person decides.** AI writes the case summary, but only an admin can unpause an account.
+
+<img src="docs/screens/fraud-case.webp" alt="Admin fraud case showing two ₦1,500 payments with the same payment number, and the AI review" width="100%" />
 
 ## How we use Novac
 
-Novac (in test mode) is the only way money enters or leaves Kobo, isolated to `apps/api/src/modules/payments/novac.ts`:
+| Feature | Novac API | Where things stand |
+| --- | --- | --- |
+| **Card top-up** | Hosted checkout and transaction verify | **Proven on the live app:** a ₦1,000 test-card payment was credited exactly once |
+| **Bank-transfer top-up** | Virtual accounts, one per user | Accounts created in Novac's test mode; the funding step is covered by tests |
+| **Vendor cash-out** | Banks, account-name check, transfers | Novac's test API completed our transfer; the live app's first attempts were refused and the money returned to the wallet automatically |
+| **Webhooks** | Collections and payouts | Live for card payments: checked, de-duplicated and verified with Novac before any credit |
 
-- **Virtual accounts:** `POST /v1/topups/account` fetches Novac's NGN bank list and opens a permanent reserved virtual account per user (confirmed against Novac's test API).
-- **Card checkout:** `POST /v1/topups/card` opens Novac's hosted payment page and credits the wallet when the webhook for that payment arrives.
-- **Webhooks:** `POST /v1/webhooks/novac` checks the webhook URL secret or Novac's documented IP, deduplicates events in `novac_events`, re-verifies collections via Novac's verify endpoint, and credits the wallet with an idempotent ledger journal.
-- **Payouts:** Vendors pick a bank from `GET /v1/banks`, verify their account name via `PUT /v1/vendor/bank`, and cash out with `POST /v1/payouts` (with idempotency keys, webhook updates, and a daily poll cron at `/v1/cron/poll-payouts`).
+**How we keep it safe:**
 
-**What has run for real:** on 15 December a ₦1,000 test-card payment went through the live app: Novac's webhook arrived, Kobo verified it, and the wallet was credited once. Virtual account creation was also confirmed with test-mode calls. Bank-transfer top-ups and vendor payouts are covered by Postgres end-to-end tests with fixtures shaped like Novac's documented responses; neither has been run against Novac from the live app yet.
+- Coming back from Novac's page credits nothing. Only a verified webhook does, once per payment and only for the exact amount.
+- Kobo never sees or stores card details.
+- Every cash-out has an idempotency key, so a retry can't pay twice.
+- A refused cash-out returns the money. If Novac's answer is unclear, the cash-out stays pending until we know, so nobody is paid twice.
 
-## Try a Novac payment
+## The assistant
 
-Kobo runs on Novac's **test mode**, so no real money moves. It takes about two minutes:
+Vendors and students can ask about their money on Telegram, in English, Pidgin or Yoruba: *"How much I make today?"*
 
-1. Open <https://kobo-vert.vercel.app/app/register> and create a student account.
-2. Tap **Top up**, pick an amount and tap **Top up ₦1,000**. Novac's own payment page opens.
-3. Pay with [Novac's published test card](https://developer.novacpayment.com/docs/api-basics/testing): `5555 5555 5555 4444`, expiry `12/30`, CVC `123`, PIN `1234`, and any 6 digits if it asks for an OTP.
-4. You come back to Kobo and the wallet goes up once Novac's webhook confirms the payment.
-
-Kobo never sees the card. Coming back from Novac's page credits nothing by itself: only a checked webhook does, once per payment and only for the exact amount.
-
-## What the AI can and can't do
-
-Kobo runs on Groq's free tier (`openai/gpt-oss-20b` for Telegram chat, `openai/gpt-oss-120b` for fraud review; ₦0 spent, 18/20 assistant evals passing).
-
-| What it can do | What it can't do |
+| It can | It can't |
 | --- | --- |
-| Answer balance, sales, payment, and payout questions on Telegram in English, Nigerian Pidgin, or Yoruba using 6 scoped tools | Move money. `draft_payout` only creates a draft; a human must tap **Confirm** in Telegram, which calls `requestPayout` directly |
-| Run `/balance`, `/today`, `/cashout`, and `/help` directly with zero model calls | Read another person's account. The user ID comes from server code, never from tool arguments |
-| Write a plain admin summary and calm payer message when a double spend opens a fraud case | Decide fraud outcomes. Pausing an account is automatic on cryptographic proof; only an admin with a written note can unpause it |
-| Send daily Telegram nudges (at most one per person per day) using deterministic rules and no model call | Override rate limits or skip logging. Every model call is logged in `ai_calls` with a daily per-user cap |
+| Answer questions about balances, sales, payments and cash-outs | Move money: it only drafts a cash-out, and a person must tap **Confirm** |
+| Answer `/balance`, `/today` and the menu buttons without using AI | See anyone else's account: the user's ID comes from our server, never from the model |
+| Explain a double spend to the admin and the payer | Decide the outcome: pausing is automatic, and unpausing needs a person |
 
-## How double spending is caught
+It runs on Groq's free tier, so it has cost ₦0 so far. It passes 18 of our 20 test conversations.
 
-Offline cheating cannot be blocked while both phones have no network, so Kobo caps exposure and proves cheating with certainty at settlement:
+## Why it can grow
 
-- Every payment token carries a sequential number (`seq = 1, 2, 3...`) under a signed `allowanceId`, encoded as canonical CBOR arrays and signed by the device key.
-- At settlement, `(allowance_id, seq)` is unique in `payment_tokens`. Identical bytes are a harmless duplicate. Two different tokens with the same `(allowance_id, seq)` (or spending past the allowance amount) are cryptographic proof of cheating.
-- **Honest vendors are still paid in full.** Any shortfall is covered from the payer's wallet first and then `fraud_loss`. The payer's account is automatically paused, a fraud case opens for human review, and exposure per phone stays capped at ₦5,000 per 72-hour allowance (₦2,000 per payment).
+- **Simple pricing:** vendors pay 0.5% of each payment, and students pay nothing. On ₦800, the vendor keeps ₦796.
+- **Each side brings the other.** Every vendor gives students a reason to join, and every student brings the next vendor.
+- **Not only OAU.** The same problem exists on other campuses, in markets and in motor parks.
+
+## What we'd fix before launch
+
+- **Licensing:** holding people's money in Nigeria needs a licensed partner. That's why Kobo is in test mode.
+- **Phones:** vendors need a smartphone for now. Feature phones come next.
+- **Lost phones:** if both phones are lost before either one syncs, that payment is gone. The ₦2,000 limit keeps this small.
 
 ## Tech stack
 
-| Layer | Technology |
+| Layer | What we used |
 | --- | --- |
-| Monorepo & runtime | pnpm workspaces, TypeScript, Node 22 |
-| Web PWA & landing | Next.js 16 (App Router, static client wallet), React 19, Tailwind CSS 4, Serwist (`@serwist/next`), IndexedDB (`idb`), `qrcode`, `@zxing/browser` |
-| Offline engine (`@kobo/engine`) | Pure TypeScript, `@noble/curves` (Ed25519), `cbor-x` (canonical CBOR) |
-| API & database | Hono on Vercel Functions, Postgres (Neon), Drizzle ORM, Zod (`@kobo/shared`) |
-| Payments | Novac API (test mode) |
-| AI & chat | Groq API (`openai/gpt-oss-20b`, `openai/gpt-oss-120b`), Telegram Bot API (`grammy`) |
-| Testing | Vitest, Testing Library, Playwright (offline e2e) |
+| Web app | Next.js 16, React 19, Tailwind CSS 4, Serwist (offline), IndexedDB |
+| Offline engine | TypeScript, `@noble/curves` (Ed25519), `cbor-x` (small QR codes) |
+| API | Hono on Vercel, Zod, Drizzle ORM |
+| Database | Postgres on Neon |
+| Payments | Novac |
+| AI and chat | Groq (`gpt-oss-20b`, `gpt-oss-120b`), Telegram through grammY |
+| Testing | Vitest, Testing Library, Playwright |
+
+```
+apps/web          Landing page, wallet and admin pages
+apps/api          API: accounts, ledger, Novac, settlement, cash-outs, bot, fraud review
+packages/engine   Offline payment protocol: sign, check, encode
+packages/shared   Types and rules shared by the web app and the API
+docs              Design docs, one per topic
+```
 
 ## Run it locally
 
-Requires Node 22 and pnpm 9. Full setup notes are in [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
+You need Node 22, pnpm 9 and a Postgres database.
 
 ```bash
 pnpm install
-cp .env.example .env                 # fill in local env values
+cp .env.example .env          # fill in your values
 pnpm --filter api db:migrate
 DEMO_SEED=1 DEMO_PIN=<4 digits> pnpm --filter api db:seed
-pnpm dev                             # web on :3000, api on :8787
-pnpm check                           # typecheck, lint, engine purity check, and tests
+pnpm dev                      # web on :3000, API on :8787
+pnpm check                    # types, lint and all 354 tests
 ```
+
+More in [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 
 ## Team
 
-Built for the GDG OAU Builders Jam (7 to 15 December 2026):
+Built in one week for the **GDG OAU Builders Jam**, December 2026.
 
-- **Fuhad:** offline engine (`packages/engine`), web PWA and landing page (`apps/web`)
-- **David:** API money modules (auth, double-entry ledger, Novac top-ups, allowances, settlement, payouts)
-- **Habeeb:** AI layer (Telegram bot, assistant agent, fraud review, nudges) and deployment infrastructure
+| | Built |
+| --- | --- |
+| **Fuhad** | Offline engine, web app and landing page |
+| **David** | Accounts, ledger, Novac, settlement and cash-outs |
+| **Habeeb** | Telegram assistant, fraud review, nudges and deployment |
 
-## Further reading
+## Read more
 
-- [`docs/README.md`](docs/README.md) for the full documentation map
-- [`docs/SUBMISSION.md`](docs/SUBMISSION.md) for the hackathon submission summary
-- [`docs/DEMO.md`](docs/DEMO.md) for the live demo run sheet and video shot list
-- [`RULES.md`](RULES.md) for the engineering and money-safety rules enforced across the repo
+| If you want to know… | Read |
+| --- | --- |
+| How the offline protocol works, byte by byte | [`docs/OFFLINE_PROTOCOL.md`](docs/OFFLINE_PROTOCOL.md) |
+| How money moves and how Novac fits in | [`docs/PAYMENTS.md`](docs/PAYMENTS.md) |
+| What we protect against | [`docs/SECURITY.md`](docs/SECURITY.md) |
+| How the AI is kept in bounds | [`docs/AI_LAYER.md`](docs/AI_LAYER.md) |
+| The rules every change has to follow | [`RULES.md`](RULES.md) |
+| Everything else | [`docs/README.md`](docs/README.md) |

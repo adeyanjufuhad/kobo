@@ -28,9 +28,8 @@
 .sky-dither {
   position: absolute;
   inset: 0 0 18% 0;
-  opacity: 0.45;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
 }
 .sky-fade {
   position: absolute;
@@ -151,7 +150,9 @@
   color: var(--cream);
   text-wrap: pretty;
   justify-content: center;
-  text-shadow: 0 1px 12px color-mix(in srgb, var(--green-900) 45%, transparent);
+  text-shadow:
+    0 1px 2px color-mix(in srgb, var(--green-900) 55%, transparent),
+    0 1px 14px color-mix(in srgb, var(--green-900) 60%, transparent);
 }
 .hero-actions {
   display: flex;
