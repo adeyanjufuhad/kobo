@@ -8,6 +8,7 @@ import {
   FraudCaseResponse,
   FraudCasesResponse,
   type FraudResolution,
+  PayoutsListResponse,
 } from "@kobo/shared/api";
 import { ERROR_CODES, type ErrorCode } from "@kobo/shared/errors";
 import { z } from "zod";
@@ -295,7 +296,7 @@ export const api = {
     call("PUT", "/vendor/bank", { body, schema: VendorBank }),
   vendorSummary: (date: string) =>
     call("GET", `/vendor/summary?date=${date}`, { schema: VendorSummary }),
-  payouts: () => call("GET", "/payouts", { schema: z.object({ items: z.array(Payout) }) }),
+  payouts: () => call("GET", "/payouts", { schema: PayoutsListResponse }),
   createPayout: (amountKobo: number, idempotencyKey: string) =>
     call("POST", "/payouts", {
       body: { amountKobo },

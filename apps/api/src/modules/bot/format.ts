@@ -101,8 +101,8 @@ export const text = {
           ].join("\n"),
 
   cashoutVendorsOnly: "Cash out is for vendors. Your wallet money is for paying on campus.",
-  cashoutTooLittle: (walletKobo: number) =>
-    `You have ${formatKobo(walletKobo)} in your wallet. The smallest cash-out is ₦500.`,
+  cashoutTooLittle: (walletKobo: number, minKobo: number) =>
+    `You have ${formatKobo(walletKobo)} in your wallet. The smallest cash-out is ${formatKobo(minKobo)}.`,
   cashoutTooMuch: (walletKobo: number) =>
     `You have ${formatKobo(walletKobo)} in your wallet. Send a smaller amount.`,
   draft: (amountKobo: number, bank: { bankName: string; accountNumber: string } | null) =>

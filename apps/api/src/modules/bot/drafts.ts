@@ -4,13 +4,13 @@ import { and, eq, lt } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { getDb } from "../../db/client";
 import { ApiError } from "../../lib/errors";
+import { checkPayoutAmount } from "../../lib/payout-limits";
 import { getBankDetails, getUser } from "../auth";
 import { getBalances } from "../ledger";
 import { requestPayout, type PayoutResult } from "./data";
 import { text } from "./format";
 import { payoutDrafts } from "./schema";
 
-export const MIN_PAYOUT_KOBO = 50_000;
 export const DRAFT_TTL_MS = 15 * 60 * 1000;
 const STALE_DRAFT_MS = 60 * 60 * 1000;
 
@@ -33,7 +33,7 @@ export function draftButtons(draftId: string): { text: string; data: string }[][
 
 /**
  * Checks what the payout itself would refuse, so a draft is only shown when Confirm can work.
- * Throws ApiError with the API's codes (payout_too_small, bank_not_set, insufficient_funds…).
+ * Throws ApiError with the API's codes (payout_too_small, payout_too_large, bank_not_set, insufficient_funds…).
  */
 export async function createPayoutDraft(
   userId: string,
@@ -43,9 +43,7 @@ export async function createPayoutDraft(
   if (!user) throw new ApiError("not_found", 404);
   if (user.role !== "vendor") throw new ApiError("forbidden", 403);
   if (user.frozen) throw new ApiError("account_frozen", 403);
-  if (!Number.isSafeInteger(amountKobo) || amountKobo < MIN_PAYOUT_KOBO) {
-    throw new ApiError("payout_too_small", 400);
-  }
+  checkPayoutAmount(amountKobo);
   const bank = await getBankDetails(userId);
   if (!bank) throw new ApiError("bank_not_set", 409);
   const { walletKobo } = await getBalances(userId);

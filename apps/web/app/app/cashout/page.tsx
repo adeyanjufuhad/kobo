@@ -1,4 +1,5 @@
 "use client";
+import type { PayoutsListResponse } from "@kobo/shared/api";
 import { formatKobo } from "@kobo/shared/money";
 import { useEffect, useRef, useState } from "react";
 import { Banner } from "../../../components/ui/Banner";
@@ -131,6 +132,7 @@ export default function CashOut() {
   const w = useWallet();
   const [bank, setBank] = useState<VendorBank | null>();
   const [payouts, setPayouts] = useState<Payout[]>([]);
+  const [limits, setLimits] = useState<PayoutsListResponse["limits"]>();
   const [amount, setAmount] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -141,13 +143,18 @@ export default function CashOut() {
   useEffect(() => {
     void store.getCache<VendorBank>("bank").then((b) => setBank(b ?? null));
     api.payouts().then(
-      (r) => setPayouts(r.items),
+      (r) => {
+        setPayouts(r.items);
+        setLimits(r.limits);
+      },
       () => undefined,
     );
   }, []);
 
   const wallet = w.me?.balances.walletKobo ?? 0;
-  const kobo = amount === undefined ? wallet : Number(amount || "0") * 100;
+  const max = limits?.maxKobo ?? null;
+  const most = max === null ? wallet : Math.min(wallet, max);
+  const kobo = amount === undefined ? most : Number(amount || "0") * 100;
 
   const cashOut = async () => {
     setBusy(true);
@@ -168,11 +175,7 @@ export default function CashOut() {
         setBank(null);
       }
       if (err instanceof ApiError && err.code !== "network") key.current = null;
-      setError(
-        err instanceof ApiError && err.code === "payout_too_small"
-          ? "The smallest cash-out is ₦500."
-          : errorText(err),
-      );
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -209,16 +212,22 @@ export default function CashOut() {
               <input
                 className="w-input"
                 inputMode="numeric"
-                value={amount ?? String(Math.floor(wallet / 100))}
+                value={amount ?? String(Math.floor(most / 100))}
                 onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 7))}
               />
             </span>
           </label>
+          {limits && max !== null && (
+            <p className="w-sub">
+              Kobo is in test mode, so each cash-out is {formatKobo(limits.minKobo)} to{" "}
+              {formatKobo(max)}.
+            </p>
+          )}
           <div className="w-actions">
             <Button
               needsData
               busy={busy}
-              disabled={kobo <= 0 || kobo > wallet || w.user.frozen}
+              disabled={kobo <= 0 || kobo > most || w.user.frozen}
               onClick={() => void cashOut()}
             >
               Cash out {formatKobo(kobo)}
