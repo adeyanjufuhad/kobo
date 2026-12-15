@@ -9,7 +9,7 @@ import { botRoutes } from "./modules/bot";
 import { fraudRoutes } from "./modules/fraud/routes";
 import { ledgerRoutes } from "./modules/ledger";
 import { nudgeRoutes } from "./modules/nudges";
-import { paymentsRoutes } from "./modules/payments";
+import { novacMode, paymentsRoutes, payoutsPaused } from "./modules/payments";
 import { payoutRoutes } from "./modules/payouts";
 import { settlementRoutes } from "./modules/settlement";
 
@@ -19,7 +19,12 @@ export function buildApp() {
   app.notFound(notFoundHandler);
 
   app.get("/health", (c) =>
-    c.json({ ok: true, version: env.VERCEL_GIT_COMMIT_SHA ?? "dev" } satisfies HealthResponse),
+    c.json({
+      ok: true,
+      version: env.VERCEL_GIT_COMMIT_SHA ?? "dev",
+      novac: novacMode(),
+      cashOuts: payoutsPaused() ? "paused" : "on",
+    } satisfies HealthResponse),
   );
 
   // Modules mount here, one line per owner: app.route("/", authRoutes) etc.

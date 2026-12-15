@@ -12,7 +12,7 @@ An offline-first campus wallet for OAU that lets students pay vendors in airplan
 
 ## What it does
 
-Kobo is an offline-first campus wallet PWA built for Obafemi Awolowo University. Students top up online by card on Novac's payment page or by transfer to their own Novac virtual account (test mode), then move up to ₦5,000 onto their phone as signed offline money for 72 hours. At the counter, even with both phones in airplane mode, the vendor shows a request QR, the student confirms with a 4-digit PIN and shows a signed payment QR, and the vendor's phone verifies it offline in seconds. When either phone regains signal, the payment settles in a double-entry Postgres ledger (0.5% vendor fee, free for students). Vendors cash out through Novac and manage sales on Telegram.
+Kobo is an offline-first campus wallet PWA built for Obafemi Awolowo University. Students top up online by card on Novac's payment page or by transfer to their own Novac virtual account, then move up to ₦5,000 onto their phone as signed offline money for 72 hours. At the counter, even with both phones in airplane mode, the vendor shows a request QR, the student confirms with a 4-digit PIN and shows a signed payment QR, and the vendor's phone verifies it offline in seconds. When either phone regains signal, the payment settles in a double-entry Postgres ledger (0.5% vendor fee, free for students). Vendors check their sales and prepare cash-outs on Telegram; bank payouts through Novac are built and open once Novac approves our server's address.
 
 ## The problem it solves on the OAU campus
 

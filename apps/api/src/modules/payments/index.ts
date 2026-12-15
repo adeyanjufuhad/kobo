@@ -5,6 +5,8 @@ export {
   initiateTransfer,
   listPayoutBanks,
   NovacError,
+  novacMode,
+  payoutsPaused,
   resolveAccountName,
 } from "./novac";
 export type { NovacErrorCode, TransferStatus } from "./novac";

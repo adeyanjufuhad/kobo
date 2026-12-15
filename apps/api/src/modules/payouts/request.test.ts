@@ -37,6 +37,36 @@ afterAll(async () => {
 });
 
 describe("payouts/request (PAYMENTS.md §6 & §9.10)", () => {
+  it("on live keys, refuses before any money moves until payouts are switched on", async () => {
+    await withTestTx(async (tx) => {
+      const vendor = await createUser(tx, { role: "vendor", phone: uniquePhone() });
+      await fundWallet(tx, vendor.id, 100_000);
+      await setBankDetails(vendor.id, {
+        bankCode: "058",
+        bankName: "GTBank",
+        accountNumber: "0123456789",
+        accountName: "MAMA TOLU FOODS",
+      });
+      vi.stubEnv("NOVAC_PUBLIC_KEY", "nc_livepk_FAKE");
+      vi.stubEnv("NOVAC_SECRET_KEY", "nc_livesk_FAKE");
+      vi.stubEnv("LIVE_PAYOUTS", "");
+      try {
+        await expect(requestPayout(vendor.id, 50_000, uuidv7())).rejects.toMatchObject({
+          code: "unavailable",
+          message: expect.stringContaining("Cash-outs aren't open yet"),
+        });
+        expect((await getBalances(vendor.id)).walletKobo).toBe(100_000);
+        expect(novacFake.initiateTransfer).not.toHaveBeenCalled();
+
+        vi.stubEnv("LIVE_PAYOUTS", "1");
+        await requestPayout(vendor.id, 50_000, uuidv7());
+        expect((await getBalances(vendor.id)).walletKobo).toBe(50_000);
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
+  });
+
   it("enforces vendor role, not frozen, bank set, minimum ₦500, sufficient funds, and Idempotency-Key", async () => {
     await withTestTx(async (tx) => {
       const student = await createUser(tx, { role: "student", phone: uniquePhone() });

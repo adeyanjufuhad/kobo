@@ -21,6 +21,7 @@ export const EnvSchema = z.object({
   NOVAC_SECRET_KEY: z.string().optional(),
   NOVAC_WEBHOOK_SECRET: z.string().optional(),
   NOVAC_BASE_URL: z.string().optional(),
+  LIVE_PAYOUTS: flag,
 
   GROQ_API_KEY: z.string().optional(),
   AI_MODEL_CHAT: z.string().optional(),

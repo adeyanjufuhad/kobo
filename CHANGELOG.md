@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Tue 15 December 2026
 
+- Fuhad: ready for Novac live keys: the API reads its mode from the keys and refuses a test/live mix, cash-outs stay paused on live keys until `LIVE_PAYOUTS=1`, card top-ups are ₦100 to ₦5,000, `/v1/health` shows the mode, and the site says it's real money. Steps in DEPLOY.md §5.1. #42
 - Fuhad: card top-up passed live on production: a ₦1,000 Novac test-card payment was credited once by the webhook (₦3,000 → ₦4,000). README, submission text and video script now show it. #41
 - TASK-03 (David, built by Fuhad): top up with a card on Novac's own page (`POST /v1/topups/card`, table `card_topups`). Credited only by a Novac webhook that shows a card was used. #40
 - Fuhad: submission pack for judges (`README.md`, `docs/SUBMISSION.md`, 3-minute demo video shot list in `docs/DEMO.md`, submission time in `docs/ROADMAP.md`) and calm paused-account copy on the wallet home screen with tests. #39

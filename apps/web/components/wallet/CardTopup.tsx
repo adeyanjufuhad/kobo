@@ -103,6 +103,7 @@ export function CardTopup({
         </Button>
       </div>
       <p className="w-line">You&apos;ll pay on Novac&apos;s secure page, then come back here.</p>
+      <p className="w-line">This is real money. Kobo is a small pilot, so start small.</p>
     </section>
   );
 }

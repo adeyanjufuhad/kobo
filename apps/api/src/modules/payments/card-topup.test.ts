@@ -134,10 +134,10 @@ describe("card top-up", () => {
     });
   });
 
-  it("refuses amounts outside ₦100 to ₦50,000, and people who aren't signed in", async () => {
+  it("refuses amounts outside ₦100 to ₦5,000, and people who aren't signed in", async () => {
     await withTestTx(async (tx) => {
       const headers = await authHeader(await createUser(tx, { phone: uniquePhone() }));
-      for (const amountKobo of [9_999, 5_000_001, 100.5, "100000", null]) {
+      for (const amountKobo of [9_999, 500_001, 100.5, "100000", null]) {
         expect((await start(headers, { amountKobo })).status).toBe(400);
       }
       expect((await start({}, { amountKobo: 100_000 })).status).toBe(401);

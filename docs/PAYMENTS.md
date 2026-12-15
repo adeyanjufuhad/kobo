@@ -105,7 +105,7 @@ postJournal(
 
 ## 3. Novac
 
-Novac is the only way money enters or leaves (MONEY-4, MONEY-5). **Test mode keys only.**
+Novac is the only way money enters or leaves (MONEY-4, MONEY-5). **Live keys in production only;** everywhere else uses test keys. `novacMode()` reads the mode from the keys (`nc_test…` is test) and Novac is never called with one of each.
 
 Docs: <https://developer.novacpayment.com>. Full page list for agents: <https://developer.novacpayment.com/llms.txt>.
 
@@ -186,7 +186,7 @@ getTransfer(reference: string): Promise<{ status: "pending" | "succeeded" | "fai
 
 ### 3.4 Card top-ups
 
-`POST /v1/topups/card { amountKobo }` (₦100 to ₦50,000, not frozen):
+`POST /v1/topups/card { amountKobo }` (₦100 to ₦5,000, not frozen):
 
 1. Save `card_topups (reference, user_id, amount_kobo)` with our own reference, `kobo-ct-<uuid>`.
 2. `createCardCheckout` and return Novac's page address, checked to be `https` on `novacpayment.com`. The card is typed there; Kobo never sees it.
@@ -246,6 +246,8 @@ For each token, in its own transaction:
 ## 6. Payouts
 
 `requestPayout(userId, amountKobo, idempotencyKey)`:
+
+With live keys, `503 unavailable` before any money moves unless `LIVE_PAYOUTS=1`: Novac only accepts live payouts from a server IP it has approved (§3.1, DEPLOY.md §5.1). Otherwise:
 
 1. Vendor role, not frozen, bank details set (`409 bank_not_set`), `amountKobo ≥ 50_000` (₦500, `400 payout_too_small`), `amountKobo ≤ wallet` (`409 insufficient_funds`).
 2. `idempotencyKey` (from the `Idempotency-Key` header or the bot's draft id) is unique in `payouts`; repeating it returns the same payout.

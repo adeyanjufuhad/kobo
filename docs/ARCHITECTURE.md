@@ -207,7 +207,7 @@ Telegram ◀── reply (and Confirm/Cancel buttons for a payout draft)
 | preview | Vercel preview per PR (`kobo-web`) | Vercel preview (`kobo-api`) or the shared `preview` API | Neon branch `preview` |
 | production (demo) | `kobo-oau.vercel.app` (or similar) | `kobo-api.vercel.app`, reached through the web's `/api/*` rewrite | Neon `main` |
 
-Novac stays in **test mode** in every environment until after the hackathon.
+Novac runs on **live keys in production only** (the Jam requires live payments); local and preview use test keys. See [DEPLOY.md](DEPLOY.md) §5.1.
 
 ## 7. Next.js and offline: the rules
 

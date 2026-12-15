@@ -18,7 +18,6 @@ export default function TopUp() {
   const w = useWallet();
   const [account, setAccount] = useState<TopupAccount>();
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
   const [added, setAdded] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [back, setBack] = useState<Return>("none");
@@ -94,15 +93,25 @@ export default function TopUp() {
       {added === 0 && back === "failed" && (
         <Banner tone="danger">That payment didn&apos;t go through. You can try again.</Banner>
       )}
+
+      <CardTopup walletKobo={wallet} frozen={w.user.frozen} />
+
+      <p className="w-eyebrow">Or send from your bank</p>
       {error && (
         <Banner tone="danger" onRetry={() => setAttempt((a) => a + 1)}>
           {error}
         </Banner>
       )}
+      {(account || !error) && <BankAccount account={account} />}
+    </main>
+  );
+}
 
-      <CardTopup walletKobo={wallet} frozen={w.user.frozen} />
-
-      <p className="w-eyebrow">Or send from your bank</p>
+/** The person's own account number, and how to use it. */
+function BankAccount({ account }: { account: TopupAccount | undefined }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
       <Card className="w-bank">
         {account ? (
           <>
@@ -143,6 +152,6 @@ export default function TopUp() {
           Dial your bank&apos;s USSD code and transfer to this account number.
         </p>
       </Card>
-    </main>
+    </>
   );
 }

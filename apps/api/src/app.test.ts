@@ -5,6 +5,16 @@ import { buildApp } from "./app";
 import { ApiError } from "./lib/errors";
 
 describe("GET /v1/health", () => {
+  it("says which Novac keys it runs on, and never shows them", async () => {
+    vi.stubEnv("NOVAC_SECRET_KEY", "nc_livesk_FAKE");
+    vi.stubEnv("NOVAC_PUBLIC_KEY", "nc_livepk_FAKE");
+    vi.stubEnv("LIVE_PAYOUTS", "");
+    const body = await (await buildApp().request("/v1/health")).text();
+    expect(JSON.parse(body)).toMatchObject({ novac: "live", cashOuts: "paused" });
+    expect(body).not.toContain("FAKE");
+    vi.unstubAllEnvs();
+  });
+
   it("returns ok", async () => {
     const res = await buildApp().request("/v1/health");
     expect(res.status).toBe(200);

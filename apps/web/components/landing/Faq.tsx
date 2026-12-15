@@ -16,7 +16,7 @@ const FAQS = [
   ],
   [
     "When does the vendor get the money?",
-    "As soon as either phone is back online. Then they can cash out to their bank.",
+    "In their Kobo wallet, as soon as either phone is back online. Cash-outs to a bank open once Novac approves our server.",
   ],
   [
     "What if I lose my phone?",
@@ -28,10 +28,13 @@ const FAQS = [
   ],
   [
     "How do I add money?",
-    "Send a transfer to your own Kobo account number from any bank app, or use your bank's USSD code.",
+    "Pay with a card on Novac's secure page, or send a transfer to your own Kobo account number.",
   ],
   ["Does it cost anything?", "It's free for students. Vendors pay 0.5% of each payment."],
-  ["Is this real money?", "Not yet. Kobo is in test mode for the GDG OAU Builders Jam."],
+  [
+    "Is this real money?",
+    "Yes. Kobo is a small pilot for the GDG OAU Builders Jam, so only add what you need. One card top-up is ₦100 to ₦5,000.",
+  ],
 ] as const;
 
 const BOT_URL = process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL ?? "#";

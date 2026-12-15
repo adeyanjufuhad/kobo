@@ -27,6 +27,8 @@ import {
   toKobo,
   toNaira,
   verifyWebhook,
+  novacMode,
+  payoutsPaused,
 } from "./novac";
 
 const KEY = "nv_test_sk_FAKEKEY0123456789abcdefghijklmnop";
@@ -186,6 +188,33 @@ describe("requests", () => {
       answer(200, { ...checkout, data: { ...checkout.data, paymentRedirectUrl } });
       await expect(createCardCheckout(input)).rejects.toMatchObject({ code: "invalid_response" });
     }
+  });
+
+  it("knows test keys from live ones, and won't call Novac with one of each", async () => {
+    const keys = (secret: string, open: string) => {
+      vi.stubEnv("NOVAC_SECRET_KEY", secret);
+      vi.stubEnv("NOVAC_PUBLIC_KEY", open);
+      return novacMode();
+    };
+    expect(keys("nc_testsk_FAKE", "nc_testpk_FAKE")).toBe("test");
+    expect(keys("nc_livesk_FAKE", "nc_livepk_FAKE")).toBe("live");
+    expect(keys("nc_testsk_FAKE", "nc_livepk_FAKE")).toBe("mixed");
+    expect(keys("nc_livesk_FAKE", "nc_testpk_FAKE")).toBe("mixed");
+    await expect(fetchTransaction("NVC-TX-0001")).rejects.toMatchObject({ code: "unavailable" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps cash-outs paused on live keys until LIVE_PAYOUTS=1", () => {
+    vi.stubEnv("NOVAC_PUBLIC_KEY", "nc_testpk_FAKE");
+    vi.stubEnv("LIVE_PAYOUTS", "");
+    expect(payoutsPaused()).toBe(false); // test keys
+    vi.stubEnv("NOVAC_PUBLIC_KEY", "nc_livepk_FAKE");
+    vi.stubEnv("NOVAC_SECRET_KEY", "nc_livesk_FAKE");
+    expect(payoutsPaused()).toBe(true);
+    vi.stubEnv("LIVE_PAYOUTS", "0");
+    expect(payoutsPaused()).toBe(true);
+    vi.stubEnv("LIVE_PAYOUTS", "1");
+    expect(payoutsPaused()).toBe(false);
   });
 
   it("lists banks and resolves an account name", async () => {
