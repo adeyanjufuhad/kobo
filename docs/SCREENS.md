@@ -6,6 +6,7 @@ Each screen lists its route, what it shows, its states, its exact copy, and what
 
 Common to every wallet screen:
 - **Top bar:** back button (except home), title, `OfflinePill` on the right.
+- **Bottom bar:** `Home`, `Pay` (students) or `Receive` (vendors), `Activity`, `Settings`. The avatar at the top right also opens Settings.
 - **Offline pill states:** online: hidden. Offline with offline money: `Offline · ₦1,200 ready`. Offline without: `Offline`. Syncing: `Syncing…`.
 - **Needs-data buttons:** when offline, buttons that need the network show `Needs data` and are disabled, never fail after a tap.
 - **Loading:** skeleton blocks in `--mist`, never spinners longer than 300ms on their own.
