@@ -31,7 +31,7 @@ Novac (in test mode) is the only way money enters or leaves Kobo, isolated to `a
 - **Webhooks:** `POST /v1/webhooks/novac` checks the webhook URL secret or Novac's documented IP, deduplicates events in `novac_events`, re-verifies collections via Novac's verify endpoint, and credits the wallet with an idempotent ledger journal.
 - **Payouts:** Vendors pick a bank from `GET /v1/banks`, verify their account name via `PUT /v1/vendor/bank`, and cash out with `POST /v1/payouts` (with idempotency keys, webhook updates, and a daily poll cron at `/v1/cron/poll-payouts`).
 
-Virtual account creation was confirmed with test-mode Novac calls; top-up webhook settlement and vendor payout flows are verified by Postgres end-to-end tests using recorded Novac fixtures. Live Novac funding has not been run yet.
+**What has run for real:** on 15 December a ₦1,000 test-card payment went through the live app: Novac's webhook arrived, Kobo verified it, and the wallet was credited once. Virtual account creation was also confirmed with test-mode calls. Bank-transfer top-ups and vendor payouts are covered by Postgres end-to-end tests with fixtures shaped like Novac's documented responses; neither has been run against Novac from the live app yet.
 
 ## Try a Novac payment
 

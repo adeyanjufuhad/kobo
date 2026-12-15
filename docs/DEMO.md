@@ -32,7 +32,7 @@
 | Time | Who | Action | Say |
 |---|---|---|---|
 | 0:00 | Fuhad | Landing page on the projector | "At the buttery the network drops and transfers hang. Cash runs out. Kobo lets you pay with no network at all." |
-| 0:30 | Fuhad | Phone A: top up via the Novac account details; show the credit landing | "Money comes in through Novac." |
+| 0:30 | Fuhad | Phone A: **Top up ₦1,000**, pay on Novac's page with the test card (README, "Try a Novac payment"); show the credit landing | "Money comes in through Novac." |
 | 1:00 | Fuhad | Load ₦2,000 offline money | "This phone now holds ₦2,000 signed by Kobo." |
 | 1:20 | David + Fuhad | Both phones to airplane mode; hold them up | "No data, no Wi-Fi." |
 | 1:40 | David | Phone B: request ₦800 → QR | |
@@ -99,7 +99,7 @@ Each Telegram account links to only one Kobo account, so use two separate Telegr
 | Time | What is on screen | Exact words to say | Who does it |
 | --- | --- | --- | --- |
 | 0:00-0:20 | Landing page at `https://kobo-vert.vercel.app`, then a quick shot of two phones side by side. | "On the OAU campus, students have money in the bank and still can't pay for lunch. Data runs out, the network drops in hostels and lecture halls, and vendors hate waiting on pending transfers. We built Kobo, a campus wallet that works in airplane mode." | Fuhad |
-| 0:20-0:40 | Phone A (Tolu) on `/app/topup` showing the Novac virtual account details in test mode, then returning to Home showing the funded wallet. | "Money enters Kobo through Novac. Every user gets a reserved Novac virtual account in test mode, and webhooks verify each transfer before our double-entry ledger credits the wallet." | Fuhad |
+| 0:20-0:40 | Phone A (Tolu) on `/app/topup`: tap **Top up ₦1,000**, pay on Novac's page with the published test card, and come back to Kobo showing **₦1,000 added.** Cut the typing and the wait. | "Money enters Kobo through Novac. Tolu pays on Novac's own page, in test mode, so Kobo never sees the card. The wallet goes up only when Novac's webhook confirms the payment, and our double-entry ledger records it once." | Fuhad |
 | 0:40-0:55 | Phone A on `/app/load`. Tolu picks ₦2,000, taps **Load**, and returns to Home showing ₦2,000 offline money ready for 3 days. | "While online, Tolu loads ₦2,000 onto the phone as offline money. Kobo signs a 72-hour allowance to this device key, capped at ₦5,000 total and ₦2,000 per payment." | Fuhad |
 | 0:55-1:35 | Pull down quick settings on Phone A and Phone B (Mama Tolu's Buttery) to turn on airplane mode on both phones. Phone B opens **Receive**, enters ₦800, and shows the request QR. Phone A scans it, checks Mama Tolu's Buttery and ₦800, enters the PIN, and shows the payment QR. Phone B scans it and shows the green **Paid ₦800** screen. | "Now both phones go into airplane mode. No data, no Wi-Fi. Mama Tolu types ₦800 and shows her code. Tolu scans, confirms with a 4-digit PIN, and shows a signed payment code. Mama Tolu scans it and her phone checks both signatures locally with no network. Paid ₦800, in seconds." | David (Phone B) and Fuhad (Phone A, narrating) |
 | 1:35-1:55 | Turn airplane mode off on Phone B. Tap sync or wait a moment as the waiting payment switches to **Settled** and Mama Tolu's wallet rises by ₦796. | "As soon as either phone gets signal again, the payment uploads and settles on its own. Mama Tolu gets ₦796 after Kobo's 0.5% vendor fee. Students pay nothing." | David (Phone B, narrating) |
@@ -112,6 +112,7 @@ Each Telegram account links to only one Kobo account, so use two separate Telegr
 - [ ] Make three or four small live payments to Mama Tolu's Buttery on the day of filming, so "how much did I make today?" has a real answer. Seeding again doesn't help: it changes nothing after the first run, and the 9 seeded payments only counted as today on the day they were seeded.
 - [ ] Open `/admin/ledger` as Kobo Admin and confirm it shows **All balanced**.
 - [ ] Confirm Kemi is unfrozen with a ₦2,000 wallet balance, Tolu has wallet funds ready, and Mama Tolu's bank account is saved.
+- [ ] Do one ₦1,000 card top-up as Tolu on Phone A with Novac's test card and time it. On 15 December Novac confirmed the payment 37 seconds after its page was opened, so plan to cut the wait in the edit.
 - [ ] Do one ₦500 cash-out and see it reach Novac's test dashboard. Our Novac test balance was ₦1,000 on 15 December, so a bigger cash-out may be refused.
 - [ ] Link two separate Telegram accounts before recording: Account 1 linked to **Mama Tolu's Buttery**, Account 2 linked to **Kemi** (one Telegram account links to only one Kobo account).
 - [ ] Install Kobo on Phone A (Tolu) and Phone B (Mama Tolu's Buttery), open each once while online so the service worker caches every screen, turn on Do Not Disturb, and raise screen brightness so QR codes scan cleanly on camera.
