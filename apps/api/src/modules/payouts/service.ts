@@ -6,6 +6,7 @@ import { and, desc, eq, lte, sql } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { getDb, type DbOrTx } from "../../db/client";
 import { ApiError } from "../../lib/errors";
+import { checkPayoutAmount } from "../../lib/payout-limits";
 import { getBankDetails, getUser, setBankDetails } from "../auth";
 import { sendTelegram } from "../bot";
 import { getAccountBalance, postJournal, systemAccount, userAccount } from "../ledger";
@@ -18,7 +19,6 @@ import {
 } from "../payments";
 import { payouts, type PayoutRow } from "./schema";
 
-export const MIN_PAYOUT_KOBO = 50_000; // ₦500 (API.md §2, PAYMENTS.md §6)
 const BANK_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours (API.md)
 const POLL_MIN_AGE_MS = 2 * 60 * 1000; // 2 minutes (TASK-05 §4.7)
 const STUCK_PENDING_MS = 24 * 60 * 60 * 1000; // 24 hours (PAYMENTS.md §6.5)
@@ -146,7 +146,7 @@ export async function requestPayout(
     return toPublicPayout(existing);
   }
 
-  // Validation checks in order: vendor, not frozen, bank set, ≥ ₦500, ≤ wallet.
+  // Validation checks in order: vendor, not frozen, bank set, within the limits, ≤ wallet.
   const user = await getUser(userId);
   if (!user) throw new ApiError("unauthenticated", 401);
   if (user.role !== "vendor") throw new ApiError("forbidden", 403);
@@ -155,9 +155,7 @@ export async function requestPayout(
   const bank = await getBankDetails(userId);
   if (!bank) throw new ApiError("bank_not_set", 409);
 
-  if (!Number.isSafeInteger(amountKobo) || amountKobo < MIN_PAYOUT_KOBO) {
-    throw new ApiError("payout_too_small", 400);
-  }
+  checkPayoutAmount(amountKobo);
 
   // 1. Insert pending payout + move wallet -> payout_clearing inside one DB transaction.
   const { row, created } = await getDb().transaction(async (tx) => {
@@ -254,7 +252,14 @@ export async function requestPayout(
     const timedOut = /timed out/i.test(err.message);
     if (err.code === "rejected" || (!timedOut && (await novacNeverSaw(row.id)))) {
       await handlePayoutResult(row.id, "failed", `novac_${err.code}`);
-      throw new ApiError("novac_unavailable", 503);
+      // A refusal isn't an outage: "try again in a minute" would only send them round again.
+      throw new ApiError(
+        "novac_unavailable",
+        503,
+        err.code === "rejected"
+          ? "Novac didn't accept this cash-out. Your money is back in your wallet."
+          : undefined,
+      );
     }
     return toPublicPayout((await getPayoutRowById(row.id)) ?? row);
   }

@@ -4,6 +4,7 @@ export const ERROR_CODES = {
   invalid_input: "Check {field}: {reason}.",
   allowance_too_large: "Offline money is up to ₦5,000.",
   payout_too_small: "The smallest cash-out is ₦500.",
+  payout_too_large: "That's more than you can cash out at once.",
   unauthenticated: "Please log in again.",
   wrong_pin: "That PIN isn't right. {n} tries left.",
   forbidden: "You can't do that.",

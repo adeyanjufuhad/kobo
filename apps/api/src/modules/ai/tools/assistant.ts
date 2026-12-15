@@ -6,10 +6,11 @@ import type { TransactionItem } from "@kobo/shared/api";
 import { z } from "zod";
 import { getDb } from "../../../db/client";
 import { ApiError } from "../../../lib/errors";
+import { payoutLimits } from "../../../lib/payout-limits";
 import { openAllowanceSummary } from "../../allowances";
 import { getUser } from "../../auth";
 // drafts.ts directly, not the bot's index: the bot imports this module for free text.
-import { createPayoutDraft, MIN_PAYOUT_KOBO } from "../../bot/drafts";
+import { createPayoutDraft } from "../../bot/drafts";
 import { getPendingSyncCount, listPendingPayouts } from "../../bot/data";
 import { formatLagos as lagosText, text } from "../../bot/format";
 import { getBalances, listTransactions } from "../../ledger";
@@ -322,13 +323,15 @@ export const draftPayoutTool: Tool<z.infer<typeof draftArgs>> = {
       if (err instanceof ApiError) {
         // The asked amount and the wallet in ₦ let the model see a naira/kobo slip and retry.
         const { walletKobo } = await getBalances(userId);
+        const { minKobo, maxKobo } = payoutLimits();
         return {
           drafted: false,
           error: err.code,
           message: err.message,
           askedKobo: amountKobo,
           walletKobo,
-          minimumKobo: MIN_PAYOUT_KOBO,
+          minimumKobo: minKobo,
+          ...(maxKobo === null ? {} : { maximumKobo: maxKobo }),
         };
       }
       throw err;

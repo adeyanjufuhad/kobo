@@ -354,6 +354,13 @@ export type PayoutResponse = z.infer<typeof PayoutResponse>;
 
 export const PayoutsListResponse = z.object({
   items: z.array(Payout),
+  /** How big one cash-out can be now; maxKobo null means up to the whole wallet. */
+  limits: z
+    .object({
+      minKobo: z.number().int().positive(),
+      maxKobo: z.number().int().positive().nullable(),
+    })
+    .optional(),
 });
 export type PayoutsListResponse = z.infer<typeof PayoutsListResponse>;
 

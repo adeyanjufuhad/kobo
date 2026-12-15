@@ -27,7 +27,8 @@ This is the contract between the web app, the bot and the API. Change it here (a
 |---|---|---|
 | 400 | `invalid_input` | "Check {field}: {reason}." |
 | 400 | `allowance_too_large` | "Offline money is up to ₦5,000." |
-| 400 | `payout_too_small` | "The smallest cash-out is ₦500." |
+| 400 | `payout_too_small` | "The smallest cash-out is ₦500." (₦100 on Novac test keys) |
+| 400 | `payout_too_large` | "Kobo is in test mode, so each cash-out can be up to ₦200." Only on Novac test keys |
 | 401 | `unauthenticated` | "Please log in again." |
 | 401 | `wrong_pin` | "That PIN isn't right. {n} tries left." |
 | 403 | `forbidden` | "You can't do that." |
@@ -132,7 +133,7 @@ Errors: `400 allowance_too_large`, `409 insufficient_funds`, `409 allowance_open
 
 **`GET /v1/vendor/summary?date=2026-12-14`** (vendor) → `200 { date, count, salesKobo, feesKobo, netKobo, pendingKnownKobo }`
 
-**`POST /v1/payouts`** (vendor, not frozen) header `Idempotency-Key: <uuid>`, body `{ amountKobo }` → `201 { payout: { id, status: "pending" | "succeeded" | "failed", amountKobo, bankName, accountNumberLast4, createdAt } }`. Errors: `400 payout_too_small`, `409 insufficient_funds`, `409 bank_not_set`, `503 novac_unavailable` (money is returned to the wallet if the transfer couldn't even start).
+**`POST /v1/payouts`** (vendor, not frozen) header `Idempotency-Key: <uuid>`, body `{ amountKobo }` → `201 { payout: { id, status: "pending" | "succeeded" | "failed", amountKobo, bankName, accountNumberLast4, createdAt } }`. Errors: `400 payout_too_small`, `400 payout_too_large`, `409 insufficient_funds`, `409 bank_not_set`, `503 novac_unavailable` (money is returned to the wallet if the transfer couldn't even start).
 
 **`GET /v1/payouts`** → `{ items: Payout[] }`. **`GET /v1/payouts/:id`** → `{ payout }`.
 
