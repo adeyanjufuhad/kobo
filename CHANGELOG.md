@@ -4,6 +4,7 @@ One line per merged PR, newest first, under the day it merged. Format: `- TASK-N
 
 ## Tue 15 December 2026
 
+- TASK-04 (Habeeb, fixed by Fuhad): the fraud review says whose money really paid the vendors (code writes the sentence), instead of always saying Kobo covered the loss; DEMO.md §4 has the amounts to use. #PRNUM
 - TASK-05 (Habeeb, built by Fuhad): daily Telegram nudges at 07:00 Lagos (four rules, one per person per day, no model call) and `pnpm --filter api eval`, 20 assistant cases at 18/20 with the dev key; the assistant now gets the reply language from code. #36
 - TASK-05 (Fuhad): offline Playwright e2e green against local API and test DB (offline payment + settlement, all 16 `/app` routes + shell fallback offline, `/api/*` never cached), torch toggle error guard, and build-output Open Graph/Twitter card test.
 - TASK-04 (David): Milestone B passed live on production: an ₦800 offline QR payment settled after the vendor's phone synced (₦14,129 → ₦14,925). #34

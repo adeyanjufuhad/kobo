@@ -50,9 +50,10 @@ Done on purpose so it is reliable:
 
 1. A real phone can't copy its payer state (the keys stay in IndexedDB), so we use a separate **demo cheater** profile on the laptop: a `/dev/cheat` page (only when `NEXT_PUBLIC_DEMO=1`) that loads an allowance, makes token seq 1 for Mama Tolu, then rolls state back and makes a second seq 1 for Seun.
 2. Both tokens are uploaded by tapping "Sync" on each vendor screen.
+   **Amounts:** load the cheater's whole ₦2,000 and have each vendor request ₦2,000, so Kobo really covers ₦2,000. With smaller amounts the cheater's own money can pay both, and "Kobo covered it" isn't true (Admin shows ₦0 by Kobo).
 3. Expected: two `settled`/`double_spend` results, both vendors paid, cheater frozen, fraud case opened, the review appears within a minute.
 
-The `/dev/cheat` page is excluded from production builds unless `NEXT_PUBLIC_DEMO=1`, and it says on screen that it is a demo tool.
+The `/dev/cheat` page is excluded from production builds unless `NEXT_PUBLIC_DEMO=1`, and it says on screen that it is a demo tool. The public site is built without it, so run a demo build on the laptop with `API_URL` and `NEXT_PUBLIC_ISSUER_PUBLIC_KEY` set to the live API's, and log the cheater in there. After a rehearsal, unfreeze the cheater at `/admin/fraud` and top the wallet back up to ₦2,000.
 
 ## 5. Fallbacks
 
