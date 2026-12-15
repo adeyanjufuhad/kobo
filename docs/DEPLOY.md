@@ -82,6 +82,24 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
   -d allowed_updates='["message","callback_query"]'
 ```
 
+Set the default command menu for all private chats once (vendor chats get `cashout` added per chat by the bot):
+
+```bash
+curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setMyCommands" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "scope": {"type": "all_private_chats"},
+    "commands": [
+      {"command": "menu", "description": "Show quick buttons"},
+      {"command": "balance", "description": "Check your balance"},
+      {"command": "today", "description": "Payments today"},
+      {"command": "help", "description": "What I can do"},
+      {"command": "link", "description": "Connect your Kobo account"},
+      {"command": "unlink", "description": "Disconnect this chat"}
+    ]
+  }'
+```
+
 Check with `getWebhookInfo`. For local work use long polling: `pnpm --filter api bot:dev`.
 
 ## 6. Crons
