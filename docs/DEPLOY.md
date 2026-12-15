@@ -32,7 +32,7 @@ vercel deploy --prebuilt --prod   # apps/api is linked to the kobo-api project
 |          | Local                          | Preview (every PR)             | Production (`main`)                          |
 | -------- | ------------------------------ | ------------------------------ | -------------------------------------------- |
 | Database | your own Neon branch or Docker | Neon branch `preview` (shared) | Neon `main`                                  |
-| Novac    | test keys                      | test keys                      | test keys (we stay in test mode for the Jam) |
+| Novac    | test keys                      | test keys                      | **live keys** (§5.1) |
 | Groq     | dev key                        | dev key                        | prod key                                     |
 | Telegram | your own test bot (BotFather)  | none (webhook not set)         | `@KoboCampusBot` (name to confirm)           |
 | Crons    | run by hand with curl          | off                            | on                                           |
@@ -47,7 +47,8 @@ vercel deploy --prebuilt --prod   # apps/api is linked to the kobo-api project
 | `NEXT_PUBLIC_ISSUER_PUBLIC_KEY`                                                  |          | ✔        | must match the API's private key           |
 | `API_URL`                                                                        |          | ✔        | used by the rewrite                        |
 | `WEB_URL`                                                                        | ✔        |          | for links in bot messages                  |
-| `NOVAC_PUBLIC_KEY`, `NOVAC_SECRET_KEY`, `NOVAC_WEBHOOK_SECRET`, `NOVAC_BASE_URL` | ✔        |          | test mode                                  |
+| `NOVAC_PUBLIC_KEY`, `NOVAC_SECRET_KEY`, `NOVAC_WEBHOOK_SECRET`, `NOVAC_BASE_URL` | ✔        |          | live in Production, test elsewhere; §5.1   |
+| `LIVE_PAYOUTS`                                                                   | ✔        |          | `1` only once Novac approves our IP; §5.1  |
 | `GROQ_API_KEY`, `AI_MODEL_CHAT`, `AI_MODEL_FRAUD`, `AI_DAILY_MESSAGE_LIMIT`      | ✔        |          |                                            |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`                                  | ✔        |          |                                            |
 | `CRON_SECRET`                                                                    | ✔        |          | Vercel sends it as `Authorization: Bearer` |
@@ -83,6 +84,18 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 ```
 
 Check with `getWebhookInfo`. For local work use long polling: `pnpm --filter api bot:dev`.
+
+### 5.1 Going live with Novac
+
+The order matters: the old database holds demo money, which must never meet live keys.
+
+1. **Empty database.** Make a new database, run the migrations and `db:seed` **without** `DEMO_SEED` (system accounts only). Point `DATABASE_URL` at it and redeploy. Keep the old one for local demos.
+2. **Webhook.** In Novac's dashboard set the **live** webhook URL to `https://<kobo-api>/v1/webhooks/novac?key=<NOVAC_WEBHOOK_SECRET>`.
+3. **Keys.** Set `NOVAC_PUBLIC_KEY` and `NOVAC_SECRET_KEY` to the live pair, both at once, and redeploy. `GET /v1/health` must say `"novac": "live"`. `"mixed"` means one is still a test key; Kobo won't call Novac until it's fixed.
+4. **Prove it** with one ₦100 card top-up: one `card_paid` event with no error, one journal, ledger total 0.
+5. **Cash-outs stay paused.** Novac only accepts live payouts from a server IP approved by support@novacpayment.com, and our Vercel plan has no fixed IP. Once there is a fixed, approved IP, set `LIVE_PAYOUTS=1`, redeploy, and try ₦500 first. Until then money leaves only by hand from Novac's dashboard.
+
+To go back: restore the test keys **and** the old `DATABASE_URL` together.
 
 ## 6. Crons
 

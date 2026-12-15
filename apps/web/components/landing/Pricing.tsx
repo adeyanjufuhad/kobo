@@ -126,7 +126,8 @@ export function Pricing() {
         </SpotlightCard>
       </AnimatedContent>
       <p className="pr-note">
-        Kobo is in test mode for the GDG OAU Builders Jam. No real money moves yet.
+        Kobo is a small pilot for the GDG OAU Builders Jam. It uses real money, so start small.
+        Cash-outs to a bank open once Novac approves our server.
       </p>
     </section>
   );

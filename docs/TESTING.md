@@ -98,4 +98,4 @@ How the specs take the network away: Chromium's `setOffline` blocks navigations 
 
 ## 7. Manual demo checklist
 
-Run the day before and the morning of demo day (see [DEMO.md](DEMO.md)): two real phones, airplane mode, real camera scanning, real Novac test top-up, real payout in Novac test mode, staged double spend, bot balance question.
+Run the day before and the morning of demo day (see [DEMO.md](DEMO.md)): two real phones, airplane mode, real camera scanning, one small live Novac top-up, a ₦500 cash-out if live payouts are open (DEPLOY.md §5.1), staged double spend, bot balance question.

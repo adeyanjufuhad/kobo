@@ -24,22 +24,22 @@ Kobo is an offline-first campus wallet built as an installable PWA for OAU. Stud
 
 ## How we use Novac
 
-Novac (in test mode) is the only way money enters or leaves Kobo, isolated to `apps/api/src/modules/payments/novac.ts`:
+Novac is the only way money enters or leaves Kobo, isolated to `apps/api/src/modules/payments/novac.ts`:
 
 - **Virtual accounts:** `POST /v1/topups/account` fetches Novac's NGN bank list and opens a permanent reserved virtual account per user (confirmed against Novac's test API).
 - **Card checkout:** `POST /v1/topups/card` opens Novac's hosted payment page and credits the wallet when the webhook for that payment arrives.
 - **Webhooks:** `POST /v1/webhooks/novac` checks the webhook URL secret or Novac's documented IP, deduplicates events in `novac_events`, re-verifies collections via Novac's verify endpoint, and credits the wallet with an idempotent ledger journal.
-- **Payouts:** Vendors pick a bank from `GET /v1/banks`, verify their account name via `PUT /v1/vendor/bank`, and cash out with `POST /v1/payouts` (with idempotency keys, webhook updates, and a daily poll cron at `/v1/cron/poll-payouts`).
+- **Payouts:** Vendors pick a bank from `GET /v1/banks`, verify their account name via `PUT /v1/vendor/bank`, and cash out with `POST /v1/payouts` (with idempotency keys, webhook updates, and a daily poll cron at `/v1/cron/poll-payouts`). Cash-outs are paused on live keys: Novac only accepts live payouts from a server IP it has approved, and we're waiting on that.
 
 **What has run for real:** on 15 December a ₦1,000 test-card payment went through the live app: Novac's webhook arrived, Kobo verified it, and the wallet was credited once. Virtual account creation was also confirmed with test-mode calls. Bank-transfer top-ups and vendor payouts are covered by Postgres end-to-end tests with fixtures shaped like Novac's documented responses; neither has been run against Novac from the live app yet.
 
 ## Try a Novac payment
 
-Kobo runs on Novac's **test mode**, so no real money moves. It takes about two minutes:
+Kobo runs on Novac's **live** keys, so this is **real money**. ₦100 is enough. Cash-outs aren't open yet, so what you add stays in your Kobo wallet to spend at Kobo vendors. It takes about two minutes:
 
 1. Open <https://kobo-vert.vercel.app/app/register> and create a student account.
-2. Tap **Top up**, pick an amount and tap **Top up ₦1,000**. Novac's own payment page opens.
-3. Pay with [Novac's published test card](https://developer.novacpayment.com/docs/api-basics/testing): `5555 5555 5555 4444`, expiry `12/30`, CVC `123`, PIN `1234`, and any 6 digits if it asks for an OTP.
+2. Tap **Top up**, type `100` under **Other amount** and tap **Top up ₦100**. Novac's own payment page opens.
+3. Pay with your own debit card.
 4. You come back to Kobo and the wallet goes up once Novac's webhook confirms the payment.
 
 Kobo never sees the card. Coming back from Novac's page credits nothing by itself: only a checked webhook does, once per payment and only for the exact amount.
@@ -71,7 +71,7 @@ Offline cheating cannot be blocked while both phones have no network, so Kobo ca
 | Web PWA & landing | Next.js 16 (App Router, static client wallet), React 19, Tailwind CSS 4, Serwist (`@serwist/next`), IndexedDB (`idb`), `qrcode`, `@zxing/browser` |
 | Offline engine (`@kobo/engine`) | Pure TypeScript, `@noble/curves` (Ed25519), `cbor-x` (canonical CBOR) |
 | API & database | Hono on Vercel Functions, Postgres (Neon), Drizzle ORM, Zod (`@kobo/shared`) |
-| Payments | Novac API (test mode) |
+| Payments | Novac API (live) |
 | AI & chat | Groq API (`openai/gpt-oss-20b`, `openai/gpt-oss-120b`), Telegram Bot API (`grammy`) |
 | Testing | Vitest, Testing Library, Playwright (offline e2e) |
 

@@ -78,7 +78,6 @@ On top of that, a **Telegram assistant** runs vendors' and students' money by ch
 - Refunds from vendor to student.
 - Student-to-student transfers.
 - WhatsApp bot.
-- Real (live) Novac keys and real money.
 - Multi-campus support, vendor categories, receipts by email.
 
 ## 5. Why it can grow
@@ -115,7 +114,7 @@ All of it runs on Groq's free tier, so the AI costs ₦0 this week. See [AI_LAYE
 
 | Limit | What we say |
 |---|---|
-| Holding money in a wallet is regulated by the CBN. | For the hackathon it's test mode. To launch, we'd run under a licensed partner. |
+| Holding money in a wallet is regulated by the CBN. | For the Jam it's a small pilot with a ₦5,000 top-up limit. To launch, we'd run under a licensed partner. |
 | A determined attacker could extract a phone's keys and double-spend. | That's why offline money is capped at ₦5,000 and ₦2,000 per payment, and anyone who double-spends is caught for certain at settlement, frozen and charged. Offline card schemes use the same idea. |
 | The vendor needs a smartphone for v1. | Feature-phone acceptance is next. |
 | The AI free tier has rate limits. | Commands work without the AI; we'd move to a paid tier for scale. |

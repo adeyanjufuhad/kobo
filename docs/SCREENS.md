@@ -42,7 +42,7 @@ Common to every wallet screen:
 - No offline money: the big number shows `₦0` and the primary becomes `Load offline money`.
 
 ### S5 Top up: `/app/topup`
-- `Pay with a card`: chips `₦500 ₦1,000 ₦2,000 ₦5,000`, a custom field (₦100 to ₦50,000), primary `Top up ₦1,000`. Line: "You'll pay on Novac's secure page, then come back here."
+- `Pay with a card`: chips `₦500 ₦1,000 ₦2,000 ₦5,000`, a custom field (₦100 to ₦5,000), primary `Top up ₦1,000`. Line: "You'll pay on Novac's secure page, then come back here." and "This is real money. Kobo is a small pilot, so start small."
 - Back from Novac: "Checking your payment. This takes a few seconds." until the wallet goes up; a plain red banner if it failed. Never say money arrived before the wallet shows it.
 - Label `Or send from your bank`. Card: bank name, account number (mono, copy button → "Copied"), account name.
 - Line: "Send any amount from your bank app. It shows up here in a few seconds."

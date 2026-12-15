@@ -5,7 +5,7 @@ import { CardTopup, takePendingTopup } from "../components/wallet/CardTopup";
 import { ApiError } from "../lib/api";
 import { user } from "./fixtures";
 
-const mocks = vi.hoisted(() => ({ cardTopup: vi.fn(), wallet: 0 }));
+const mocks = vi.hoisted(() => ({ cardTopup: vi.fn(), wallet: 0, noAccount: false }));
 vi.mock("../lib/api", async (actual) => {
   const real = await actual<typeof import("../lib/api")>();
   return {
@@ -13,11 +13,14 @@ vi.mock("../lib/api", async (actual) => {
     api: {
       ...real.api,
       cardTopup: mocks.cardTopup,
-      topupAccount: async () => ({
-        bankName: "Test Bank",
-        accountNumber: "0000000001",
-        accountName: "Tolu Adebayo",
-      }),
+      topupAccount: async () => {
+        if (mocks.noAccount) throw new real.ApiError("novac_unavailable", "No account yet.", 503);
+        return {
+          bankName: "Test Bank",
+          accountNumber: "0000000001",
+          accountName: "Tolu Adebayo",
+        };
+      },
     },
   };
 });
@@ -41,6 +44,7 @@ const topUp = () => screen.getByRole<HTMLButtonElement>("button", { name: /^Top 
 beforeEach(() => {
   mocks.cardTopup.mockReset().mockResolvedValue({ reference: "kobo-ct-1", checkoutUrl: URL_ });
   mocks.wallet = 0;
+  mocks.noAccount = false;
   sessionStorage.clear();
   window.history.replaceState(null, "", "/app/topup");
 });
@@ -59,7 +63,7 @@ describe("card top-up", () => {
   it("won't send an amount that's too small or too big, or from a paused account", async () => {
     const { rerender } = render(<CardTopup walletKobo={0} frozen={false} go={vi.fn()} />);
     const other = screen.getByLabelText(/Other amount/);
-    for (const amount of ["99", "50001"]) {
+    for (const amount of ["99", "5001"]) {
       await userEvent.clear(other);
       await userEvent.type(other, amount);
       expect(topUp().disabled).toBe(true);
@@ -79,6 +83,18 @@ describe("card top-up", () => {
     await screen.findByText("Our payment partner isn't answering.");
     expect(go).not.toHaveBeenCalled();
     expect(topUp().disabled).toBe(false);
+  });
+});
+
+describe("when Novac can't open a bank account", () => {
+  it("says so in the bank section, under the card that still works", async () => {
+    mocks.noAccount = true;
+    render(<TopUp />);
+    const message = await screen.findByText("No account yet.");
+    const follows = topUp().compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(follows).toBeTruthy();
+    expect(topUp().disabled).toBe(false);
+    expect(screen.queryByText(/Send any amount from your bank app/)).toBeNull();
   });
 });
 

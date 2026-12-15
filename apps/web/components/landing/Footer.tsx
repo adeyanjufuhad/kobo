@@ -307,7 +307,7 @@ export function Footer() {
             <span className="kf-rule" aria-hidden="true" />
             <p>© 2026 Kobo. Payments powered by Novac.</p>
             <ul className="kf-legal">
-              <li>Test mode. No real money.</li>
+              <li>Small pilot. Real money.</li>
               <li>GDG OAU Builders Jam 2026</li>
             </ul>
           </div>

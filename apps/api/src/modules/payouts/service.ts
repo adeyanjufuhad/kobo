@@ -14,6 +14,7 @@ import {
   initiateTransfer,
   listPayoutBanks,
   NovacError,
+  payoutsPaused,
   resolveAccountName,
 } from "../payments";
 import { payouts, type PayoutRow } from "./schema";
@@ -144,6 +145,15 @@ export async function requestPayout(
       throw new ApiError("forbidden", 403);
     }
     return toPublicPayout(existing);
+  }
+
+  // Before any money moves: a transfer Novac is sure to refuse could leave it stuck on the way.
+  if (payoutsPaused()) {
+    throw new ApiError(
+      "unavailable",
+      503,
+      "Cash-outs aren't open yet. Your money is safe in your Kobo wallet.",
+    );
   }
 
   // Validation checks in order: vendor, not frozen, bank set, ≥ ₦500, ≤ wallet.

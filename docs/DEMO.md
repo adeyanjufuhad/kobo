@@ -3,6 +3,8 @@
 **Owner:** Fuhad runs it; David drives the vendor phone; Habeeb drives the laptop (bot, admin).
 **Length:** 5 minutes plus questions. Rehearse at least three times with a timer.
 
+> **Film the video before the switch to live keys** ([DEPLOY.md](DEPLOY.md) §5.1). This script uses the seeded demo accounts, Novac's test card and a test cash-out. After the switch the live app starts with an empty database, every top-up is real money, and cash-outs are paused until Novac approves our server's IP. For a demo after the switch, sign up fresh accounts and use small amounts: top up ₦500, load ₦200, pay ₦100.
+
 ---
 
 ## 1. What judges must see

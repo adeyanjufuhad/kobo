@@ -3,7 +3,16 @@ import { z } from "zod";
 import { normalisePhone } from "./phone";
 
 // GET /v1/health (public)
-export const HealthResponse = z.object({ ok: z.literal(true), version: z.string() });
+/** Which Novac keys the API runs on. "mixed" is a mistake: one test key and one live key. */
+export const NovacMode = z.enum(["off", "test", "live", "mixed"]);
+export type NovacMode = z.infer<typeof NovacMode>;
+
+export const HealthResponse = z.object({
+  ok: z.literal(true),
+  version: z.string(),
+  novac: NovacMode.optional(),
+  cashOuts: z.enum(["on", "paused"]).optional(),
+});
 export type HealthResponse = z.infer<typeof HealthResponse>;
 
 // Shared domain types (API.md §4) -------------------------------------------
@@ -410,7 +419,7 @@ export type LedgerCheckResponse = z.infer<typeof LedgerCheckResponse>;
 // Card top-ups (API.md "Money in") --------------------------------------------
 
 export const MIN_CARD_TOPUP_KOBO = 10_000;
-export const MAX_CARD_TOPUP_KOBO = 5_000_000;
+export const MAX_CARD_TOPUP_KOBO = 500_000;
 
 /** POST /v1/topups/card: start a card payment on Novac's own page. */
 export const CardTopupRequest = z.object({
@@ -418,7 +427,7 @@ export const CardTopupRequest = z.object({
     .number()
     .int()
     .min(MIN_CARD_TOPUP_KOBO, "top up at least ₦100")
-    .max(MAX_CARD_TOPUP_KOBO, "the most you can top up by card is ₦50,000"),
+    .max(MAX_CARD_TOPUP_KOBO, "the most you can top up by card is ₦5,000"),
 });
 export type CardTopupRequest = z.infer<typeof CardTopupRequest>;
 

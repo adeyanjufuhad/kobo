@@ -3,6 +3,7 @@
 // MONEY-5), returns our own shapes and throws NovacError without keys or raw bodies (SEC-1).
 // Field names are from developer.novacpayment.com; see PAYMENTS.md §3.1 for the source of each.
 import { timingSafeEqual } from "node:crypto";
+import type { NovacMode } from "@kobo/shared/api";
 import { env } from "../../lib/env";
 
 export type NovacErrorCode = "unavailable" | "rejected" | "not_found" | "invalid_response";
@@ -55,6 +56,33 @@ export const NOVAC_WEBHOOK_IPS: readonly string[] = ["18.233.137.110"];
 const baseUrl = () =>
   (process.env.NOVAC_BASE_URL || env.NOVAC_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
 
+// Mode --------------------------------------------------------------------------------------
+
+type KeyName = "NOVAC_SECRET_KEY" | "NOVAC_PUBLIC_KEY";
+const keyOf = (name: KeyName) => process.env[name] || env[name];
+/** Novac's test keys look like `nc_test…`. Anything else is treated as real money. */
+const isTestKey = (key: string) => /^([a-z]+_)?test/i.test(key.trim());
+
+/** Which keys we hold. The base URL is the same for both; only the key decides (§3.1). */
+export function novacMode(): NovacMode {
+  const secret = keyOf("NOVAC_SECRET_KEY");
+  if (!secret) return "off";
+  const mode = isTestKey(secret) ? "test" : "live";
+  const open = keyOf("NOVAC_PUBLIC_KEY");
+  return open && isTestKey(open) !== isTestKey(secret) ? "mixed" : mode;
+}
+
+/**
+ * Novac refuses live payouts from a server address it hasn't approved, so with live keys
+ * cash-outs stay paused until LIVE_PAYOUTS=1 says it has (DEPLOY.md §5.1).
+ */
+export function payoutsPaused(): boolean {
+  const mode = novacMode();
+  return (
+    mode === "mixed" || (mode === "live" && (process.env.LIVE_PAYOUTS || env.LIVE_PAYOUTS) !== "1")
+  );
+}
+
 // Money ------------------------------------------------------------------------------------
 
 /** Novac's naira (number or "500.00") to integer kobo. */
@@ -90,10 +118,14 @@ async function request(
   method: "GET" | "POST",
   path: string,
   body?: Record<string, unknown>,
-  keyName: "NOVAC_SECRET_KEY" | "NOVAC_PUBLIC_KEY" = "NOVAC_SECRET_KEY",
+  keyName: KeyName = "NOVAC_SECRET_KEY",
 ): Promise<unknown> {
-  const key = process.env[keyName] || env[keyName];
+  const key = keyOf(keyName);
   if (!key) throw new NovacError("unavailable", `${keyName} is not set`);
+  // With one live key and one test key we'd take real money and then never find the payment.
+  if (novacMode() === "mixed") {
+    throw new NovacError("unavailable", "the Novac keys are one test and one live");
+  }
 
   let res: Response;
   try {
