@@ -215,7 +215,9 @@ export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint:
             aria-pressed={torchOn}
             aria-label={torchOn ? "Turn the light off" : "Turn the light on"}
             onClick={() => {
-              void torch(!torchOn).then(() => setTorchOn(!torchOn));
+              void torch(!torchOn)
+                .then(() => setTorchOn(!torchOn))
+                .catch((err) => console.warn("[scan] couldn't toggle light", err));
             }}
           >
             <Icon icon={FlashIcon} size={22} />
