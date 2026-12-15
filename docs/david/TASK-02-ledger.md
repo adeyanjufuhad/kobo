@@ -71,7 +71,7 @@ export class LedgerError extends Error { code: "unbalanced" | "bad_amount" | "in
 | File | Cases (PAYMENTS.md §9 numbers) |
 |---|---|
 | `post-journal.test.ts` | unbalanced refused (1); zero or float amount refused; same `(kind, ref)` twice changes balances once and returns `created: false` (2); wallet can't go negative; `allowNegative` lets a listed account go negative; caller's `tx` rollback removes the journal |
-| `concurrency.test.ts` | 20 parallel ₦100 debits on a ₦1,000 wallet: exactly 10 succeed, balance 0, never negative (3) |
+| `concurrency.committed.test.ts` | 20 parallel ₦100 debits on a ₦1,000 wallet: exactly 10 succeed, balance 0, never negative (3) |
 | `example.test.ts` | replays PAYMENTS.md §2.3 row by row and checks every column (4) |
 | `transactions.test.ts` | order newest first; `before` paging; labels |
 | `ledger-check.test.ts` | clean DB → ok; a hand-inserted unbalanced journal → problem reported |
