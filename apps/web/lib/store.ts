@@ -201,8 +201,7 @@ export interface PendingRequest {
 }
 
 export type ReceiveResult =
-  | { ok: true; token: string; amountKobo: number }
-  | { ok: false; message: string };
+  { ok: true; token: string; amountKobo: number } | { ok: false; message: string };
 
 const PENDING_REQUEST_KEY = "kobo:pending-request";
 const RECEIVE_RESULT_KEY = "kobo:receive-result";
