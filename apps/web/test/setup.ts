@@ -9,8 +9,8 @@ beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
   store.resetStoreConnection();
   store.memory.shownToken = undefined;
-  store.memory.pendingRequest = undefined;
-  store.memory.receiveResult = undefined;
+  store.setPendingRequest(undefined);
+  store.setReceiveResult(undefined);
 });
 
 afterEach(() => {

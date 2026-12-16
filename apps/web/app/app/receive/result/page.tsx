@@ -12,7 +12,7 @@ import { syncNow } from "../../../../lib/sync";
 export default function ReceiveResult() {
   const router = useRouter();
   const w = useWallet();
-  const [result] = useState(store.memory.receiveResult);
+  const [result] = useState(() => store.getReceiveResult());
   const [settled, setSettled] = useState(false);
 
   useEffect(() => {
@@ -42,9 +42,10 @@ export default function ReceiveResult() {
       <ErrorScreen
         message={result.message}
         actionLabel="Scan again"
-        onAction={() =>
-          router.replace(store.memory.pendingRequest ? "/app/receive/scan" : "/app/receive")
-        }
+        onAction={() => {
+          store.setReceiveResult(undefined);
+          router.replace(store.getPendingRequest() ? "/app/receive/scan" : "/app/receive");
+        }}
       />
     );
   }
@@ -53,7 +54,7 @@ export default function ReceiveResult() {
       amountKobo={result.amountKobo}
       line={settled ? "Settled" : "Saved. It will sync when you're online."}
       onNext={() => {
-        store.memory.receiveResult = undefined;
+        store.setReceiveResult(undefined);
         router.replace("/app/receive");
       }}
     />

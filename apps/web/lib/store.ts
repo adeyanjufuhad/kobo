@@ -80,6 +80,9 @@ export async function clearSession(): Promise<void> {
   const d = await db();
   const tx = d.transaction(["session", "cache"], "readwrite");
   await Promise.all([tx.objectStore("session").clear(), tx.objectStore("cache").clear(), tx.done]);
+  memory.shownToken = undefined;
+  setPendingRequest(undefined);
+  setReceiveResult(undefined);
 }
 
 // Device keys --------------------------------------------------------------
@@ -191,12 +194,87 @@ export async function addSentPayment(p: SentPayment): Promise<void> {
   await setCache("sent", [p, ...(await getSentPayments())]);
 }
 
+export interface PendingRequest {
+  text: string;
+  amountKobo: number;
+  vendorId?: string;
+}
+
+export type ReceiveResult =
+  | { ok: true; token: string; amountKobo: number }
+  | { ok: false; message: string };
+
+const PENDING_REQUEST_KEY = "kobo:pending-request";
+const RECEIVE_RESULT_KEY = "kobo:receive-result";
+
+function readSessionJson<T>(key: string): T | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeSessionJson(key: string, value: unknown): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (value === undefined) window.sessionStorage.removeItem(key);
+    else window.sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage blocked or full; in-memory hand-off still works for soft navigations.
+  }
+}
+
 /**
- * Hand-offs between screens that must not go in the URL (tokens) or survive a reload.
- * The payer's token for S9, the vendor's open request for S14, and S14's result for S15.
+ * Hand-offs between screens that must not go in the URL (tokens).
+ * The vendor's open request and scan result are also mirrored to sessionStorage so they survive
+ * Next.js offline hard-navigation fallbacks and tab reloads without bouncing back to /app/receive.
  */
 export const memory: {
   shownToken?: { token: string; vendorName: string; amountKobo: number };
-  pendingRequest?: { text: string; amountKobo: number };
-  receiveResult?: { ok: true; token: string; amountKobo: number } | { ok: false; message: string };
+  pendingRequest?: PendingRequest;
+  receiveResult?: ReceiveResult;
 } = {};
+
+export function getPendingRequest(): PendingRequest | undefined {
+  if (memory.pendingRequest) return memory.pendingRequest;
+  const saved = readSessionJson<PendingRequest>(PENDING_REQUEST_KEY);
+  if (
+    saved &&
+    typeof saved.text === "string" &&
+    typeof saved.amountKobo === "number" &&
+    Number.isInteger(saved.amountKobo)
+  ) {
+    memory.pendingRequest = saved;
+    return saved;
+  }
+  return undefined;
+}
+
+export function setPendingRequest(value: PendingRequest | undefined): void {
+  memory.pendingRequest = value;
+  writeSessionJson(PENDING_REQUEST_KEY, value);
+}
+
+export function getReceiveResult(): ReceiveResult | undefined {
+  if (memory.receiveResult) return memory.receiveResult;
+  const saved = readSessionJson<ReceiveResult>(RECEIVE_RESULT_KEY);
+  if (
+    saved &&
+    typeof saved.ok === "boolean" &&
+    (saved.ok
+      ? typeof saved.token === "string" && typeof saved.amountKobo === "number"
+      : typeof saved.message === "string")
+  ) {
+    memory.receiveResult = saved;
+    return saved;
+  }
+  return undefined;
+}
+
+export function setReceiveResult(value: ReceiveResult | undefined): void {
+  memory.receiveResult = value;
+  writeSessionJson(RECEIVE_RESULT_KEY, value);
+}

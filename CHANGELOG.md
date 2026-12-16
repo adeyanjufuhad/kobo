@@ -2,6 +2,10 @@
 
 One line per merged PR, newest first, under the day it merged. Format: `- TASK-NN (Name): what changed. #PR`
 
+## Wed 16 December 2026
+
+- Fuhad: keep the vendor's open payment request and scan result across offline reloads (`sessionStorage` mirror), keep `?a=` on the scanner back button, and wait for camera frame dimensions before starting ZXing.
+
 ## Tue 15 December 2026
 
 - Fuhad: first cash-out completed on the live app: ₦200 in Novac's test mode, confirmed by the webhook in 3 seconds, ledger balanced. README, submission text and demo script now show it, and the demo asks for ₦200 instead of ₦5,000.

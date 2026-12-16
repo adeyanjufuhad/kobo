@@ -110,6 +110,32 @@ describe("S14 receive scan", () => {
     expect(await store.getOutbox()).toEqual([]);
   });
 
+  it("survives an offline hard reload between request, scan, and result", async () => {
+    const request = makeRequest();
+    store.setPendingRequest({ text: request, amountKobo: 80_000, vendorId: VENDOR_ID });
+    // Simulate a full page load wiping in-memory state when offline navigation hits the SW.
+    store.memory.pendingRequest = undefined;
+    const { token } = pay(request);
+
+    render(<ReceiveScan />);
+    expect(nav.replace).not.toHaveBeenCalledWith("/app/receive");
+    await act(async () => {
+      scanner.scan(token);
+    });
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/app/receive/result"));
+
+    // Simulate another full page load before the result screen mounts.
+    store.memory.receiveResult = undefined;
+    render(<ReceiveResult />);
+    expect(await screen.findByText(/Paid/)).toBeTruthy();
+    expect(store.getPendingRequest()).toBeUndefined();
+  });
+
+  it("redirects back to /app/receive when no request is open", async () => {
+    render(<ReceiveScan />);
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/app/receive"));
+  });
+
   const SENTENCES: Record<VerifyError, string> = {
     malformed: "That isn't a Kobo payment code. Ask them to show it again.",
     bad_allowance_signature: "This code isn't genuine. Don't accept it.",
