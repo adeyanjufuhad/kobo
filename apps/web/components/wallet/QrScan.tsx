@@ -41,6 +41,28 @@ async function nativeDetector(): Promise<BarcodeDetectorLike | null> {
   }
 }
 
+/** Wait until the video reports real frame dimensions so ZXing never captures a 0x0 canvas. */
+function waitForVideoSize(el: HTMLVideoElement, signal: AbortSignal): Promise<void> {
+  if (el.videoWidth > 0 && el.videoHeight > 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    const finish = () => {
+      el.removeEventListener("loadedmetadata", check);
+      el.removeEventListener("loadeddata", check);
+      el.removeEventListener("resize", check);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    };
+    const check = () => {
+      if (el.videoWidth > 0 && el.videoHeight > 0) finish();
+    };
+    el.addEventListener("loadedmetadata", check);
+    el.addEventListener("loadeddata", check);
+    el.addEventListener("resize", check);
+    signal.addEventListener("abort", finish);
+    if (signal.aborted) finish();
+  });
+}
+
 /**
  * Full-width camera that reads QR codes, with a typed fallback that always exists
  * (DESIGN.md §10). Calls onScan for each new code it reads; the page decides what to do.
@@ -82,10 +104,13 @@ export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint:
     let stream: MediaStream | null = null;
     let timer = 0;
     let stopZxing: (() => void) | undefined;
+    let abort: AbortController | null = null;
     let last = "";
     let lastAt = 0;
 
-    const read = (text: string) => {
+    const read = (raw: string) => {
+      const text = raw.trim();
+      if (!text) return;
       const now = Date.now();
       if (text === last && now - lastAt < SAME_CODE_MS) return;
       last = text;
@@ -95,6 +120,8 @@ export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint:
 
     const stop = () => {
       run++;
+      abort?.abort();
+      abort = null;
       window.clearTimeout(timer);
       stopZxing?.();
       stopZxing = undefined;
@@ -107,6 +134,8 @@ export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint:
 
     const start = async () => {
       const mine = ++run;
+      const controller = new AbortController();
+      abort = controller;
       setCamera("starting");
       try {
         const media = await navigator.mediaDevices.getUserMedia({
@@ -137,7 +166,7 @@ export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint:
         if (detector) {
           const tick = async () => {
             if (mine !== run) return;
-            if (el.readyState >= el.HAVE_CURRENT_DATA) {
+            if (el.readyState >= el.HAVE_CURRENT_DATA && el.videoWidth > 0 && el.videoHeight > 0) {
               try {
                 const [code] = await detector.detect(el);
                 if (code?.rawValue && mine === run) read(code.rawValue);
@@ -149,6 +178,8 @@ export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint:
           };
           void tick();
         } else {
+          await waitForVideoSize(el, controller.signal);
+          if (mine !== run) return;
           const { BrowserQRCodeReader } = await import("@zxing/browser");
           if (mine !== run) return;
           const reader = new BrowserQRCodeReader(undefined, {
@@ -197,7 +228,14 @@ export function QrScan({ onScan, hint }: { onScan: (text: string) => void; hint:
   return (
     <div className="w-scan">
       <div className={`w-scan-view ${camera === "on" ? "is-on" : ""}`}>
-        <video ref={video} className="w-scan-video" muted playsInline aria-label="Camera view" />
+        <video
+          ref={video}
+          className="w-scan-video"
+          autoPlay
+          muted
+          playsInline
+          aria-label="Camera view"
+        />
         {camera === "on" && <span className="w-scan-mask" aria-hidden="true" />}
         {camera === "starting" && <span className="w-scan-msg">Starting the camera…</span>}
         {camera === "denied" && (

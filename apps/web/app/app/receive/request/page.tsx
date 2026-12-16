@@ -9,10 +9,12 @@ import { useWallet } from "../../../../components/wallet/WalletProvider";
 import { nowSeconds, randomBytes } from "../../../../lib/device";
 import * as store from "../../../../lib/store";
 
-/** One request per customer: reuse the open one for this amount, else make a new one. */
+/** One request per customer: reuse the open one for this vendor and amount, else make a new one. */
 function openRequest(vendorId: string, vendorName: string, amountKobo: number): string {
-  const open = store.memory.pendingRequest;
-  if (open && open.amountKobo === amountKobo) return open.text;
+  const open = store.getPendingRequest();
+  if (open && open.amountKobo === amountKobo && (!open.vendorId || open.vendorId === vendorId)) {
+    return open.text;
+  }
   const text = createRequest({
     vendorId,
     vendorName,
@@ -20,7 +22,7 @@ function openRequest(vendorId: string, vendorName: string, amountKobo: number): 
     requestId: randomBytes(8),
     now: nowSeconds(),
   });
-  store.memory.pendingRequest = { text, amountKobo };
+  store.setPendingRequest({ text, amountKobo, vendorId });
   return text;
 }
 
@@ -28,7 +30,9 @@ function RequestCode() {
   const params = useSearchParams();
   const router = useRouter();
   const { user } = useWallet();
-  const amount = Number(params.get("a"));
+  const paramAmount = params.get("a");
+  const amount =
+    paramAmount !== null ? Number(paramAmount) : (store.getPendingRequest()?.amountKobo ?? 0);
   const valid =
     Number.isInteger(amount) && amount >= MIN_PAYMENT_KOBO && amount <= MAX_PAYMENT_KOBO;
   const name = (user.businessName ?? user.name).slice(0, 40);
@@ -54,7 +58,7 @@ function RequestCode() {
         <Button
           variant="quiet"
           onClick={() => {
-            store.memory.pendingRequest = undefined;
+            store.setPendingRequest(undefined);
             router.replace("/app/receive");
           }}
         >

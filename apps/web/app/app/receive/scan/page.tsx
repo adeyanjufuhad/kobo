@@ -14,14 +14,15 @@ export default function ReceiveScan() {
   const router = useRouter();
   const w = useWallet();
   const working = useRef(false);
+  const pending = store.getPendingRequest();
 
   useEffect(() => {
-    if (!store.memory.pendingRequest) router.replace("/app/receive");
-  }, [router]);
+    if (!pending) router.replace("/app/receive");
+  }, [pending, router]);
 
   const onScan = async (text: string) => {
-    const pending = store.memory.pendingRequest;
-    if (!pending || working.current) return;
+    const active = store.getPendingRequest();
+    if (!active || working.current) return;
     working.current = true;
     try {
       const seen = await store.getReceivedKeys();
@@ -30,11 +31,11 @@ export default function ReceiveScan() {
         issuerPublicKey: await issuerPublicKey(),
         now: nowSeconds(),
         vendorId: w.user.id,
-        pendingRequest: pending.text,
+        pendingRequest: active.text,
         hasSeen: (allowanceId, seq) => seen.has(store.receivedKey(allowanceId, seq)),
       });
       if (!result.ok) {
-        store.memory.receiveResult = { ok: false, message: VERIFY_MESSAGES[result.code] };
+        store.setReceiveResult({ ok: false, message: VERIFY_MESSAGES[result.code] });
       } else {
         const p = result.payment;
         await store.receivePayment(
@@ -42,25 +43,27 @@ export default function ReceiveScan() {
           p.allowanceId,
           p.seq,
         );
-        store.memory.pendingRequest = undefined;
-        store.memory.receiveResult = { ok: true, token: p.token, amountKobo: p.amountKobo };
+        store.setPendingRequest(undefined);
+        store.setReceiveResult({ ok: true, token: p.token, amountKobo: p.amountKobo });
       }
       router.replace("/app/receive/result");
     } catch (err) {
       console.error("[receive] couldn't save the payment", err);
-      store.memory.receiveResult = {
+      store.setReceiveResult({
         ok: false,
         message: "This phone couldn't save the payment. Scan their code again.",
-      };
+      });
       router.replace("/app/receive/result");
     } finally {
       working.current = false;
     }
   };
 
+  if (!pending) return null;
+
   return (
     <main className="w-page">
-      <TopBar title="Receive" back="/app/receive/request" />
+      <TopBar title="Receive" back={`/app/receive/request?a=${pending.amountKobo}`} />
       <QrScan onScan={(t) => void onScan(t)} hint="Scan the code on their phone." />
     </main>
   );
